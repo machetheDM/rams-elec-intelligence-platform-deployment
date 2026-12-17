@@ -388,7 +388,7 @@ get verification.
 
 ## Recurring bug class: the silent no-op
 
-Five separate instances found. Look for this pattern — and for its inverted form, where a
+Seven separate instances found. Look for this pattern — and for its inverted form, where a
 *missing or drifting* configuration succeeds while providing nothing:
 1. `status = "Complete"` vs lowercase `complete` — query matched zero rows, reported success.
 2. `POST /loadshedding/subscribe` ran `UPDATE ... WHERE phone = :phone` and returned
@@ -403,6 +403,17 @@ Five separate instances found. Look for this pattern — and for its inverted fo
    `postgresql://` default DBAPI changed under it. Red for a month. **Local stayed green**
    because this machine happens to hold 2.0.49 — an unpinned range means "tested nowhere in
    particular".
+6. The Trivy gate (`security.yml`, "Check for CRITICAL CVEs") printed "0 CRITICAL CVEs" while
+   scanning nothing: a missing report was skipped, an unreadable one became `0` via
+   `|| echo "0"`, and `"Vulnerabilities": null` (Trivy's output for a clean target) crashed
+   `.get(..., [])` into the same `0`. It also stopped at the first bad image and never uploaded
+   the reports. Now every listed image must have a readable report, all are counted before it
+   fails, and the upload runs `if: always()`. The first honest run found 36 CRITICALs in Airflow.
+7. `docker/Dockerfile.airflow` was `FROM apache/airflow:2.10.0`, but `etl/requirements.txt`
+   listed `apache-airflow>=2.9.0`, so pip silently **upgraded the image to Airflow 3.4.1** —
+   which removed `schedule_interval`, so every DAG fails to import. Airflow is now pinned on
+   the pip line (`"apache-airflow==${AIRFLOW_VERSION}"`) and is not in requirements.txt.
+   Staying on 2.x (2.11.0) is deliberate; Airflow 3 is a DAG rewrite, not a bump.
 
 Also fixed: `SecurityLogger` was instantiated but never called (dead audit logging);
 CSP forbade `unsafe-eval`, killing React Fast Refresh and therefore all hydration in dev

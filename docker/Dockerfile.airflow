@@ -1,4 +1,7 @@
-FROM apache/airflow:2.10.0-python3.12
+# Airflow 2.x on purpose: the DAGs use `schedule_interval`, which Airflow 3
+# removed. 2.11.0 is the last 2.x release. Moving to 3 is a code change to the
+# DAGs, not a version bump.
+FROM apache/airflow:2.11.0-python3.12
 
 USER root
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -9,7 +12,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 USER airflow
 
 COPY requirements.txt /requirements.txt
-RUN pip install --no-cache-dir -r /requirements.txt
+# Name Airflow's own version on the same command line, as Airflow's docs
+# require for extending the image. Without it pip treats Airflow as just
+# another dependency and upgrades it to satisfy requirements.txt -- this image
+# was FROM 2.10.0 but shipped Airflow 3.4.1, under which every DAG here fails
+# to import. AIRFLOW_VERSION is set by the base image.
+RUN pip install --no-cache-dir "apache-airflow==${AIRFLOW_VERSION}" -r /requirements.txt
 
 COPY dags/ /opt/airflow/dags/
 COPY scripts/ /opt/airflow/scripts/
