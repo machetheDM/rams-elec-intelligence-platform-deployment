@@ -272,13 +272,31 @@ and `CtaSection` were also cut — reasons are in the comment at the top of
 - `/gallery` was nine specific "completed projects" — towns, client types, sizes, equipment
   brands ("60kVA Cummins genset"), outcomes ("restored power within 90 minutes") — with
   **nothing recording that any job happened**. Fabricated case studies, same class as
-  fabricated testimonials. Rebuilt as generic "kinds of work", then **taken out of the public
-  build** (`page.tsx`, not `page.site.tsx`) because, checked by eye, **5 of its 8 hot-linked
-  Unsplash images were wrong or gone**: a solar eclipse captioned "cold rooms", a pump
-  captioned "generator", a workshop captioned "wiring", and two 404s. A hot-linked image can
-  change under a live site with no warning. Republish only with the company's own photos,
-  stored in `public/`, with alt text written by someone who has looked at each one.
-- The public build now ships **no stock photographs at all**.
+  fabricated testimonials. Now "The work we do": **kinds** of work, no town, client, figure or
+  outcome. Never add a specific past job without a record that it happened.
+- **5 of the old gallery's 8 hot-linked Unsplash IDs did not match their captions** — a solar
+  eclipse captioned "cold rooms", a pump captioned "generator", a workshop captioned
+  "wiring", two 404s. The IDs had evidently been guessed.
+
+**Photos — `src/lib/photos.ts` is the only source**
+- Every photo on the public site is registered there with `src`, `alt` and `representative`.
+  To use the company's own photos: put them in `public/work/`, change `src`, write the alt by
+  looking at each one, set `representative: false`. Nothing else changes.
+- The current set are **representative stock**: found through Unsplash search with the **free
+  licence filter** (no Unsplash+, which is paid; no iStock, which Unsplash mixes into results),
+  and **every one viewed by eye on a contact sheet** before use. Rejected on sight: a
+  self-storage corridor (not a cold room) and a shirt reading "AUTHORIZED INSTALLER"
+  (another firm's credential, implied). Equipment and hands are preferred to faces — a stock
+  face implies "our technician".
+- **Never use an image you have not looked at, and never write alt text blind.** Both happened
+  here and were reverted.
+- The footer prints "Photos on this site are representative stock images" while
+  `HAS_REPRESENTATIVE_PHOTOS` is true; it disappears by itself once every photo is real.
+- `SERVICE_PHOTOS` is a `Map`, not an object — `photos[id]` trips detect-object-injection.
+- **Images in the static export go through `src/lib/image-loader.ts`**, a custom next/image
+  loader (site build: `loader: "custom"`), not `unoptimized`. It asks Unsplash's CDN for each
+  srcset width, so a phone downloads ~640px instead of the full image. Local files pass
+  through unchanged — give those `<Image>`s `unoptimized` (as `Logo` does) or Next warns.
 - **Never write alt text for an image you have not looked at.** It happened once here and was
   reverted; the original alt text turned out to be stale anyway.
 - `services.ts` `howItRuns` steps and the "you see the quote before any work starts" line in

@@ -1,6 +1,8 @@
+import Image from "next/image";
 import Link from "next/link";
 
 import { PHONE_DISPLAY, PHONE_HREF } from "@/lib/company";
+import { SERVICE_PHOTOS } from "@/lib/photos";
 import { SERVICE_GROUPS } from "@/lib/services";
 
 /**
@@ -18,8 +20,11 @@ import { SERVICE_GROUPS } from "@/lib/services";
  *    triage and technician matching the public build does not run.
  *  - Three feature cards in blue and amber. ui-direction.md allows one accent,
  *    the company's gold; blue and amber were a second and third.
- *  - A hot-linked 1920px stock photograph behind the heading — the page's LCP
- *    element, unoptimisable in a static export.
+ *  - A hot-linked 1920px stock photograph behind the heading, served at full
+ *    size to every screen.
+ *
+ * Each service now has a photograph again — representative stock from
+ * lib/photos.ts, viewed by eye, sized per screen by src/lib/image-loader.ts.
  */
 
 export const metadata = {
@@ -68,6 +73,20 @@ export default function ServicesPage() {
         >
           <div className="mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:px-6 lg:grid-cols-12 lg:gap-16 lg:px-8 lg:py-20">
             <div className="lg:col-span-5">
+              {(() => {
+                const photo = SERVICE_PHOTOS.get(group.id);
+                return photo ? (
+                  <div className="relative mb-6 aspect-[4/3] overflow-hidden rounded-xl border border-industrial-800 bg-industrial-800">
+                    <Image
+                      src={photo.src}
+                      alt={photo.alt}
+                      fill
+                      sizes="(min-width: 1024px) 40vw, 100vw"
+                      className="object-cover"
+                    />
+                  </div>
+                ) : null;
+              })()}
               <h2
                 id={`${group.id}-title`}
                 className="font-display text-2xl font-bold tracking-tight text-white sm:text-3xl"

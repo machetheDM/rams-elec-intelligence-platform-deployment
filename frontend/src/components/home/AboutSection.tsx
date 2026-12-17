@@ -71,8 +71,8 @@ export default function AboutSection() {
           </dl>
 
           <div className="mt-10 flex flex-wrap gap-3">
-            <Link href="/services" className="btn-outline text-sm">
-              Our services
+            <Link href="/gallery" className="btn-outline text-sm">
+              See the work we do
             </Link>
             <Link href="/inquire" className="btn-primary text-sm">
               Request a quote

@@ -11,6 +11,7 @@ import {
   PHONE_HREF,
   SINCE,
 } from "@/lib/company";
+import { HAS_REPRESENTATIVE_PHOTOS } from "@/lib/photos";
 import { SERVICE_GROUPS } from "@/lib/services";
 
 /**
@@ -97,8 +98,14 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="mt-12 border-t border-industrial-800 pt-6 text-xs text-industrial-500">
-          © {year} Rams @Elec
+        <div className="mt-12 flex flex-col gap-2 border-t border-industrial-800 pt-6 text-xs text-industrial-500 sm:flex-row sm:justify-between">
+          <span>© {year} Rams @Elec</span>
+          {/* Shown only while any photo on the site is a stock stand-in
+              (lib/photos.ts). It disappears by itself once real photos replace
+              them — no one has to remember to remove it. */}
+          {HAS_REPRESENTATIVE_PHOTOS && (
+            <span>Photos on this site are representative stock images.</span>
+          )}
         </div>
       </div>
     </footer>

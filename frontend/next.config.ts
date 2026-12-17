@@ -122,10 +122,12 @@ const nextConfig: NextConfig = isSiteBuild
       output: "export",
       pageExtensions: ["site.tsx", "site.ts"],
       images: {
-        // An export has no image optimiser, so next/image must not try to use
-        // one. Images are served as authored.
-        unoptimized: true,
-        remotePatterns: [{ protocol: "https", hostname: "images.unsplash.com" }],
+        // An export has no image optimiser. Rather than `unoptimized` (every
+        // image at full size), a custom loader asks Unsplash's CDN for each
+        // srcset width, so a phone downloads a phone-sized photo. Local files
+        // pass through unchanged. See src/lib/image-loader.ts.
+        loader: "custom",
+        loaderFile: "./src/lib/image-loader.ts",
       },
       // NO headers() here, deliberately.
       //

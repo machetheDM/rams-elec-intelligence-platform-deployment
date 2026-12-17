@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 
 import {
@@ -9,6 +10,7 @@ import {
   SINCE,
   WHAT_WE_DO,
 } from "@/lib/company";
+import { PHOTOS } from "@/lib/photos";
 import { SERVICE_GROUPS } from "@/lib/services";
 
 /**
@@ -33,9 +35,12 @@ import { SERVICE_GROUPS } from "@/lib/services";
  *     pull-quote and a paragraph before reaching either call to action. Most
  *     arrive on a phone, on mobile data, wanting the number.
  *
- * No background photograph: a hot-linked 1920px stock image was the LCP
- * element, unoptimisable in a static export, and implied work the company may
- * not have done.
+ * The background photograph is back, for a reason the owner put well: a trades
+ * site with no pictures reads as generated and convinces nobody. It is a
+ * representative stock image from lib/photos.ts — viewed by eye, unlike the old
+ * one — served at the width each screen needs through src/lib/image-loader.ts,
+ * so it no longer costs a phone a 1920px download. It is decorative (alt=""),
+ * and the footer discloses that photos are stock until real ones are added.
  *
  * LAYOUT PATTERNS borrowed from a reference site the owner pointed to: one
  * phrase of the headline in the accent colour, a tick-mark trust row under the
@@ -72,7 +77,21 @@ function Tick() {
 export default function HeroSection() {
   return (
     <section className="relative overflow-hidden border-b border-industrial-800">
-      <div className="absolute inset-0 bg-grid mask-fade-b opacity-60" aria-hidden="true" />
+      {/* Background photograph. Representative stock (lib/photos.ts) until the
+          company's own photos are added; disclosed in the footer. The overlay is
+          heavy on purpose: every line of text sits on charcoal, so gold and white
+          keep their contrast whatever the photo does underneath. */}
+      <div className="absolute inset-0" aria-hidden="true">
+        <Image
+          src={PHOTOS.distributionBoard.src}
+          alt=""
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover"
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-industrial-950/85 via-industrial-950/90 to-industrial-950 lg:bg-gradient-to-r lg:from-industrial-950 lg:via-industrial-950/90 lg:to-industrial-950/55" />
+      </div>
 
       {/* Padding, not min-h-screen: at 375x812 both actions sit above the fold. */}
       <div className="relative mx-auto grid w-full max-w-6xl items-center gap-12 px-4 pb-14 pt-28 sm:px-6 sm:pb-20 sm:pt-32 lg:grid-cols-12 lg:gap-16 lg:px-8 lg:pb-24">

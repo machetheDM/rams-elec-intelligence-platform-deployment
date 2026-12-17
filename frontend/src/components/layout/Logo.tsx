@@ -39,6 +39,9 @@ export default function Logo({
         height={LOGO_HEIGHT}
         // The header logo is in the LCP region on every page; let it load eagerly.
         priority
+        // A local SVG: there is nothing to resize, and the site build's custom
+        // loader (src/lib/image-loader.ts) returns local files unchanged.
+        unoptimized
         className="h-full w-auto"
       />
 
