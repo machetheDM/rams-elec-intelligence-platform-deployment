@@ -296,9 +296,15 @@ Terraform validation fix, and all frontend pages. Zero open PRs.
 **Seed data now includes admin user and follow-ups:**
 - `packages/db/prisma/seed.ts` creates: 12 service types, 22 customers, 5 technicians,
   ~49 equipment, 60 jobs, 30 inquiries, 15 quotes, 30 maintenance schedules, 112 load-shedding
-  events, 40 notifications, 1 admin user (`admin@ramsatelec.com` / `password123`, bcryptjs hash),
+  events, 40 notifications, 1 admin user (`admin@example.com` / `password123`, bcryptjs hash),
   and 25 follow-ups with satisfaction/sentiment data.
 - The admin password is a dev-only `$2a` bcryptjs hash. Never deploy with this credential.
+- **Seed contact data is deliberately fictional** so screenshots can be shared: emails on
+  `example.com` (reserved by RFC 2606 — it can never be a real mailbox), phones in the
+  `+270…` range (never issued in South Africa), and streets called "Sample Street" with the
+  real suburbs kept, because area-based logic uses them. The seed used to carry realistic
+  `+2782…` mobiles, emails on the real domain `email.co.za`, technician addresses on the
+  client's own domain, and real street names. Do not reintroduce realistic values.
 
 **AWS Vendor Upgrade (Phases 0–3) — now on `main`:**
 - **Phase 0** (S3 Gold Parquet + Glue Crawler/Catalog): `glue.tf`, `etl/loaders/s3_loader.py`.

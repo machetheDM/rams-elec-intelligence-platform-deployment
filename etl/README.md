@@ -85,7 +85,7 @@ export AIRFLOW_HOME=$(pwd)/airflow
 airflow db init
 
 # Create admin user
-airflow users create --username admin --password admin --firstname Admin --lastname User --role Admin --email admin@ramsatelec.co.za
+airflow users create --username admin --password admin --firstname Admin --lastname User --role Admin --email admin@example.com
 
 # Start Airflow
 airflow webserver -p 8080 &
