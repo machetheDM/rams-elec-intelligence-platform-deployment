@@ -3,6 +3,7 @@ import ContactSection from "@/components/home/ContactSection";
 import HeroSection from "@/components/home/HeroSection";
 import ProcessSection from "@/components/home/ProcessSection";
 import ServicesOverview from "@/components/home/ServicesOverview";
+import WorkCarousel from "@/components/home/WorkCarousel";
 
 export const metadata = {
   alternates: { canonical: "/" },
@@ -49,6 +50,7 @@ export default function HomePage() {
     <>
       <HeroSection />
       <ServicesOverview />
+      <WorkCarousel />
       <ProcessSection />
       <AboutSection />
       <ContactSection />

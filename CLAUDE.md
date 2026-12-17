@@ -293,6 +293,12 @@ and `CtaSection` were also cut — reasons are in the comment at the top of
 - The footer prints "Photos on this site are representative stock images" while
   `HAS_REPRESENTATIVE_PHOTOS` is true; it disappears by itself once every photo is real.
 - `SERVICE_PHOTOS` is a `Map`, not an object — `photos[id]` trips detect-object-injection.
+- `src/lib/work.ts` lists the **kinds** of work with their photos; the home-page
+  `WorkCarousel` and `/gallery` both render it. The carousel auto-advances every 5s and must
+  keep its WCAG 2.2.2 controls: a Pause button, pause on hover and on focus, and no
+  auto-advance under `prefers-reduced-motion`. It mounts photos as they come up (not all
+  eleven at once), and renders every slide toggled by `i === active` — `WORK[active]` trips
+  detect-object-injection. On phones the caption sits under the photo; overlaid, it covered it.
 - **Images in the static export go through `src/lib/image-loader.ts`**, a custom next/image
   loader (site build: `loader: "custom"`), not `unoptimized`. It asks Unsplash's CDN for each
   srcset width, so a phone downloads ~640px instead of the full image. Local files pass
