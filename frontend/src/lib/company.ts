@@ -6,17 +6,19 @@
  * These were duplicated across ContactSection, Footer, EnquiryForm and the 404
  * page. A fabricated phone number ("+27 83 453 0607") reached three of those
  * before anyone noticed, because nothing tied them together and nothing said
- * where the real value came from. Every number here now carries its source.
+ * where the real value came from. Every value here now carries its source.
+ *
+ * SOURCE for the phone, email, address and hours: the live ramsatelec.com site,
+ * as replicated in this repo's ContactSection (whose header said "Replicates the
+ * contact details from the live ramsatelec.com site. No fabricated or inferred
+ * information.") and Footer, both of which agreed with each other.
  *
  * The brief for the public site is explicit that the contact details must match
  * what the company's invoices print. If any value below disagrees with an
  * invoice, the invoice wins — change it here and nowhere else.
  */
 
-/**
- * Primary phone number, as shown on the live ramsatelec.com site and in this
- * repo's own ContactSection/Footer since before the redesign.
- */
+/** Primary phone number. */
 export const PHONE_DISPLAY = "+27 71 101 8493";
 
 /** Same number, dial-safe. Derived rather than retyped. */
@@ -35,11 +37,30 @@ export const EMAIL_HREF = `mailto:${EMAIL}`;
 /** Where the company works, in its own words. */
 export const AREAS = "Gauteng and Limpopo";
 
-/** Base of operations, as published on the existing site. */
+/** Base of operations, short form. */
 export const BASE = "Polokwane, Limpopo";
 
-/** Office hours, as published on the existing site. */
-export const HOURS = "Mon – Fri: 08:00 – 18:00";
+/** Postal-style address lines, as published on the live site. */
+export const ADDRESS_LINES = ["Mogaladi stand 287B", "Polokwane Mankweng", "Limpopo, South Africa"];
+
+/**
+ * Opening hours, as published on the live site — all three lines.
+ *
+ * An earlier version of this file carried only the weekday line, which made it
+ * disagree with the Footer and ContactSection it was meant to replace. The
+ * Footer was right; this file was the one that had dropped data.
+ */
+export const HOURS_LINES: ReadonlyArray<{ days: string; time: string }> = [
+  { days: "Mon – Fri", time: "08:00 – 18:00" },
+  { days: "Saturday", time: "09:00 – 16:00" },
+  { days: "Sunday", time: "Emergency call-outs" },
+];
+
+/** One-line summary for tight spaces such as the hero. */
+export const HOURS = "Mon – Fri 08:00–18:00 · Sat 09:00–16:00 · Sun emergencies";
+
+/** The year the company says it started, from the live site's own copy. */
+export const SINCE = 2011;
 
 /**
  * What the company does, in plain words, for the hero and meta description.

@@ -1,3 +1,7 @@
+"use client";
+
+import { usePathname } from "next/navigation";
+
 import { PHONE_DISPLAY, PHONE_HREF } from "@/lib/company";
 
 /**
@@ -14,8 +18,21 @@ import { PHONE_DISPLAY, PHONE_HREF } from "@/lib/company";
  *
  * `env(safe-area-inset-bottom)` keeps it clear of the iPhone home indicator —
  * without it the button sits under the gesture bar and is awkward to hit.
+ *
+ * NOT SHOWN ON /inquire. On a 390px phone the pill sat on top of the enquiry
+ * form's full-width "Request a quote" button — every frame of the form showed
+ * the overlap. Padding would only move the collision; on that page the form is
+ * the main action and the phone number is already printed above and below it,
+ * so the floating button is simply not needed there.
  */
+const HIDDEN_ON = new Set(["/inquire"]);
+
 export default function StickyCallButton() {
+  const pathname = usePathname();
+  // Static export may serve /inquire or /inquire/; compare without the slash.
+  const path = pathname?.replace(/\/+$/, "") || "/";
+  if (HIDDEN_ON.has(path)) return null;
+
   return (
     <a
       href={PHONE_HREF}

@@ -28,7 +28,6 @@ import { PHONE_DISPLAY, PHONE_HREF } from "@/lib/company";
 const NAV_LINKS = [
   { href: "/", label: "Home" },
   { href: "/services", label: "Services" },
-  { href: "/gallery", label: "Our work" },
   { href: "/#about", label: "About" },
   { href: "/#contact", label: "Contact" },
 ];

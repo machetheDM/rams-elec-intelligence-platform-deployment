@@ -77,7 +77,7 @@ export default function EnquiryForm() {
           Quote it if you phone us about this job.
         </p>
         <p className="mt-4 text-industrial-300">
-          One of our team will read it and contact you directly — usually the same working day.
+          One of our team will read it and contact you directly.
           Nothing is scheduled automatically.
         </p>
         <p className="mt-4 text-sm text-industrial-400">
@@ -233,7 +233,7 @@ export default function EnquiryForm() {
             inputMode="tel"
             autoComplete="tel"
             required
-            placeholder="082 123 4567"
+            placeholder="0XX XXX XXXX"
             value={draft.phone}
             onChange={(e) => setField("phone", e.target.value)}
             aria-invalid={show(errors.phone) ? true : undefined}

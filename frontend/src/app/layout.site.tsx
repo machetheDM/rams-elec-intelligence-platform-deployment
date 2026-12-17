@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
-import Navbar from "@/components/layout/Navbar";
-import Footer from "@/components/layout/Footer";
 
 // Loaded via next/font rather than raw <link> tags in a manual <head>.
 // React 19 hoists <link> elements, so hand-writing <head> in an App Router
@@ -68,12 +66,13 @@ export const metadata: Metadata = {
     "Gauteng",
     "Limpopo",
   ],
-  alternates: { canonical: "/" },
+  // No `alternates.canonical` here: metadata is inherited, so a canonical of "/"
+  // in the ROOT layout told search engines every page was a copy of the home
+  // page. Each page declares its own.
   openGraph: {
     title: "Rams @Elec — electrical and refrigeration, Gauteng and Limpopo",
     description:
       "Cold rooms, refrigeration, electrical installations and CoC, HVAC and emergency call-outs.",
-    url: "/",
     siteName: "Rams @Elec",
     locale: "en_ZA",
     type: "website",
@@ -83,10 +82,13 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en-ZA" className={`dark ${inter.variable} ${archivo.variable}`}>
+      {/* No Navbar or Footer here. They used to live in this ROOT layout, which
+          wraps every page in BOTH builds — so in the private app the public
+          navbar was drawn over the admin and portal headers, each of which has
+          its own header and sidebar. They now live in (public)/layout.site.tsx
+          and in not-found.site.tsx, the only places that want them. */}
       <body className="flex min-h-screen flex-col bg-industrial-950 font-sans text-industrial-100 antialiased">
-        <Navbar />
-        <main className="flex-1">{children}</main>
-        <Footer />
+        {children}
       </body>
     </html>
   );

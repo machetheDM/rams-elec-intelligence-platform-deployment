@@ -1,3 +1,5 @@
+import Footer from "@/components/layout/Footer";
+import Navbar from "@/components/layout/Navbar";
 import StickyCallButton from "@/components/layout/StickyCallButton";
 
 /**
@@ -17,11 +19,17 @@ import StickyCallButton from "@/components/layout/StickyCallButton";
  *
  * StickyCallButton replaces it in the same corner — mobile only, and it needs
  * nothing from a server.
+ *
+ * Navbar and Footer live here rather than in the root layout, so the private
+ * app's admin and portal pages — which have their own headers — do not get the
+ * public navbar drawn over them.
  */
 export default function PublicLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
-      {children}
+      <Navbar />
+      <main className="flex-1">{children}</main>
+      <Footer />
       <StickyCallButton />
     </>
   );

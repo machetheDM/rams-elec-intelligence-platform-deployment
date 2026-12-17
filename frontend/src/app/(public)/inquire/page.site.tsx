@@ -16,7 +16,10 @@ import { FALLBACK_PHONE } from "@/lib/api/enquiries";
  */
 
 export const metadata = {
-  title: "Request a quote | Rams @Elec",
+  // The root layout's title template appends " | Rams @Elec"; adding it here too
+  // produced "Request a quote | Rams @Elec | Rams @Elec".
+  title: "Request a quote",
+  alternates: { canonical: "/inquire" },
   description:
     "Tell us what needs fixing and we will come back to you with a quote. Electrical and refrigeration work across Gauteng and Limpopo.",
 };
@@ -28,7 +31,7 @@ export default function InquirePage() {
         <h1 className="text-3xl font-bold text-white sm:text-4xl">Request a quote</h1>
         <p className="mt-4 text-lg text-industrial-300">
           Tell us what needs fixing and where you are. One of our team reads every enquiry and
-          comes back to you directly — usually the same working day.
+          comes back to you directly.
         </p>
         <p className="mt-2 text-industrial-400">
           Electrical and refrigeration work across Gauteng and Limpopo. If it cannot wait, phone{" "}

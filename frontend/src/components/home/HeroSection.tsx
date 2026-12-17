@@ -1,6 +1,15 @@
 import Link from "next/link";
 
-import { AREAS, HOURS, PHONE_DISPLAY, PHONE_HREF, WHAT_WE_DO } from "@/lib/company";
+import {
+  AREAS,
+  HOURS,
+  HOURS_LINES,
+  PHONE_DISPLAY,
+  PHONE_HREF,
+  SINCE,
+  WHAT_WE_DO,
+} from "@/lib/company";
+import { SERVICE_GROUPS } from "@/lib/services";
 
 /**
  * Landing hero — presentational only.
@@ -19,23 +28,46 @@ import { AREAS, HOURS, PHONE_DISPLAY, PHONE_HREF, WHAT_WE_DO } from "@/lib/compa
  *     a correct URL would be blocked. The widget could only ever have shown an
  *     error. It is gone from the public build.
  *  2. "Get an Instant Quote" is no longer true. The form sends an enquiry a
- *     person answers, usually the same working day.
+ *     person answers.
  *  3. A visitor on a phone had to scroll past a badge, a headline, a
  *     pull-quote and a paragraph before reaching either call to action. Most
  *     arrive on a phone, on mobile data, wanting the number.
  *
- * There is also no background photograph any more. It was a hot-linked 1920px
- * Unsplash image at 20% opacity — the largest element on the page, so the LCP
- * element, unoptimisable in a static export, and generic stock that implies
- * work the company may not have done. The target is LCP under 2.5s on mobile;
- * the cheapest way to hit it is not to ship a decorative hero image at all.
+ * No background photograph: a hot-linked 1920px stock image was the LCP
+ * element, unoptimisable in a static export, and implied work the company may
+ * not have done.
  *
- * "Since 2011" is the company's own claim, carried over from the live
- * ramsatelec.com copy. It stays because it is theirs; it is no longer set in a
- * glowing badge.
+ * LAYOUT PATTERNS borrowed from a reference site the owner pointed to: one
+ * phrase of the headline in the accent colour, a tick-mark trust row under the
+ * actions, and a strong panel on the right on desktop. The reference sells
+ * templates, so nothing was copied — no code, images or text. Its frosted-glass
+ * panels and heavy animation were left out: the brief rules both out.
+ *
+ * The right-hand panel is information, not decoration — phone, hours, areas and
+ * services, all from lib/company.ts and lib/services.ts. It shows from the lg
+ * breakpoint; on a phone the sticky call button does that job.
+ *
+ * "Since 2011" is the company's own claim, from its live site's copy.
  */
 
-const CREDENTIALS = ["SANS 10142 certified", "Fully insured", "Emergency call-outs"];
+const CREDENTIALS = ["SANS 10142 certified", "Fully insured", "Emergency call-outs 24/7"];
+
+function Tick() {
+  return (
+    <svg
+      aria-hidden="true"
+      className="h-4 w-4 flex-shrink-0 text-brand-400"
+      viewBox="0 0 20 20"
+      fill="currentColor"
+    >
+      <path
+        fillRule="evenodd"
+        d="M16.704 5.29a1 1 0 0 1 .006 1.414l-7.25 7.3a1 1 0 0 1-1.42.003L3.29 9.26a1 1 0 1 1 1.42-1.408l4.04 4.075 6.54-6.585a1 1 0 0 1 1.414-.006Z"
+        clipRule="evenodd"
+      />
+    </svg>
+  );
+}
 
 export default function HeroSection() {
   return (
@@ -43,41 +75,88 @@ export default function HeroSection() {
       <div className="absolute inset-0 bg-grid mask-fade-b opacity-60" aria-hidden="true" />
 
       {/* Padding, not min-h-screen: at 375x812 both actions sit above the fold. */}
-      <div className="relative mx-auto w-full max-w-5xl px-4 pb-14 pt-28 sm:px-6 sm:pb-20 sm:pt-32 lg:px-8">
-        <p className="text-sm font-medium text-brand-400">
-          Electrical &amp; refrigeration contractors · {AREAS}
-        </p>
+      <div className="relative mx-auto grid w-full max-w-6xl items-center gap-12 px-4 pb-14 pt-28 sm:px-6 sm:pb-20 sm:pt-32 lg:grid-cols-12 lg:gap-16 lg:px-8 lg:pb-24">
+        <div className="lg:col-span-7">
+          <p className="text-sm font-medium text-brand-400">
+            Electrical &amp; refrigeration contractors · {AREAS}
+          </p>
 
-        <h1 className="mt-4 font-display text-4xl font-extrabold leading-[1.05] tracking-tight text-white sm:text-5xl lg:text-6xl">
-          Cold rooms and electrical work,
-          <br className="hidden sm:block" /> done properly.
-        </h1>
+          <h1 className="mt-4 font-display text-4xl font-extrabold leading-[1.05] tracking-tight text-white sm:text-5xl lg:text-6xl">
+            Cold rooms and electrical work,{" "}
+            <span className="text-brand-400">done properly.</span>
+          </h1>
 
-        <p className="mt-5 max-w-2xl text-lg leading-relaxed text-industrial-300">
-          {WHAT_WE_DO} Working across {AREAS} since 2011.
-        </p>
+          <p className="mt-5 max-w-xl text-lg leading-relaxed text-industrial-300">
+            {WHAT_WE_DO} Working across {AREAS} since {SINCE}.
+          </p>
 
-        {/* The two actions, side by side on a phone. Phoning comes first: it is
-            what most people want, and it is the only one that works instantly. */}
-        <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
-          <a href={PHONE_HREF} className="btn-primary text-base">
-            Phone {PHONE_DISPLAY}
-          </a>
-          <Link href="/inquire" className="btn-outline text-base">
-            Request a quote
-          </Link>
+          {/* Phoning comes first: it is what most people want, and the only
+              action that works instantly. */}
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+            <a href={PHONE_HREF} className="btn-primary text-base">
+              Phone {PHONE_DISPLAY}
+            </a>
+            <Link href="/inquire" className="btn-outline text-base">
+              Request a quote
+            </Link>
+          </div>
+
+          <p className="mt-4 text-sm text-industrial-400 lg:hidden">{HOURS}</p>
+
+          <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-3 text-sm text-industrial-300">
+            {CREDENTIALS.map((item) => (
+              <li key={item} className="flex items-center gap-2">
+                <Tick />
+                {item}
+              </li>
+            ))}
+          </ul>
         </div>
 
-        <p className="mt-4 text-sm text-industrial-400">{HOURS}</p>
+        <aside
+          aria-label="Contact and services at a glance"
+          className="hidden rounded-2xl border border-industrial-800 border-t-brand-500 bg-industrial-900 p-7 shadow-2xl shadow-black/40 lg:col-span-5 lg:block lg:border-t-2"
+        >
+          <p className="text-sm font-semibold uppercase tracking-wider text-industrial-400">
+            Need someone?
+          </p>
+          <a
+            href={PHONE_HREF}
+            className="mt-2 block font-display text-3xl font-extrabold tracking-tight text-white hover:text-brand-400"
+          >
+            {PHONE_DISPLAY}
+          </a>
 
-        <ul className="mt-10 flex flex-wrap gap-x-6 gap-y-2 border-t border-industrial-800 pt-6 text-sm text-industrial-400">
-          {CREDENTIALS.map((item) => (
-            <li key={item} className="flex items-center gap-2">
-              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-brand-500" />
-              {item}
-            </li>
-          ))}
-        </ul>
+          <dl className="mt-6 space-y-2 border-t border-industrial-800 pt-5 text-sm">
+            {HOURS_LINES.map((line) => (
+              <div key={line.days} className="flex justify-between gap-4">
+                <dt className="text-industrial-400">{line.days}</dt>
+                <dd className="text-right text-industrial-100">{line.time}</dd>
+              </div>
+            ))}
+          </dl>
+
+          <div className="mt-6 border-t border-industrial-800 pt-5">
+            <p className="text-sm font-semibold uppercase tracking-wider text-industrial-400">
+              What we do
+            </p>
+            <ul className="mt-3 space-y-2">
+              {SERVICE_GROUPS.map((group) => (
+                <li key={group.id}>
+                  <Link
+                    href={`/services#${group.id}`}
+                    className="group flex items-center justify-between text-industrial-200 hover:text-white"
+                  >
+                    {group.title}
+                    <span aria-hidden="true" className="text-industrial-600 group-hover:text-brand-400">
+                      →
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </aside>
       </div>
     </section>
   );

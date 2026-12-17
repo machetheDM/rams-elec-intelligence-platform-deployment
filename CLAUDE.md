@@ -176,6 +176,16 @@ default — a Lambda in one region reading SSM in another fails at cold start.
   private build.
 - `build:site` verifies `out/` against the same forbidden list the deploy uses, so a laptop
   build fails the way the deploy would.
+- **Look at the export, not the dev server.** `npm run preview:site` (launch config
+  `site-export`, port 4173) serves `out/` the way the production server does — clean URLs,
+  `404.html` with status 404, and a path-traversal guard. The dev server runs the *private*
+  app and behaves differently.
+- Known, dev-only: `next dev` answers unknown paths with **500** ("Invariant: Expected
+  clientReferenceManifest to be defined"), even after clearing `.next`. Both production builds
+  prerender `/_not-found` correctly and the export serves a real 404 — verified. Do not chase
+  it as a site bug.
+- **Never `next dev` on a `.next` left by `build:site`** (or the reverse): the two targets use
+  different `pageExtensions`, and a shared cache produces manifest errors. `rm -rf .next`.
 - The site build has **no `headers()`**, deliberately: Next only *warns* under export, so
   leaving it would ship a site with no CSP while the config still listed one. The server sends
   them (contract section 3).
@@ -207,10 +217,14 @@ key — including a plain `labels[key]` lookup. Fix by restructuring (`Object.en
 `Object.fromEntries`, pass the value not the key), not by disabling the rule.
 
 **Company facts live in `src/lib/company.ts` — nowhere else**
-- Phone, email, areas, base and hours. They were duplicated across
+- Phone, email, areas, address, hours and `SINCE`. They were duplicated across
   `ContactSection`, `Footer`, `EnquiryForm` and the 404 page, and **a fabricated
   phone number reached three of them** before it was caught. Every value in that file
-  names where it came from.
+  names where it came from — the live ramsatelec.com site, as replicated in this repo.
+- `HOURS_LINES` carries **all three** published lines (Mon–Fri, Saturday, Sunday
+  emergencies). An earlier `company.ts` kept only the weekday line, so it disagreed with
+  the Footer it was meant to replace — the Footer was right. Nothing outside `company.ts`
+  may type a contact detail, address or opening hour.
 - The real number is **+27 71 101 8493**; the working address is
   **ramsatelec@gmail.com**. Do **not** publish `info@ramsatelec.co.za` — it receives
   nothing until the owner says otherwise. If a value disagrees with the company's
@@ -239,14 +253,37 @@ and `CtaSection` were also cut — reasons are in the comment at the top of
   static export deliberately has no `/login`, so both were guaranteed 404s in front of
   customers. Removed. Before adding a public link, check it survives `npm run build:site`.
 - A mobile sticky call button (`StickyCallButton`) replaces the old ChatWidget in that corner.
+  It is **not rendered on `/inquire`**: on a 390px phone it covered the form's full-width
+  submit button, and that page already prints the number above and below the form.
+- `Navbar` and `Footer` live in `(public)/layout.site.tsx`, **not** the root layout. The root
+  layout wraps every page in both builds, so the public navbar used to draw over the admin and
+  portal headers. `not-found.site.tsx` renders under the root layout only, so it imports its
+  own `Navbar`/`Footer`.
+- **Canonical URLs are per page.** A `canonical: "/"` in the root layout was inherited by every
+  page and told search engines `/inquire` duplicated the home page. The root's title
+  `template` appends `| Rams @Elec`, so a page title must not include it (one did, giving
+  "Request a quote | Rams @Elec | Rams @Elec").
 
-**UNVERIFIED: the published prices on `/services`.** Twelve services carry specific ranges
-(`R3,500 – R15,000`) and response promises (`1 hour`, `Same day`, `24/7`). Unlike
-`HeroSection`, which records its copy as taken from the live ramsatelec.com site, that page
-carries **no source note**, and no rate card exists anywhere in the repo. Treat them as
-unsourced until the owner confirms. Published prices on a commercial site are a representation
-to consumers — the same Consumer Protection Act exposure already noted for testimonials, with
-money attached. **Do not deploy the services page until this is settled.**
+**No prices, no invented jobs.** Both were removed rather than restyled:
+- `/services` published twelve price ranges (`R3,500 – R15,000`) and response promises
+  (`1 hour`, `Same day`) with **no source note and no rate card anywhere in the repo**.
+  Removed. Services now render from `src/lib/services.ts` (also used by the home page), which
+  has scope and process but no figures. Restore prices only with a source.
+- `/gallery` was nine specific "completed projects" — towns, client types, sizes, equipment
+  brands ("60kVA Cummins genset"), outcomes ("restored power within 90 minutes") — with
+  **nothing recording that any job happened**. Fabricated case studies, same class as
+  fabricated testimonials. Rebuilt as generic "kinds of work", then **taken out of the public
+  build** (`page.tsx`, not `page.site.tsx`) because, checked by eye, **5 of its 8 hot-linked
+  Unsplash images were wrong or gone**: a solar eclipse captioned "cold rooms", a pump
+  captioned "generator", a workshop captioned "wiring", and two 404s. A hot-linked image can
+  change under a live site with no warning. Republish only with the company's own photos,
+  stored in `public/`, with alt text written by someone who has looked at each one.
+- The public build now ships **no stock photographs at all**.
+- **Never write alt text for an image you have not looked at.** It happened once here and was
+  reverted; the original alt text turned out to be stale anyway.
+- `services.ts` `howItRuns` steps and the "you see the quote before any work starts" line in
+  `ProcessSection` are **drafted process copy, awaiting the owner's confirmation**. They are
+  commitments, not figures, but they are still claims.
 
 **Brand and design tokens** (`tailwind.config.ts`, `globals.css`)
 - `brand-*` is **gold**, anchored on the company's `BrandGold` **`#FFC529`** at `brand-500`.

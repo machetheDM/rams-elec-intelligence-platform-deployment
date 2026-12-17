@@ -2,7 +2,11 @@ import AboutSection from "@/components/home/AboutSection";
 import ContactSection from "@/components/home/ContactSection";
 import HeroSection from "@/components/home/HeroSection";
 import ProcessSection from "@/components/home/ProcessSection";
-import ServicesBento from "@/components/home/ServicesBento";
+import ServicesOverview from "@/components/home/ServicesOverview";
+
+export const metadata = {
+  alternates: { canonical: "/" },
+};
 
 /**
  * Landing page — composition only.
@@ -44,7 +48,7 @@ export default function HomePage() {
   return (
     <>
       <HeroSection />
-      <ServicesBento />
+      <ServicesOverview />
       <ProcessSection />
       <AboutSection />
       <ContactSection />
