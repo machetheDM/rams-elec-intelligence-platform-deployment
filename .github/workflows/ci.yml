@@ -173,6 +173,12 @@ jobs:
               fail=1
             fi
           done
+          # The chatbot is not part of the agreed public release. Hidden is not
+          # enough: its code must not be in the default export at all.
+          if grep -rlE "Ask Rams @Elec|Send question" out/; then
+            echo "::error::the chat widget is in the default public export"
+            fail=1
+          fi
           exit $fail
       - name: Show what is published
         run: cd frontend && ls -1 out/

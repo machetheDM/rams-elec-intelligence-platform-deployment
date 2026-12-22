@@ -176,20 +176,21 @@ def test_loadshedding_status():
 
 
 def test_chatbot_query():
-    """Test RAG chatbot."""
+    """Test the website chat service."""
     try:
         resp = httpx.post(
-            f"{BASE_URLS['chatbot']}/chatbot/query",
+            f"{BASE_URLS['chatbot']}/chatbot/site",
             headers=AUTH_HEADERS,
-            json={"message": "What is SANS 10142?", "customer_id": None},
+            json={"message": "How much is a CoC?"},
             timeout=20,
         )
         data = resp.json()
-        passed = resp.status_code == 200 and "reply" in data
+        # A price question is answered by a rule, so this passes without a model key.
+        passed = resp.status_code == 200 and data.get("reason") == "price"
         log(
             "Chatbot query",
             passed,
-            f"escalate={data.get('escalate_to_human')}, sources={len(data.get('sources', []))}",
+            f"kind={data.get('kind')}, reason={data.get('reason')}",
         )
         return passed
     except Exception as e:

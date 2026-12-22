@@ -1,3 +1,4 @@
+import ChatSlot from "@/components/chat/ChatSlot";
 import Footer from "@/components/layout/Footer";
 import Navbar from "@/components/layout/Navbar";
 import StickyCallButton from "@/components/layout/StickyCallButton";
@@ -5,20 +6,20 @@ import StickyCallButton from "@/components/layout/StickyCallButton";
 /**
  * Public-site layout.
  *
- * ChatWidget used to be mounted here. It was removed, for two reasons that
- * both matter:
+ * THE CHAT WIDGET IS OFF BY DEFAULT, and the default build does not ship it.
  *
- *  1. It POSTs to /api/chatbot, a route handler. The public site is a static
- *     export with no server, so that endpoint does not exist in the deployed
- *     build — the widget would have opened and then silently failed.
- *  2. The agreed first cut is the public pages plus the enquiry form. The
- *     chatbot is explicitly out of it, and out of the navigation.
+ * The old ChatWidget POSTed to /api/chatbot — a route handler, which a static
+ * export does not have — so it was removed from here. The rebuilt widget posts
+ * to NEXT_PUBLIC_CHAT_URL instead: an endpoint the Manager app's API has to
+ * provide (docs/integration/website-chat.md). Until it exists, and until the
+ * owner decides the chatbot joins the site (it is outside the agreed first cut
+ * of public pages plus the enquiry form), the build leaves it out.
  *
- * The portal keeps its own full-page chat at /chatbot, which is part of the
- * private build and unaffected.
+ * ChatSlot renders nothing and pulls in none of the widget's code unless the
+ * build turns it on; ci.yml searches the export to prove it.
  *
- * StickyCallButton replaces it in the same corner — mobile only, and it needs
- * nothing from a server.
+ * StickyCallButton keeps the bottom-right corner on phones; the chat launcher,
+ * when on, sits above it.
  *
  * Navbar and Footer live here rather than in the root layout, so the private
  * app's admin and portal pages — which have their own headers — do not get the
@@ -31,6 +32,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
       <main className="flex-1">{children}</main>
       <Footer />
       <StickyCallButton />
+      <ChatSlot />
     </>
   );
 }

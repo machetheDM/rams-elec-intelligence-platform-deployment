@@ -117,9 +117,17 @@ const securityHeaders = [
 // =============================================================================
 const isSiteBuild = process.env.BUILD_TARGET === "site";
 
+// The chat widget is on only when the build asks for it AND names an endpoint.
+// Always defined, so the value is inlined as a literal and an "off" build drops
+// the widget's code entirely. See src/components/chat/ChatSlot.tsx.
+const chatEnabled =
+  process.env.NEXT_PUBLIC_CHAT_ENABLED === "true" && Boolean(process.env.NEXT_PUBLIC_CHAT_URL);
+const env = { NEXT_PUBLIC_CHAT_ENABLED: String(chatEnabled) };
+
 const nextConfig: NextConfig = isSiteBuild
   ? {
       output: "export",
+      env,
       pageExtensions: ["site.tsx", "site.ts"],
       images: {
         // An export has no image optimiser. Rather than `unoptimized` (every
@@ -141,6 +149,7 @@ const nextConfig: NextConfig = isSiteBuild
     }
   : {
       output: "standalone",
+      env,
       // Both sets: the private app still serves the public pages.
       pageExtensions: ["tsx", "ts", "jsx", "js", "site.tsx", "site.ts"],
       images: {

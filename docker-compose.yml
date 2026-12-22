@@ -90,8 +90,10 @@ services:
     restart: unless-stopped
 
   # =============================================================================
-  # FastAPI — RAG Chatbot
+  # FastAPI — website chat (retrieval over the site's own facts + Groq)
   # =============================================================================
+  # No database and no volume: its knowledge is site_knowledge.json, baked into
+  # the image, and it stores nothing a visitor types.
   chatbot:
     build:
       context: .
@@ -101,14 +103,7 @@ services:
     ports:
       - "8003:8003"
     environment:
-      - DATABASE_URL=postgresql://postgres:postgres@postgres:5432/rams_elec
-      - FAISS_INDEX_PATH=/app/knowledge_base/faiss_index
       - CHATBOT_PORT=8003
-    volumes:
-      - ./services/chatbot/knowledge_base:/app/knowledge_base
-    depends_on:
-      postgres:
-        condition: service_healthy
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8003/chatbot/health', timeout=5).status == 200 else 1)"]
       interval: 10s
