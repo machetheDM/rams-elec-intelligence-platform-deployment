@@ -1,120 +1,181 @@
 import Image from "next/image";
 import Link from "next/link";
-import LoadSheddingWidget from "@/components/loadshedding/LoadSheddingWidget";
+
+import {
+  AREAS,
+  HOURS,
+  HOURS_LINES,
+  PHONE_DISPLAY,
+  PHONE_HREF,
+  SINCE,
+  WHAT_WE_DO,
+} from "@/lib/company";
+import { PHOTOS } from "@/lib/photos";
+import { SERVICE_GROUPS } from "@/lib/services";
 
 /**
  * Landing hero — presentational only.
  *
- * Copy is preserved from the live ramsatelec.com site ("15 Years Mastery",
- * "Engineering Reliability"). The only dynamic child is LoadSheddingWidget,
- * which owns its own data fetching.
+ * WHAT CHANGED, AND WHY
+ *
+ * The previous hero led with "Engineering Reliability." over a pull-quote and a
+ * line about "AI-assisted quoting... and a 24/7 emergency task force". Three
+ * problems, in order of seriousness:
+ *
+ *  1. It mounted LoadSheddingWidget, which fetches
+ *     NEXT_PUBLIC_LOADSHEDDING_API_URL || "http://localhost:8002" straight from
+ *     the browser. In the deployed static export that env var is unset, so
+ *     every visitor's browser would have called THEIR OWN machine; and the
+ *     server's CSP allows connect-src 'self' and the Manager API only, so even
+ *     a correct URL would be blocked. The widget could only ever have shown an
+ *     error. It is gone from the public build.
+ *  2. "Get an Instant Quote" is no longer true. The form sends an enquiry a
+ *     person answers.
+ *  3. A visitor on a phone had to scroll past a badge, a headline, a
+ *     pull-quote and a paragraph before reaching either call to action. Most
+ *     arrive on a phone, on mobile data, wanting the number.
+ *
+ * The background photograph is back, for a reason the owner put well: a trades
+ * site with no pictures reads as generated and convinces nobody. It is a
+ * representative stock image from lib/photos.ts — viewed by eye, unlike the old
+ * one — served at the width each screen needs through src/lib/image-loader.ts,
+ * so it no longer costs a phone a 1920px download. It is decorative (alt=""),
+ * and the footer discloses that photos are stock until real ones are added.
+ *
+ * LAYOUT PATTERNS borrowed from a reference site the owner pointed to: one
+ * phrase of the headline in the accent colour, a tick-mark trust row under the
+ * actions, and a strong panel on the right on desktop. The reference sells
+ * templates, so nothing was copied — no code, images or text. Its frosted-glass
+ * panels and heavy animation were left out: the brief rules both out.
+ *
+ * The right-hand panel is information, not decoration — phone, hours, areas and
+ * services, all from lib/company.ts and lib/services.ts. It shows from the lg
+ * breakpoint; on a phone the sticky call button does that job.
+ *
+ * "Since 2011" is the company's own claim, from its live site's copy.
  */
 
-const CREDENTIALS = [
-  "SANS 10142 Certified",
-  "Fully Insured",
-  "24/7 Emergency Response",
-];
+const CREDENTIALS = ["SANS 10142 certified", "Fully insured", "Emergency call-outs 24/7"];
+
+function Tick() {
+  return (
+    <svg
+      aria-hidden="true"
+      className="h-4 w-4 flex-shrink-0 text-brand-400"
+      viewBox="0 0 20 20"
+      fill="currentColor"
+    >
+      <path
+        fillRule="evenodd"
+        d="M16.704 5.29a1 1 0 0 1 .006 1.414l-7.25 7.3a1 1 0 0 1-1.42.003L3.29 9.26a1 1 0 1 1 1.42-1.408l4.04 4.075 6.54-6.585a1 1 0 0 1 1.414-.006Z"
+        clipRule="evenodd"
+      />
+    </svg>
+  );
+}
 
 export default function HeroSection() {
   return (
-    <section className="relative flex min-h-screen items-center overflow-hidden">
-      {/* Layered background: photo, dark overlay, blueprint grid, amber ignition glows */}
-      <div className="absolute inset-0 bg-industrial-950">
+    <section className="relative overflow-hidden border-b border-industrial-800">
+      {/* Background photograph. Representative stock (lib/photos.ts) until the
+          company's own photos are added; disclosed in the footer. The overlay is
+          heavy on purpose: every line of text sits on charcoal, so gold and white
+          keep their contrast whatever the photo does underneath. */}
+      <div className="absolute inset-0" aria-hidden="true">
         <Image
-          src="https://images.unsplash.com/photo-1621905251189-08b45d6a269e?auto=format&fit=crop&w=1920&q=80"
+          src={PHOTOS.distributionBoard.src}
           alt=""
           fill
           priority
-          className="object-cover opacity-20"
           sizes="100vw"
+          className="object-cover"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-industrial-950 via-industrial-950/95 to-industrial-950/70" />
-        <div className="absolute inset-0 bg-grid mask-fade" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(245,158,11,0.10),transparent_55%)]" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,rgba(245,158,11,0.05),transparent_50%)]" />
-        <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-brand-500/40 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-b from-industrial-950/85 via-industrial-950/90 to-industrial-950 lg:bg-gradient-to-r lg:from-industrial-950 lg:via-industrial-950/90 lg:to-industrial-950/55" />
       </div>
 
-      <div className="relative mx-auto w-full max-w-7xl px-4 py-32 sm:px-6 lg:px-8 lg:py-40">
-        <div className="grid grid-cols-1 items-center gap-16 lg:grid-cols-12">
-          {/* ---- Left: headline ---- */}
-          <div className="animate-fade-in lg:col-span-7">
-            <div className="mb-8 inline-flex items-center gap-2.5 rounded-full border border-brand-500/20 bg-brand-500/10 px-4 py-2">
-              <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-brand-500 opacity-60" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-brand-500" />
-              </span>
-              <span className="mono-label">Engineering Since 2011 — 15 Years Mastery</span>
-            </div>
+      {/* Padding, not min-h-screen: at 375x812 both actions sit above the fold. */}
+      <div className="relative mx-auto grid w-full max-w-6xl items-center gap-12 px-4 pb-14 pt-28 sm:px-6 sm:pb-20 sm:pt-32 lg:grid-cols-12 lg:gap-16 lg:px-8 lg:pb-24">
+        <div className="lg:col-span-7">
+          <p className="text-sm font-medium text-brand-400">
+            Electrical &amp; refrigeration contractors · {AREAS}
+          </p>
 
-            <h1 className="text-5xl font-extrabold leading-[1.02] tracking-tight text-white sm:text-6xl lg:text-7xl">
-              Engineering
-              <br />
-              <span className="gradient-text">Reliability.</span>
-            </h1>
+          <h1 className="mt-4 font-display text-4xl font-extrabold leading-[1.05] tracking-tight text-white sm:text-5xl lg:text-6xl">
+            Cold rooms and electrical work,{" "}
+            <span className="text-brand-400">done properly.</span>
+          </h1>
 
-            <div className="mt-8 max-w-xl border-l-2 border-brand-500/40 pl-5">
-              <p className="text-lg leading-relaxed text-industrial-300">
-                &ldquo;We don&apos;t just fix wires; we engineer safety and reliability for the
-                next decade of your industrial and residential operation.&rdquo;
-              </p>
-            </div>
+          <p className="mt-5 max-w-xl text-lg leading-relaxed text-industrial-300">
+            {WHAT_WE_DO} Working across {AREAS} since {SINCE}.
+          </p>
 
-            <p className="mt-6 max-w-xl leading-relaxed text-industrial-400">
-              Industrial electrical and refrigeration services across Gauteng and Limpopo — now
-              with AI-assisted quoting, real-time load-shedding intelligence, and a 24/7
-              emergency task force.
-            </p>
-
-            <div className="mt-10 flex flex-wrap gap-4">
-              <Link href="/inquire" className="btn-primary text-lg">
-                Get an Instant Quote
-                <svg className="ml-2 h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
-                </svg>
-              </Link>
-              <a href="tel:+27711018493" className="btn-outline text-lg">
-                <svg className="mr-2 h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-                </svg>
-                Emergency Line
-              </a>
-            </div>
-
-            <div className="mt-12">
-              <div className="rule-accent" />
-              <div className="mt-5 flex flex-wrap items-center gap-x-8 gap-y-3">
-                {CREDENTIALS.map((credential) => (
-                  <span
-                    key={credential}
-                    className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.15em] text-industrial-500"
-                  >
-                    <svg className="h-3.5 w-3.5 text-brand-500" fill="currentColor" viewBox="0 0 20 20">
-                      <path
-                        fillRule="evenodd"
-                        d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-                        clipRule="evenodd"
-                      />
-                    </svg>
-                    {credential}
-                  </span>
-                ))}
-              </div>
-            </div>
+          {/* Phoning comes first: it is what most people want, and the only
+              action that works instantly. */}
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+            <a href={PHONE_HREF} className="btn-primary text-base">
+              Phone {PHONE_DISPLAY}
+            </a>
+            <Link href="/inquire" className="btn-outline text-base">
+              Request a quote
+            </Link>
           </div>
 
-          {/* ---- Right: live load-shedding telemetry ---- */}
-          <div className="animate-slide-up lg:col-span-5">
-            <LoadSheddingWidget />
-          </div>
+          <p className="mt-4 text-sm text-industrial-400 lg:hidden">{HOURS}</p>
+
+          <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-3 text-sm text-industrial-300">
+            {CREDENTIALS.map((item) => (
+              <li key={item} className="flex items-center gap-2">
+                <Tick />
+                {item}
+              </li>
+            ))}
+          </ul>
         </div>
-      </div>
 
-      <div className="absolute bottom-8 left-1/2 -translate-x-1/2 animate-bounce">
-        <svg className="h-6 w-6 text-industrial-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 14l-7 7m0 0l-7-7m7 7V3" />
-        </svg>
+        <aside
+          aria-label="Contact and services at a glance"
+          className="hidden rounded-2xl border border-industrial-800 border-t-brand-500 bg-industrial-900 p-7 shadow-2xl shadow-black/40 lg:col-span-5 lg:block lg:border-t-2"
+        >
+          <p className="text-sm font-semibold uppercase tracking-wider text-industrial-400">
+            Need someone?
+          </p>
+          <a
+            href={PHONE_HREF}
+            className="mt-2 block font-display text-3xl font-extrabold tracking-tight text-white hover:text-brand-400"
+          >
+            {PHONE_DISPLAY}
+          </a>
+
+          <dl className="mt-6 space-y-2 border-t border-industrial-800 pt-5 text-sm">
+            {HOURS_LINES.map((line) => (
+              <div key={line.days} className="flex justify-between gap-4">
+                <dt className="text-industrial-400">{line.days}</dt>
+                <dd className="text-right text-industrial-100">{line.time}</dd>
+              </div>
+            ))}
+          </dl>
+
+          <div className="mt-6 border-t border-industrial-800 pt-5">
+            <p className="text-sm font-semibold uppercase tracking-wider text-industrial-400">
+              What we do
+            </p>
+            <ul className="mt-3 space-y-2">
+              {SERVICE_GROUPS.map((group) => (
+                <li key={group.id}>
+                  <Link
+                    href={`/services#${group.id}`}
+                    className="group flex items-center justify-between text-industrial-200 hover:text-white"
+                  >
+                    {group.title}
+                    <span aria-hidden="true" className="text-industrial-600 group-hover:text-brand-400">
+                      →
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </aside>
       </div>
     </section>
   );

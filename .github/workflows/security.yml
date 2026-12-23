@@ -357,30 +357,41 @@ jobs:
         continue-on-error: true
 
       - name: Check for CRITICAL CVEs
+        # Every image listed here MUST have a readable report. The previous
+        # check passed in four ways without scanning anything: a missing report
+        # (image failed to build) was skipped; an unreadable one became "0" via
+        # `|| echo "0"`; `"Vulnerabilities": null` -- what Trivy writes for a
+        # clean target -- crashed `.get(..., [])` into that same "0"; and it
+        # stopped at the first failing image, so the rest went unreported.
         run: |
-          for report in reports/trivy_*.json; do
-            if [ -f "$report" ]; then
-              CRITICAL=$(python3 -c "
-              import json
-              with open('$report') as f:
-                  data = json.load(f)
-              results = data.get('Results', [])
-              critical = 0
-              for r in results:
-                  for v in r.get('Vulnerabilities', []):
-                      if v.get('Severity') == 'CRITICAL':
-                          critical += 1
-              print(critical)
-              " 2>/dev/null || echo "0")
-              if [ "$CRITICAL" != "0" ]; then
-                echo "::error::$report: $CRITICAL CRITICAL CVEs found"
-                exit 1
-              fi
-            fi
-          done
-          echo "Trivy: 0 CRITICAL CVEs"
+          python3 - <<'PY'
+          import json, pathlib, sys
+          images = ["web", "triage", "dispatch", "loadshedding", "chatbot",
+                    "crew", "sentiment", "dashboard", "airflow"]
+          failed = False
+          for name in images:
+              path = pathlib.Path(f"reports/trivy_{name}_report.json")
+              try:
+                  data = json.loads(path.read_text())
+              except (OSError, ValueError) as exc:
+                  print(f"::error::{name}: no readable Trivy report ({exc.__class__.__name__}) -- image did not build or was not scanned")
+                  failed = True
+                  continue
+              critical = sum(
+                  1
+                  for result in data.get("Results") or []
+                  for vuln in result.get("Vulnerabilities") or []
+                  if vuln.get("Severity") == "CRITICAL"
+              )
+              print(f"{name:13} {critical:4} CRITICAL")
+              if critical:
+                  print(f"::error::{name}: {critical} CRITICAL CVEs")
+                  failed = True
+          sys.exit(1 if failed else 0)
+          PY
 
       - name: Upload Trivy reports
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: trivy-reports
