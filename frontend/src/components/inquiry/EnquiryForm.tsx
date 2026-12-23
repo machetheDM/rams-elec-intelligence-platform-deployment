@@ -12,9 +12,9 @@
  * cannot serve. This one posts straight to the Manager app's public enquiry
  * endpoint and makes no claim about an instant answer.
  *
- * Styling uses the existing `brand-*` and `industrial-*` tokens rather than
- * literal colours, so retuning the palette restyles this form without
- * editing it.
+ * Styling uses the surface classes in globals.css (.surface, .input) and the
+ * field variables (text-fg, text-soft, text-danger), so the form is right on a
+ * light or a dark section without editing it.
  */
 
 import Script from "next/script";
@@ -27,17 +27,8 @@ import {
   useEnquiryForm,
 } from "@/hooks/useEnquiryForm";
 
-const FIELD =
-  "w-full rounded-lg border bg-industrial-900 px-4 py-3 text-base text-white " +
-  "placeholder:text-industrial-500 focus:outline-none focus-visible:ring-2 " +
-  "focus-visible:ring-brand-400 focus-visible:ring-offset-2 " +
-  "focus-visible:ring-offset-industrial-950";
-
-const FIELD_OK = "border-industrial-700";
-const FIELD_BAD = "border-red-500";
-
-const LABEL = "mb-1.5 block text-sm font-medium text-industrial-200";
-const ERROR = "mt-1.5 text-sm text-red-400";
+const LABEL = "mb-1.5 block text-body font-semibold text-fg";
+const ERROR = "mt-1.5 text-small font-medium text-danger";
 
 /** A dialable href — strip spaces so the phone app gets a clean number. */
 const PHONE_HREF = `tel:${FALLBACK_PHONE.replace(/[^+\d]/g, "")}`;
@@ -68,26 +59,26 @@ export default function EnquiryForm() {
     return (
       <div
         role="status"
-        className="rounded-xl border border-brand-500/40 bg-industrial-900 p-6 sm:p-8"
+        className="surface p-6 sm:p-9"
       >
-        <h3 className="text-xl font-semibold text-white">Thank you — we have your enquiry.</h3>
-        <p className="mt-3 text-industrial-300">
+        <h3 className="font-display text-title">Thank you — we have your enquiry.</h3>
+        <p className="mt-3 text-body text-soft">
           Your reference is{" "}
-          <span className="font-mono font-semibold text-brand-400">{result.reference}</span>.
+          <span className="font-semibold">{result.reference}</span>.
           Quote it if you phone us about this job.
         </p>
-        <p className="mt-4 text-industrial-300">
+        <p className="mt-4 text-body text-soft">
           One of our team will read it and contact you directly.
           Nothing is scheduled automatically.
         </p>
-        <p className="mt-4 text-sm text-industrial-400">
+        <p className="mt-4 text-small text-soft">
           Urgent? Phone{" "}
-          <a className="font-medium text-brand-400 underline" href={PHONE_HREF}>
+          <a className="link" href={PHONE_HREF}>
             {FALLBACK_PHONE}
           </a>
           .
         </p>
-        <button type="button" onClick={reset} className="mt-6 text-sm font-medium text-brand-400 underline">
+        <button type="button" onClick={reset} className="link mt-6 min-h-[44px] text-body">
           Send another enquiry
         </button>
       </div>
@@ -97,11 +88,11 @@ export default function EnquiryForm() {
   if (result?.kind === "discarded") {
     // Honeypot was filled. Nothing was stored, and we say nothing about why.
     return (
-      <div role="status" className="rounded-xl border border-industrial-700 bg-industrial-900 p-6 sm:p-8">
-        <h3 className="text-xl font-semibold text-white">Thank you — we have your enquiry.</h3>
-        <p className="mt-3 text-industrial-300">
+      <div role="status" className="surface p-6 sm:p-9">
+        <h3 className="font-display text-title">Thank you — we have your enquiry.</h3>
+        <p className="mt-3 text-body text-soft">
           If you need an answer urgently, phone{" "}
-          <a className="font-medium text-brand-400 underline" href={PHONE_HREF}>
+          <a className="link" href={PHONE_HREF}>
             {FALLBACK_PHONE}
           </a>
           .
@@ -186,14 +177,14 @@ export default function EnquiryForm() {
         event.preventDefault();
         void submit();
       }}
-      className="rounded-xl border border-industrial-700 bg-industrial-900 p-5 sm:p-8"
+      className="surface p-5 sm:p-9"
     >
       {banner && (
         <div
           role="alert"
-          className="mb-6 rounded-lg border border-red-500/50 bg-red-950/40 p-4 text-sm text-red-200"
+          className="alert mb-6 rounded-xl p-5 text-body"
         >
-          <p className="font-semibold text-red-100">{banner.title}</p>
+          <p className="font-semibold text-danger">{banner.title}</p>
           <p className="mt-1">{banner.body}</p>
         </div>
       )}
@@ -201,7 +192,7 @@ export default function EnquiryForm() {
       <div className="grid gap-5 sm:grid-cols-2">
         <div className="sm:col-span-1">
           <label className={LABEL} htmlFor="enq-name">
-            Your name <span className="text-brand-400">*</span>
+            Your name <span className="text-danger">*</span>
           </label>
           <input
             id="enq-name"
@@ -213,7 +204,7 @@ export default function EnquiryForm() {
             onChange={(e) => setField("name", e.target.value)}
             aria-invalid={show(errors.name) ? true : undefined}
             aria-describedby={show(errors.name) ? "enq-name-error" : undefined}
-            className={`${FIELD} ${show(errors.name) ? FIELD_BAD : FIELD_OK}`}
+            className="input"
           />
           {show(errors.name) && (
             <p id="enq-name-error" className={ERROR}>
@@ -224,7 +215,7 @@ export default function EnquiryForm() {
 
         <div className="sm:col-span-1">
           <label className={LABEL} htmlFor="enq-phone">
-            Phone number <span className="text-brand-400">*</span>
+            Phone number <span className="text-danger">*</span>
           </label>
           <input
             id="enq-phone"
@@ -238,7 +229,7 @@ export default function EnquiryForm() {
             onChange={(e) => setField("phone", e.target.value)}
             aria-invalid={show(errors.phone) ? true : undefined}
             aria-describedby={show(errors.phone) ? "enq-phone-error" : undefined}
-            className={`${FIELD} ${show(errors.phone) ? FIELD_BAD : FIELD_OK}`}
+            className="input"
           />
           {show(errors.phone) && (
             <p id="enq-phone-error" className={ERROR}>
@@ -249,7 +240,7 @@ export default function EnquiryForm() {
 
         <div className="sm:col-span-1">
           <label className={LABEL} htmlFor="enq-email">
-            Email <span className="text-industrial-400">(optional)</span>
+            Email <span className="font-normal text-soft">(optional)</span>
           </label>
           <input
             id="enq-email"
@@ -260,7 +251,7 @@ export default function EnquiryForm() {
             onChange={(e) => setField("email", e.target.value)}
             aria-invalid={show(errors.email) ? true : undefined}
             aria-describedby={show(errors.email) ? "enq-email-error" : undefined}
-            className={`${FIELD} ${show(errors.email) ? FIELD_BAD : FIELD_OK}`}
+            className="input"
           />
           {show(errors.email) && (
             <p id="enq-email-error" className={ERROR}>
@@ -271,7 +262,7 @@ export default function EnquiryForm() {
 
         <div className="sm:col-span-1">
           <label className={LABEL} htmlFor="enq-area">
-            Suburb or town <span className="text-brand-400">*</span>
+            Suburb or town <span className="text-danger">*</span>
           </label>
           <input
             id="enq-area"
@@ -284,7 +275,7 @@ export default function EnquiryForm() {
             onChange={(e) => setField("area", e.target.value)}
             aria-invalid={show(errors.area) ? true : undefined}
             aria-describedby={show(errors.area) ? "enq-area-error" : undefined}
-            className={`${FIELD} ${show(errors.area) ? FIELD_BAD : FIELD_OK}`}
+            className="input"
           />
           {show(errors.area) && (
             <p id="enq-area-error" className={ERROR}>
@@ -295,7 +286,7 @@ export default function EnquiryForm() {
 
         <div className="sm:col-span-2">
           <label className={LABEL} htmlFor="enq-service">
-            What do you need? <span className="text-brand-400">*</span>
+            What do you need? <span className="text-danger">*</span>
           </label>
           <select
             id="enq-service"
@@ -305,7 +296,7 @@ export default function EnquiryForm() {
             onChange={(e) => setField("serviceType", e.target.value as typeof draft.serviceType)}
             aria-invalid={show(errors.serviceType) ? true : undefined}
             aria-describedby={show(errors.serviceType) ? "enq-service-error" : undefined}
-            className={`${FIELD} ${show(errors.serviceType) ? FIELD_BAD : FIELD_OK}`}
+            className="input"
           >
             <option value="">Choose one…</option>
             {Object.entries(SERVICE_TYPE_LABELS).map(([type, label]) => (
@@ -324,7 +315,7 @@ export default function EnquiryForm() {
         <div className="sm:col-span-2">
           <label className={LABEL} htmlFor="enq-message">
             What is wrong, or what do you need done?{" "}
-            <span className="text-brand-400">*</span>
+            <span className="text-danger">*</span>
           </label>
           <textarea
             id="enq-message"
@@ -337,17 +328,17 @@ export default function EnquiryForm() {
             onChange={(e) => setField("message", e.target.value)}
             aria-invalid={show(errors.message) ? true : undefined}
             aria-describedby={`enq-message-count${show(errors.message) ? " enq-message-error" : ""}`}
-            className={`${FIELD} ${show(errors.message) ? FIELD_BAD : FIELD_OK}`}
+            className="input"
           />
           <div className="mt-1.5 flex items-start justify-between gap-4">
             {show(errors.message) ? (
-              <p id="enq-message-error" className="text-sm text-red-400">
+              <p id="enq-message-error" className="text-small font-medium text-danger">
                 {errors.message}
               </p>
             ) : (
               <span />
             )}
-            <p id="enq-message-count" className="shrink-0 text-xs text-industrial-400">
+            <p id="enq-message-count" className="shrink-0 text-fine text-soft">
               {messageLength} / {MESSAGE_MAX}
             </p>
           </div>
@@ -355,7 +346,7 @@ export default function EnquiryForm() {
 
         <fieldset className="sm:col-span-2">
           <legend className={LABEL}>
-            How should we reply? <span className="text-industrial-400">(optional)</span>
+            How should we reply? <span className="font-normal text-soft">(optional)</span>
           </legend>
           <div className="flex flex-wrap gap-2">
             {Object.entries(PREFERRED_CONTACT_LABELS).map(([option, label]) => {
@@ -371,14 +362,7 @@ export default function EnquiryForm() {
                       selected ? "" : (option as typeof draft.preferredContact),
                     )
                   }
-                  className={
-                    "rounded-lg border px-4 py-2 text-sm font-medium transition-colors " +
-                    "focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 " +
-                    "focus-visible:ring-offset-2 focus-visible:ring-offset-industrial-950 " +
-                    (selected
-                      ? "border-brand-500 bg-brand-500/15 text-brand-300"
-                      : "border-industrial-700 text-industrial-300 hover:border-industrial-500")
-                  }
+                  className="choice"
                 >
                   {label}
                 </button>
@@ -406,7 +390,7 @@ export default function EnquiryForm() {
         />
       </div>
 
-      <div className="mt-6 border-t border-industrial-800 pt-5">
+      <div className="mt-6 border-t border-line pt-5">
         <div className="flex gap-3">
           <input
             id="enq-consent"
@@ -417,15 +401,15 @@ export default function EnquiryForm() {
             onChange={(e) => setField("consent", e.target.checked)}
             aria-invalid={show(errors.consent) ? true : undefined}
             aria-describedby={show(errors.consent) ? "enq-consent-error" : undefined}
-            className="mt-1 h-5 w-5 shrink-0 rounded border-industrial-600 bg-industrial-900 text-brand-500 focus-visible:ring-2 focus-visible:ring-brand-400"
+            className="mt-0.5 h-6 w-6 shrink-0 accent-[#12131b]"
           />
-          <label htmlFor="enq-consent" className="text-sm text-industrial-300">
+          <label htmlFor="enq-consent" className="text-small text-fg">
             I agree that Rams @Elec may use the details above to contact me about this enquiry.{" "}
-            <span className="text-industrial-400">
+            <span className="text-soft">
               We keep them only for that purpose and do not share them. You can ask us to delete
               them at any time.
             </span>{" "}
-            <span className="text-brand-400">*</span>
+            <span className="text-danger">*</span>
           </label>
         </div>
         {show(errors.consent) && (
@@ -445,7 +429,7 @@ export default function EnquiryForm() {
           <div
             className="cf-turnstile"
             data-sitekey={TURNSTILE_SITE_KEY}
-            data-theme="dark"
+            data-theme="light"
             data-callback="onRamsElecTurnstile"
             ref={(node) => {
               if (!node) return;
@@ -461,20 +445,14 @@ export default function EnquiryForm() {
       <button
         type="submit"
         disabled={submitting}
-        className={
-          "mt-6 w-full rounded-lg bg-brand-500 px-6 py-3.5 text-base font-semibold " +
-          "text-industrial-950 transition-colors hover:bg-brand-400 focus:outline-none " +
-          "focus-visible:ring-2 focus-visible:ring-brand-300 focus-visible:ring-offset-2 " +
-          "focus-visible:ring-offset-industrial-950 disabled:cursor-not-allowed disabled:opacity-60 " +
-          "sm:w-auto"
-        }
+        className="btn-primary mt-6 w-full disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
       >
-        {submitting ? "Sending…" : "Request a quote"}
+        {submitting ? "Sending…" : "Send enquiry"}
       </button>
 
-      <p className="mt-4 text-sm text-industrial-400">
+      <p className="mt-4 text-small text-soft">
         Rather talk to someone? Phone{" "}
-        <a className="font-medium text-brand-400 underline" href={PHONE_HREF}>
+        <a className="link" href={PHONE_HREF}>
           {FALLBACK_PHONE}
         </a>
         .

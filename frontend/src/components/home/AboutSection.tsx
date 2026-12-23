@@ -17,6 +17,11 @@ import { AREAS, SINCE } from "@/lib/company";
  *   - The stock photograph of an electrician. It implied work the company may
  *     not have done, and it was the heaviest element in the section.
  *
+ * Now the page's one brand-coloured section, because what the company promises is
+ * the thing it most wants remembered. Each line below was already on the site:
+ * this file's own pillars, ProcessSection, or lib/services.ts. The three-box
+ * "facts" panel repeated the same words and is gone.
+ *
  * The area list and "Master licensed" are the company's own claims from its
  * live site and are kept as they were stated.
  */
@@ -31,65 +36,45 @@ const SERVICE_AREAS = [
   "Bela-Bela",
 ];
 
-const FACTS = [
-  { label: "Working since", value: String(SINCE) },
-  { label: "Standard", value: "SANS 10142" },
-  { label: "Emergencies", value: "24/7" },
-];
-
-const PILLARS = [
-  { title: "SANS compliant", body: "Every installation is done to the national safety regulations." },
-  { title: "Local teams", body: `Teams based across ${AREAS}.` },
-  { title: "Emergency call-outs", body: "Available 24/7, every day of the year." },
-  { title: "Master licensed", body: "Fully insured, with the work documented." },
+const PROMISES = [
+  "You see the quote before any work starts.",
+  "Every installation is done to the national safety regulations, SANS 10142, and tested before we hand it over.",
+  "You get a certificate of compliance where one applies.",
+  "Emergency call-outs are available every day of the year.",
+  "We are master licensed and fully insured, and we document the work.",
 ];
 
 export default function AboutSection() {
   return (
-    <section id="about" className="border-b border-industrial-800">
-      <div className="mx-auto grid max-w-6xl gap-12 px-4 py-20 sm:px-6 lg:grid-cols-12 lg:gap-16 lg:px-8 lg:py-28">
-        <div className="lg:col-span-7">
-          <h2 className="font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">
-            About Rams @Elec
+    <section id="about" className="field-brand scroll-mt-16" aria-labelledby="about-title">
+      <div className="wrap sect grid gap-12 lg:grid-cols-[minmax(0,6fr)_minmax(0,6fr)] lg:gap-20">
+        <div>
+          <h2 id="about-title" className="max-w-[15ch] font-display text-heading">
+            What you can hold us to
           </h2>
-          <p className="mt-5 text-lg leading-relaxed text-industrial-300">
-            We have installed and repaired refrigeration and electrical systems across {AREAS}{" "}
-            since {SINCE} — for shops, warehouses, offices, homes and industrial sites.
+          <p className="mt-6 max-w-[56ch] text-body font-medium">
+            Rams @Elec has installed and repaired refrigeration and electrical systems across {AREAS}{" "}
+            since {SINCE}, for shops, warehouses, offices, homes and industrial sites.
           </p>
-          <p className="mt-4 leading-relaxed text-industrial-400">
+          <p className="mt-4 max-w-[56ch] text-body font-medium">
             We are based in Polokwane Mankweng and send teams to {SERVICE_AREAS.slice(0, -1).join(", ")}{" "}
             and {SERVICE_AREAS[SERVICE_AREAS.length - 1]}.
           </p>
-
-          <dl className="mt-10 grid gap-x-8 gap-y-6 sm:grid-cols-2">
-            {PILLARS.map((pillar) => (
-              <div key={pillar.title} className="border-l-2 border-brand-500 pl-4">
-                <dt className="font-semibold text-white">{pillar.title}</dt>
-                <dd className="mt-1 text-industrial-400">{pillar.body}</dd>
-              </div>
-            ))}
-          </dl>
-
-          <div className="mt-10 flex flex-wrap gap-3">
-            <Link href="/gallery" className="btn-outline text-sm">
-              See the work we do
-            </Link>
-            <Link href="/inquire" className="btn-primary text-sm">
-              Request a quote
-            </Link>
-          </div>
+          <Link href="/gallery" className="btn-outline mt-8">
+            See the work we do
+          </Link>
         </div>
 
-        <dl className="grid content-start gap-px self-start overflow-hidden rounded-xl border border-industrial-800 bg-industrial-800 lg:col-span-5">
-          {FACTS.map((fact) => (
-            <div key={fact.label} className="bg-industrial-900 px-6 py-6">
-              <dt className="text-sm text-industrial-400">{fact.label}</dt>
-              <dd className="mt-1 font-display text-3xl font-extrabold tabular-nums tracking-tight text-white">
-                {fact.value}
-              </dd>
-            </div>
+        <ul className="border-b border-line">
+          {PROMISES.map((promise) => (
+            <li key={promise} className="flex gap-4 border-t border-line py-5">
+              <svg aria-hidden="true" viewBox="0 0 24 24" className="mt-0.5 h-6 w-6 flex-shrink-0 text-tick">
+                <path d="M4 12.5 9.5 18 20 6.5" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              <span className="font-display text-title">{promise}</span>
+            </li>
           ))}
-        </dl>
+        </ul>
       </div>
     </section>
   );

@@ -30,48 +30,54 @@ export default function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="border-t border-industrial-800 bg-industrial-950">
-      <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8">
-        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
+    <footer className="field-dark field-turn">
+      <div className="wrap pb-28 pt-16 lg:pb-10">
+        <div className="grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-[minmax(0,5fr)_minmax(0,4fr)_minmax(0,3fr)]">
           <div>
-            <Link href="/" className="inline-flex" aria-label="Rams @Elec — home">
-              <Logo className="h-9 w-auto" />
+            <Link href="/" className="inline-flex min-h-11 items-center" aria-label="Rams @Elec — home">
+              <Logo className="h-11 w-auto" />
             </Link>
-            <p className="mt-4 text-sm leading-relaxed text-industrial-400">
+            <p className="mt-5 max-w-[34ch] text-body text-soft">
               Electrical and refrigeration contractors in {AREAS}, since {SINCE}.
             </p>
+            <Link href="/inquire" className="btn-outline mt-6">
+              Ask for a quote
+            </Link>
           </div>
 
-          <div>
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-white">Services</h2>
-            <ul className="mt-4 space-y-2.5">
+          <nav aria-label="Services">
+            <h2 className="font-display text-title">Services</h2>
+            <ul className="mt-3">
               {SERVICE_GROUPS.map((group) => (
                 <li key={group.id}>
                   <Link
                     href={`/services#${group.id}`}
-                    className="text-sm text-industrial-400 transition-colors hover:text-white"
+                    className="inline-block py-2.5 text-body text-soft underline-offset-4 hover:text-fg hover:underline"
                   >
                     {group.title}
                   </Link>
                 </li>
               ))}
             </ul>
-          </div>
+          </nav>
 
           <div>
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-white">Contact</h2>
-            <ul className="mt-4 space-y-2.5 text-sm text-industrial-400">
+            <h2 className="font-display text-title">Contact</h2>
+            <ul className="mt-3 text-body text-soft">
               <li>
-                <a href={PHONE_HREF} className="transition-colors hover:text-white">
+                <a href={PHONE_HREF} className="inline-block py-2.5 underline-offset-4 hover:text-fg hover:underline">
                   {PHONE_DISPLAY}
                 </a>
               </li>
               <li>
-                <a href={EMAIL_HREF} className="break-all transition-colors hover:text-white">
+                <a
+                  href={EMAIL_HREF}
+                  className="inline-block break-all py-2.5 underline-offset-4 hover:text-fg hover:underline"
+                >
                   {EMAIL}
                 </a>
               </li>
-              <li>
+              <li className="py-2">
                 <address className="not-italic">
                   {ADDRESS_LINES.map((line) => (
                     <span key={line} className="block">
@@ -80,25 +86,16 @@ export default function Footer() {
                   ))}
                 </address>
               </li>
-            </ul>
-          </div>
-
-          <div>
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-white">Hours</h2>
-            <ul className="mt-4 space-y-2.5 text-sm text-industrial-400">
               {HOURS_LINES.map((line) => (
                 <li key={line.days}>
-                  <span className="text-industrial-300">{line.days}</span> · {line.time}
+                  {line.days}: {line.time}
                 </li>
               ))}
             </ul>
-            <Link href="/inquire" className="btn-primary mt-6 w-full !py-2.5 text-sm">
-              Request a quote
-            </Link>
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col gap-2 border-t border-industrial-800 pt-6 text-xs text-industrial-500 sm:flex-row sm:justify-between">
+        <div className="mt-12 flex flex-col gap-2 border-t border-line pt-6 text-fine text-soft sm:flex-row sm:justify-between">
           <span>© {year} Rams @Elec</span>
           {/* Shown only while any photo on the site is a stock stand-in
               (lib/photos.ts). It disappears by itself once real photos replace

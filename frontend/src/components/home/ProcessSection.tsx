@@ -1,3 +1,6 @@
+import type { ReactNode } from "react";
+
+import { BakkieScene, LightOnScene, PhoneScene, QuoteScene } from "@/components/art/Scenes";
 import { PHONE_DISPLAY, PHONE_HREF } from "@/lib/company";
 
 /**
@@ -13,60 +16,69 @@ import { PHONE_DISPLAY, PHONE_HREF } from "@/lib/company";
  *     alerts", "predictive maintenance" — none of it is in the public build,
  *     and none of it is deployed.
  *
+ * Drawn as one line of work rather than four boxes: the drawings stand on a single
+ * gold cable, the same one that runs through the house at the top of the page.
+ *
  * These steps describe what actually happens. They are drafted copy and are
  * listed in CLAUDE.md for the owner to confirm.
  */
 
-const STEPS = [
+const STEPS: ReadonlyArray<{ title: string; body: string; art: ReactNode }> = [
   {
     title: "Tell us what you need",
     body: "Phone us, or send an enquiry from this site. For emergencies, always phone.",
+    art: <PhoneScene className="h-full w-auto" />,
   },
   {
     title: "We talk it through",
-    body: "Someone from our team reads every enquiry and comes back to you directly to understand the job.",
+    body: "Someone from our team reads every enquiry and comes back to you. Where a site visit is needed, a technician inspects first.",
+    art: <BakkieScene className="h-full w-auto" />,
   },
   {
     title: "You get a quote",
-    body: "Where a site visit is needed, a technician inspects first. You see the quote before any work starts.",
+    body: "It is in writing, and you see it before any work starts.",
+    art: <QuoteScene className="h-full w-auto" />,
   },
   {
-    title: "The work is done and handed over",
+    title: "We do the work and hand it over",
     body: "Qualified people do the work to SANS standards, test it, and show you what was done. A certificate of compliance is issued where it applies.",
+    art: <LightOnScene className="h-full w-auto" />,
   },
 ];
 
 export default function ProcessSection() {
   return (
-    <section id="how-it-works" className="border-b border-industrial-800 bg-industrial-900/40">
-      <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
-        <div className="max-w-2xl">
-          <h2 className="font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">
-            How a job works
+    <section id="how-it-works" className="field-dark" aria-labelledby="process-title">
+      <div className="wrap sect">
+        <div className="opening">
+          <h2 id="process-title" className="max-w-[17ch] font-display text-heading">
+            How a job goes
           </h2>
-          <p className="mt-4 text-lg leading-relaxed text-industrial-300">
+          <p className="max-w-[52ch] text-body text-soft">
             The same four steps, whether it is a new cold room or a certificate of compliance.
           </p>
         </div>
 
-        <ol className="mt-12 grid gap-px overflow-hidden rounded-xl border border-industrial-800 bg-industrial-800 md:grid-cols-2 lg:grid-cols-4">
+        <ol className="job-line mt-12 grid gap-y-10 lg:grid-cols-4 lg:gap-x-10">
           {STEPS.map((step, index) => (
-            <li key={step.title} className="bg-industrial-950 p-6 lg:p-7">
-              <span className="font-display text-sm font-bold tabular-nums text-brand-400">
-                {String(index + 1).padStart(2, "0")}
-              </span>
-              <h3 className="mt-3 font-display text-lg font-bold text-white">{step.title}</h3>
-              <p className="mt-2 leading-relaxed text-industrial-400">{step.body}</p>
+            <li key={step.title} className="grid grid-cols-[104px_minmax(0,1fr)] gap-x-6 lg:block">
+              <div className="flex h-[92px] items-end lg:h-[150px]">{step.art}</div>
+              <div className="lg:mt-9">
+                <h3 className="font-display text-title">
+                  <span className="mr-2 tabular-nums text-accent">{index + 1}.</span>
+                  {step.title}
+                </h3>
+                <p className="mt-2 max-w-[46ch] text-body text-soft">{step.body}</p>
+              </div>
             </li>
           ))}
         </ol>
 
-        <p className="mt-8 text-industrial-400">
+        <p className="mt-12 text-body text-soft">
           Something not working right now?{" "}
-          <a href={PHONE_HREF} className="font-semibold text-brand-400 underline underline-offset-4">
+          <a href={PHONE_HREF} className="link">
             Phone {PHONE_DISPLAY}
           </a>
-          .
         </p>
       </div>
     </section>

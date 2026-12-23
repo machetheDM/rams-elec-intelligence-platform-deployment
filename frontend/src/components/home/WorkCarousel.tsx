@@ -70,27 +70,18 @@ export default function WorkCarousel() {
   const anyStock = WORK.some((item) => item.photo.representative);
 
   return (
-    <section className="border-b border-industrial-800" aria-labelledby="work-carousel-title">
-      <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
-        <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
-          <div className="max-w-2xl">
-            <h2
-              id="work-carousel-title"
-              className="font-display text-3xl font-bold tracking-tight text-white sm:text-4xl"
-            >
-              See the work
-            </h2>
-            <p className="mt-4 text-lg leading-relaxed text-industrial-300">
-              Cold rooms, boards, air conditioning and backup power.
-            </p>
-          </div>
-          <Link
-            href="/gallery"
-            className="inline-flex flex-shrink-0 items-center gap-2 font-semibold text-brand-400 hover:text-brand-300"
-          >
-            All the work we do
-            <span aria-hidden="true">→</span>
-          </Link>
+    <section className="field-dark field-turn" aria-labelledby="work-carousel-title">
+      <div className="wrap sect">
+        <div className="opening">
+          <h2 id="work-carousel-title" className="max-w-[17ch] font-display text-heading">
+            What the work looks like
+          </h2>
+          <p className="max-w-[52ch] text-body text-soft">
+            Inside the units, the boards and the plant rooms: the kinds of work we do.{" "}
+            <Link href="/gallery" className="link">
+              See them all
+            </Link>
+          </p>
         </div>
 
         <div
@@ -108,7 +99,7 @@ export default function WorkCarousel() {
           {/* Phones: photo, then caption and controls underneath on a solid
               panel — overlaid on a 343x258 photo they covered nearly all of it.
               Wider screens: caption and controls overlay the photo's foot. */}
-          <div className="relative overflow-hidden rounded-2xl border border-industrial-800 bg-industrial-900">
+          <div className="surface relative overflow-hidden !rounded-3xl">
             <div className="relative aspect-[4/3] sm:aspect-[16/9] lg:aspect-[21/9]">
               {WORK.map((item, i) => {
                 const visible = i === active;
@@ -137,7 +128,7 @@ export default function WorkCarousel() {
               })}
             </div>
 
-            <div className="sm:absolute sm:inset-x-0 sm:bottom-0 sm:bg-gradient-to-t sm:from-industrial-950 sm:via-industrial-950/85 sm:to-transparent sm:pt-20">
+            <div className="sm:absolute sm:inset-x-0 sm:bottom-0 sm:bg-gradient-to-t sm:from-industrial-950 sm:via-industrial-950/90 sm:to-transparent sm:pt-24">
               {/* Every caption is rendered; only the active one is shown.
                   Same reason as the slides: no WORK[active] lookup. */}
               {WORK.map((item, i) => (
@@ -146,21 +137,24 @@ export default function WorkCarousel() {
                   hidden={i !== active}
                   className="px-5 pt-5 sm:px-8 sm:pt-0"
                 >
-                  <p className="text-sm font-medium text-brand-400">{item.kind}</p>
-                  <p className="mt-1 font-display text-xl font-bold text-white sm:text-2xl">
+                  {/* Not when it would only repeat the title. */}
+                  {item.kind !== item.title && (
+                    <p className="text-small font-semibold text-accent">{item.kind}</p>
+                  )}
+                  <p className="mt-1 font-display text-title sm:text-[30px]">
                     {item.title}
                   </p>
-                  <p className="mt-1 max-w-xl text-sm leading-relaxed text-industrial-300 sm:text-base">
+                  <p className="mt-1 max-w-[56ch] text-body text-soft">
                     {item.description}
                   </p>
                 </div>
               ))}
 
               <div className="flex items-center justify-between gap-3 px-5 pb-5 pt-4 sm:px-8 sm:pb-6">
-                <p className="text-sm tabular-nums text-industrial-400 sm:hidden" aria-hidden="true">
+                <p className="text-small tabular-nums text-soft sm:hidden" aria-hidden="true">
                   {active + 1} / {count}
                 </p>
-                <div className="hidden items-center gap-1.5 sm:flex">
+                <div className="hidden items-center sm:flex">
                   {WORK.map((item, i) => (
                     <button
                       key={item.title}
@@ -168,9 +162,7 @@ export default function WorkCarousel() {
                       onClick={() => setActive(i)}
                       aria-label={`Show ${i + 1} of ${count}: ${item.title}`}
                       aria-current={i === active ? "true" : undefined}
-                      className={`h-2 rounded-full transition-all ${
-                        i === active ? "w-6 bg-brand-400" : "w-2 bg-industrial-400/60 hover:bg-industrial-300"
-                      }`}
+                      className={`dot ${i === active ? "dot-on" : ""}`}
                     />
                   ))}
                 </div>
@@ -195,7 +187,7 @@ export default function WorkCarousel() {
           </div>
 
           {anyStock && (
-            <p className="mt-3 text-xs text-industrial-500">
+            <p className="mt-4 text-fine text-soft">
               Representative stock photos showing the kind of work, not our own jobs.
             </p>
           )}
@@ -219,7 +211,7 @@ function CarouselButton({
       type="button"
       onClick={onClick}
       aria-label={label}
-      className="grid h-10 w-10 place-items-center rounded-full border border-industrial-600 bg-industrial-950/70 text-white transition-colors hover:border-brand-400 hover:text-brand-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-400"
+      className="round-btn grid h-11 w-11 place-items-center rounded-full"
     >
       <svg
         viewBox="0 0 24 24"

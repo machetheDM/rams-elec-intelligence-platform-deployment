@@ -1,3 +1,5 @@
+@import "../components/art/tokens.css";
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -50,16 +52,426 @@
   }
 }
 
+/* ==========================================================================
+   Public site surfaces: blended, never plain
+   ==========================================================================
+   Every section of the public site is one of three fields: light, dark or brand.
+   A field sets its own background AND the colours of whatever stands on it
+   (text, quiet text, lines, links, buttons, cards, panes, focus ring), as
+   variables. Components use those variables, so a card or a button is right on
+   any field without being told where it is.
+
+   One light, from the top left, on everything: cards are lighter at that corner,
+   carry a thin bright top edge, and cast a shadow tinted with the base colour.
+   `.field-turn` moves the pool of colour to the other corner, so two sections of
+   the same kind never share a blend.
+
+   All colours are the site's own (brand gold, base charcoal, the slate and steel
+   already in tailwind.config.ts, the logo's red) or blends of them.
+   ========================================================================== */
+:root {
+  /* the colours already in this site's code */
+  --brand: #ffc529;
+  --base: #12131b;
+  --steel: #a5aebe;
+  --slate: #2e3346;
+  --mark: #e31b38;
+  /* Blends of those, as hex for browsers without color-mix(). */
+  --light-1: #fffdf8;
+  --light-2: #eceef2;
+  --dark-1: #222533;
+  --dark-2: #0e0f16;
+  --brand-lit: #ffd064;
+  --brand-deep: #e9b52f;
+  --ink: #101118;
+  --ink-soft: #363943;
+  --on-dark-soft: #c6ccd6;
+  --card-light-1: #fffefd;
+  --card-light-2: #f2f2f4;
+  --card-dark-1: #3b4053;
+  --card-dark-2: #242837;
+  --pane-light-1: #fffaf0;
+  --pane-light-2: #e3e6eb;
+  --pane-dark-1: #2c3042;
+  --pane-dark-2: #191b26;
+  --danger-ink: #b12534;
+}
+@supports (color: color-mix(in oklab, red, blue)) {
+  :root {
+    --light-1: color-mix(in oklab, var(--brand) 4%, white);
+    --light-2: color-mix(in oklab, var(--steel) 20%, white);
+    --dark-1: color-mix(in oklab, var(--slate) 58%, var(--base));
+    --dark-2: color-mix(in oklab, var(--base) 90%, black);
+    --brand-lit: color-mix(in oklab, var(--brand) 82%, white);
+    --brand-deep: color-mix(in oklab, var(--brand) 92%, var(--base));
+    --ink: color-mix(in oklab, var(--base) 94%, black);
+    --ink-soft: color-mix(in oklab, var(--base) 72%, var(--steel));
+    --on-dark-soft: color-mix(in oklab, var(--steel) 62%, white);
+    --card-light-1: color-mix(in oklab, var(--brand) 1%, white);
+    --card-light-2: color-mix(in oklab, var(--light-2) 70%, var(--light-1));
+    --card-dark-1: color-mix(in oklab, var(--slate) 88%, var(--steel));
+    --card-dark-2: color-mix(in oklab, var(--slate) 66%, var(--base));
+    --pane-light-1: color-mix(in oklab, var(--brand) 9%, white);
+    --pane-light-2: color-mix(in oklab, var(--steel) 30%, white);
+    --pane-dark-1: color-mix(in oklab, var(--slate) 92%, var(--base));
+    --pane-dark-2: color-mix(in oklab, var(--base) 74%, var(--slate));
+    --danger-ink: color-mix(in oklab, var(--mark) 78%, var(--base));
+  }
+}
+
+.field-light {
+  --fg: var(--ink);
+  --soft: var(--ink-soft);
+  --line: rgb(18 19 27 / 0.16);
+  --edge: #6b7589;
+  --accent: var(--ink);
+  --focus: var(--ink);
+  --danger: var(--danger-ink);
+  --tick: #8f6900;
+  --card: linear-gradient(160deg, var(--card-light-1), var(--card-light-2));
+  --card-shadow: inset 0 1px 0 white, 0 0 0 1px rgb(18 19 27 / 0.08), 0 22px 40px -26px rgb(18 19 27 / 0.55);
+  --pane: linear-gradient(200deg, var(--pane-light-1), var(--pane-light-2));
+  --field: linear-gradient(165deg, white, var(--card-light-2));
+  --btn: linear-gradient(160deg, var(--slate), var(--ink));
+  --btn-over: linear-gradient(160deg, #3a4155, var(--base));
+  --btn-ink: white;
+  --art-shadow: rgb(46 51 70 / 0.2);
+  color: var(--fg);
+  background-color: var(--light-1);
+  background-image:
+    radial-gradient(60% 55% at 0% 0%, rgb(255 197 41 / 0.12), transparent 70%),
+    radial-gradient(55% 60% at 100% 100%, rgb(165 174 190 / 0.28), transparent 70%),
+    linear-gradient(160deg, var(--light-1), var(--light-2));
+}
+.field-light.field-turn {
+  background-image:
+    radial-gradient(55% 55% at 100% 0%, rgb(255 197 41 / 0.11), transparent 70%),
+    radial-gradient(55% 60% at 0% 100%, rgb(165 174 190 / 0.32), transparent 70%),
+    linear-gradient(200deg, var(--light-1), var(--light-2));
+}
+.field-dark {
+  --fg: white;
+  --soft: var(--on-dark-soft);
+  --line: rgb(165 174 190 / 0.24);
+  --edge: #a5aebe;
+  --accent: var(--brand);
+  --focus: var(--brand);
+  --danger: #ff9aa6;
+  --tick: var(--brand);
+  --card: linear-gradient(160deg, var(--card-dark-1), var(--card-dark-2));
+  --card-shadow: inset 0 1px 0 rgb(255 255 255 / 0.13), 0 22px 40px -26px rgb(6 7 11);
+  --pane: linear-gradient(200deg, var(--pane-dark-1), var(--pane-dark-2));
+  --field: linear-gradient(165deg, var(--pane-dark-2), var(--pane-dark-1));
+  --btn: linear-gradient(160deg, var(--brand-lit), var(--brand-deep));
+  --btn-over: linear-gradient(160deg, #ffdb69, var(--brand));
+  --btn-ink: var(--ink);
+  --art-shadow: rgb(6 7 11 / 0.45);
+  color: var(--fg);
+  background-color: var(--dark-2);
+  background-image:
+    radial-gradient(55% 60% at 0% 0%, rgb(255 197 41 / 0.055), transparent 70%),
+    radial-gradient(60% 65% at 100% 100%, rgb(74 82 104 / 0.34), transparent 70%),
+    linear-gradient(160deg, var(--dark-1), var(--dark-2));
+}
+.field-dark.field-turn {
+  background-image:
+    radial-gradient(50% 60% at 100% 0%, rgb(255 197 41 / 0.05), transparent 70%),
+    radial-gradient(60% 65% at 0% 100%, rgb(74 82 104 / 0.4), transparent 70%),
+    linear-gradient(200deg, var(--dark-1), var(--dark-2));
+}
+/* A thin band between two dark things: one step lighter than either. */
+.field-dark.field-band {
+  background-image: linear-gradient(100deg, var(--card-dark-1), var(--pane-dark-1) 60%, var(--card-dark-2));
+}
+.field-brand {
+  --fg: var(--ink);
+  --soft: var(--ink);
+  --line: rgb(18 19 27 / 0.28);
+  --edge: var(--ink);
+  --accent: var(--ink);
+  --focus: var(--ink);
+  --tick: var(--ink);
+  --card: linear-gradient(160deg, #ffe694, var(--brand-lit));
+  --card-shadow: inset 0 1px 0 rgb(255 255 255 / 0.6), 0 22px 40px -26px rgb(61 45 0 / 0.7);
+  --pane: linear-gradient(200deg, var(--brand-lit), var(--brand-deep));
+  --btn: linear-gradient(160deg, var(--slate), var(--ink));
+  --btn-over: linear-gradient(160deg, #3a4155, var(--base));
+  --btn-ink: white;
+  --art-shadow: rgb(61 45 0 / 0.3);
+  color: var(--fg);
+  background-color: var(--brand);
+  background-image:
+    radial-gradient(60% 70% at 0% 0%, rgb(255 255 255 / 0.28), transparent 70%),
+    linear-gradient(160deg, var(--brand-lit), var(--brand-deep));
+}
+:is(.field-light, .field-dark, .field-brand) :focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+  box-shadow: none;
+}
+
+/* A card stands on a field. A pane is a panel inside or behind something. */
+.surface {
+  background: var(--card);
+  box-shadow: var(--card-shadow);
+  border-radius: 16px;
+}
+.pane {
+  background: var(--pane);
+  border-radius: 12px;
+}
+.wrap {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 1312px;
+  padding-inline: 20px;
+}
+.sect {
+  padding-block: 68px;
+}
+@media (min-width: 720px) {
+  .wrap {
+    padding-inline: 36px;
+  }
+}
+@media (min-width: 900px) {
+  .sect {
+    padding-block: 108px;
+  }
+}
+
+/* Section openings: heading left, one short paragraph right, level at the foot. */
+.opening {
+  display: grid;
+  gap: 20px;
+}
+@media (min-width: 900px) {
+  .opening {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: end;
+    gap: 56px;
+  }
+}
+
+/* The steps of a job stand on one gold cable. */
+@media (min-width: 1024px) {
+  .job-line {
+    position: relative;
+  }
+  .job-line::before {
+    content: "";
+    position: absolute;
+    top: 162px;
+    inset-inline: 0;
+    height: 6px;
+    border-radius: 3px;
+    background: linear-gradient(to bottom, var(--art-gold-top), var(--art-gold-right));
+  }
+}
+
+/* No word left alone on the last line of a heading. */
+:is(.field-light, .field-dark, .field-brand) :is(h1, h2, h3) {
+  text-wrap: balance;
+}
+:is(.field-light, .field-dark, .field-brand) p {
+  text-wrap: pretty;
+}
+
+/* The floating call button sits over every field, so it carries its own colours
+   and a dark rim that keeps its edge clear on light sections. */
+.call-pill {
+  color: var(--ink);
+  background: linear-gradient(160deg, var(--brand-lit), var(--brand-deep));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.4),
+    0 0 0 2px var(--ink),
+    0 14px 26px -12px rgb(18 19 27 / 0.8);
+}
+
+/* The phone menu's button is a pane, one step up from the bar. */
+.site-menu > summary {
+  background: var(--pane);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.site-menu[open] > summary {
+  background: var(--btn);
+  color: var(--btn-ink);
+}
+
+/* A text link: the words in the field's own colour, the line in the brand's. */
+.link {
+  color: var(--fg);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--brand-deep);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+  transition: text-decoration-thickness 0.15s;
+}
+.link:hover {
+  text-decoration-thickness: 4px;
+}
+.field-brand .link {
+  text-decoration-color: var(--ink);
+}
+
+/* Form fields are panes too. */
+.input {
+  width: 100%;
+  min-height: 52px;
+  border-radius: 12px;
+  border: 1px solid var(--edge);
+  background: var(--field);
+  color: var(--fg);
+  padding: 12px 16px;
+  font-size: 17px;
+  box-shadow: inset 0 2px 5px -3px rgb(18 19 27 / 0.35);
+}
+.input::placeholder {
+  color: #5c667a;
+  opacity: 1;
+}
+.input[aria-invalid="true"] {
+  border-color: var(--danger);
+  border-width: 2px;
+}
+
+/* "How should we reply?" buttons: panes that turn into the main button when picked. */
+.choice {
+  min-height: 44px;
+  border-radius: 12px;
+  padding: 8px 18px;
+  font-weight: 600;
+  color: var(--fg);
+  background: var(--field);
+  box-shadow: inset 0 0 0 1px var(--edge);
+  transition: box-shadow 0.15s;
+}
+.choice:hover {
+  box-shadow: inset 0 0 0 2px var(--edge);
+}
+.choice[aria-pressed="true"] {
+  color: var(--btn-ink);
+  background: var(--btn);
+  box-shadow: none;
+}
+/* Something went wrong: the danger red, thinned to a tint of the card. */
+.alert {
+  color: var(--fg);
+  background: linear-gradient(160deg, #fdf1f0, #f6dfe1);
+  box-shadow: inset 4px 0 0 var(--mark);
+}
+
+/* Slideshow controls. The dots are small to look at and 44px tall to hit. */
+.round-btn {
+  color: var(--fg);
+  background: var(--pane);
+  box-shadow: inset 0 0 0 1px var(--edge);
+}
+.round-btn:hover {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.dot {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 44px;
+}
+.dot::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 99px;
+  background: var(--edge);
+}
+.dot-on {
+  width: 38px;
+}
+.dot-on::before {
+  width: 26px;
+  background: var(--accent);
+}
+
+/* The opening movement: the front wall lifts away, then the cable runs. Once,
+   under two seconds. The base state is the finished picture. */
+.house-front {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .house-open .house-front {
+    animation: house-front 0.75s cubic-bezier(0.5, 0, 0.8, 0.4) 0.35s backwards;
+  }
+  .house-open .cable-run {
+    stroke-dasharray: 1;
+    animation: cable-run 0.7s ease-out 1s backwards;
+  }
+  .house-open .lamp-glow {
+    animation: lamp-on 0.25s ease-out 1.6s backwards;
+  }
+}
+@keyframes house-front {
+  0% {
+    opacity: 1;
+    transform: none;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-70px, 40px);
+  }
+}
+@keyframes cable-run {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes lamp-on {
+  from {
+    opacity: 0;
+  }
+}
+
 @layer components {
   /* Gold button. Text is industrial-950, NEVER white: white on #FFC529 is
      about 1.7:1 and fails WCAG AA outright. This was the previous definition's
      actual bug, inherited from the stock amber palette where it was merely
      poor rather than non-compliant. */
+  .btn-primary,
+  .btn-outline {
+    @apply inline-flex min-h-[52px] items-center justify-center rounded-xl px-6 py-3 text-center text-[17px] font-semibold leading-tight;
+    transition:
+      background 0.18s,
+      box-shadow 0.18s,
+      transform 0.15s;
+  }
   .btn-primary {
-    @apply inline-flex items-center justify-center rounded-lg bg-brand-500 px-7 py-3.5 font-semibold text-industrial-950 transition-colors duration-200 hover:bg-brand-400 active:bg-brand-600;
+    color: var(--btn-ink, #12131b);
+    background: var(--btn, linear-gradient(160deg, #ffd147, #ffc529));
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.28),
+      0 12px 22px -14px rgb(18 19 27 / 0.7);
+  }
+  .btn-primary:hover {
+    background: var(--btn-over, linear-gradient(160deg, #ffdb69, #ffd147));
   }
   .btn-outline {
-    @apply inline-flex items-center justify-center rounded-lg border border-industrial-600 px-7 py-3.5 font-semibold text-industrial-100 transition-colors duration-200 hover:border-industrial-400 hover:text-white;
+    color: var(--fg, #edf0f4);
+    box-shadow: inset 0 0 0 2px var(--edge, #a5aebe);
+  }
+  .btn-outline:hover {
+    box-shadow: inset 0 0 0 2px var(--fg, white);
+  }
+  .btn-primary:active,
+  .btn-outline:active {
+    transform: translateY(1px);
+  }
+  .btn-small {
+    @apply min-h-[44px] px-5 py-2 text-base;
   }
   /* Red is semantic here (danger / emergency), not an accent — see
      ui-direction.md, "no third accent". The pulsing glow is gone. */

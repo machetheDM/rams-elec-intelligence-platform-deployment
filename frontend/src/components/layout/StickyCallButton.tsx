@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 
 import { PHONE_DISPLAY, PHONE_HREF } from "@/lib/company";
@@ -24,6 +25,10 @@ import { PHONE_DISPLAY, PHONE_HREF } from "@/lib/company";
  * the overlap. Padding would only move the collision; on that page the form is
  * the main action and the phone number is already printed above and below it,
  * so the floating button is simply not needed there.
+ *
+ * On the front page it waits until the opening's own phone button has scrolled
+ * away; before that it only covered the picture. The number is in
+ * the opening, the menu and the footer for anyone without JavaScript.
  */
 const HIDDEN_ON = new Set(["/inquire"]);
 
@@ -31,13 +36,23 @@ export default function StickyCallButton() {
   const pathname = usePathname();
   // Static export may serve /inquire or /inquire/; compare without the slash.
   const path = pathname?.replace(/\/+$/, "") || "/";
+  const [pastOpening, setPastOpening] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setPastOpening(window.scrollY > 560);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
   if (HIDDEN_ON.has(path)) return null;
+  if (path === "/" && !pastOpening) return null;
 
   return (
     <a
       href={PHONE_HREF}
       aria-label={`Phone Rams @Elec on ${PHONE_DISPLAY}`}
-      className="fixed bottom-0 right-4 z-40 mb-[calc(1rem+env(safe-area-inset-bottom))] inline-flex items-center gap-2 rounded-full bg-brand-500 px-5 py-3.5 text-sm font-semibold text-industrial-950 shadow-lg shadow-black/40 transition-colors hover:bg-brand-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300 focus-visible:ring-offset-2 focus-visible:ring-offset-industrial-950 lg:hidden"
+      className="call-pill fixed bottom-0 right-4 z-40 mb-[calc(1rem+env(safe-area-inset-bottom))] inline-flex min-h-[52px] items-center gap-2 rounded-full px-5 text-body font-semibold lg:hidden"
     >
       <svg
         aria-hidden="true"

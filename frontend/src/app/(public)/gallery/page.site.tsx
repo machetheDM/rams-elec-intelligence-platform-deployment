@@ -1,6 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 
+import PageHead from "@/components/layout/PageHead";
+import { shareAs } from "@/lib/share";
 import { PHONE_DISPLAY, PHONE_HREF } from "@/lib/company";
 import { WORK } from "@/lib/work";
 
@@ -31,67 +33,65 @@ export const metadata = {
   description:
     "Cold rooms and refrigeration, electrical installations and compliance, air conditioning, backup power and emergency repairs.",
   alternates: { canonical: "/gallery" },
+  ...shareAs("gallery", "The work Rams @Elec does"),
 };
+
+/** The first two are shown larger, so the page is not one grid of equal boxes. */
+const LARGE = 2;
 
 export default function WorkPage() {
   return (
     <>
-      <header className="border-b border-industrial-800">
-        <div className="mx-auto max-w-6xl px-4 pb-10 pt-28 sm:px-6 sm:pt-32 lg:px-8">
-          <h1 className="font-display text-4xl font-extrabold tracking-tight text-white sm:text-5xl">
-            The work we do
-          </h1>
-          <p className="mt-5 max-w-2xl text-lg leading-relaxed text-industrial-300">
-            Refrigeration, electrical, air conditioning and backup power — for homes, shops, offices
-            and industrial sites.
-          </p>
-          <p className="mt-6 max-w-2xl rounded-lg border border-industrial-800 bg-industrial-900 px-4 py-3 text-sm text-industrial-300">
-            <span className="font-semibold text-white">About these photos:</span> they are stock
-            images showing the kind of work, not photos of our own jobs. We are adding photographs of
-            our work.
-          </p>
-        </div>
-      </header>
+      <PageHead title="The work we do">
+        <p>
+          Refrigeration, electrical, air conditioning and backup power, for homes, shops, offices and
+          industrial sites.
+        </p>
+        <p className="mt-4">
+          <span className="font-semibold text-fg">About these photos:</span> they are stock images
+          showing the kind of work, not photos of our own jobs. We are adding photographs of our work.
+        </p>
+      </PageHead>
 
-      <section className="border-b border-industrial-800">
-        <ul className="mx-auto grid max-w-6xl gap-6 px-4 py-14 sm:grid-cols-2 sm:px-6 lg:grid-cols-3 lg:px-8">
-          {WORK.map((item) => (
-            <li
-              key={item.title}
-              className="group overflow-hidden rounded-xl border border-industrial-800 bg-industrial-900"
-            >
-              <div className="relative aspect-[4/3] overflow-hidden bg-industrial-800">
+      <section className="field-light" aria-label="Kinds of work">
+        <ul className="wrap grid gap-x-6 gap-y-10 py-16 sm:grid-cols-2 lg:grid-cols-6 lg:py-24">
+          {WORK.map((item, i) => (
+            <li key={item.title} className={i < LARGE ? "lg:col-span-3" : "lg:col-span-2"}>
+              <div className={`surface relative overflow-hidden ${i < LARGE ? "aspect-[4/3] lg:aspect-[16/10]" : "aspect-[4/3]"}`}>
                 <Image
                   src={item.photo.src}
                   alt={item.photo.alt}
                   fill
-                  sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-                  className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                  sizes={
+                    i < LARGE
+                      ? "(min-width: 640px) 50vw, 100vw"
+                      : "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                  }
+                  className="object-cover"
                 />
               </div>
-              <div className="p-5">
-                <p className="text-sm font-medium text-brand-400">{item.kind}</p>
-                <h2 className="mt-1 font-display text-lg font-bold text-white">{item.title}</h2>
-                <p className="mt-2 leading-relaxed text-industrial-400">{item.description}</p>
-              </div>
+              <h2 className="mt-5 font-display text-title">{item.title}</h2>
+              <p className="mt-1.5 max-w-[52ch] text-body text-soft">{item.description}</p>
             </li>
           ))}
         </ul>
       </section>
 
-      <section className="bg-industrial-900/40">
-        <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-16 sm:px-6 md:flex-row md:items-center md:justify-between lg:px-8">
+      <section className="field-brand" aria-labelledby="job-title">
+        <div className="wrap flex flex-col gap-8 py-16 lg:flex-row lg:items-center lg:justify-between">
           <div>
-            <h2 className="font-display text-2xl font-bold text-white">Have a job like one of these?</h2>
-            <p className="mt-2 text-industrial-300">Tell us about it and we will quote it.</p>
+            <h2 id="job-title" className="font-display text-heading">
+              Have a job like one of these?
+            </h2>
+            <p className="mt-3 text-body font-medium">Tell us about it and we will quote it.</p>
           </div>
-          <div className="flex flex-col gap-3 sm:flex-row">
-            <Link href="/inquire" className="btn-primary">
-              Request a quote
-            </Link>
-            <a href={PHONE_HREF} className="btn-outline">
+          <div className="flex flex-shrink-0 flex-col gap-3 sm:flex-row">
+            <a href={PHONE_HREF} className="btn-primary">
               Phone {PHONE_DISPLAY}
             </a>
+            <Link href="/inquire" className="btn-outline">
+              Ask for a quote
+            </Link>
           </div>
         </div>
       </section>

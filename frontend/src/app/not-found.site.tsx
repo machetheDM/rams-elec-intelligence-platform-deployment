@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { BoardScene } from "@/components/art/Scenes";
 import Footer from "@/components/layout/Footer";
 import Navbar from "@/components/layout/Navbar";
 import { PHONE_DISPLAY, PHONE_HREF } from "@/lib/company";
@@ -22,32 +23,29 @@ export default function NotFound() {
   return (
     <>
       <Navbar />
-      <main className="flex-1">
-        <div className="mx-auto flex min-h-[60vh] max-w-2xl flex-col justify-center px-4 py-28 sm:px-6">
-          <p className="text-sm font-semibold uppercase tracking-widest text-brand-400">404</p>
-          <h1 className="mt-3 font-display text-3xl font-bold text-white sm:text-4xl">
-            That page is not here.
-          </h1>
-          <p className="mt-4 text-lg text-industrial-300">
-            The link may be out of date, or the address may have a typo in it.
-          </p>
-
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link href="/" className="btn-primary">
-              Go to the home page
-            </Link>
-            <Link href="/inquire" className="btn-outline">
-              Request a quote
-            </Link>
+      <main id="content" className="field-light flex-1">
+        <div className="wrap grid items-center gap-12 py-20 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:py-28">
+          <div>
+            <h1 className="max-w-[14ch] font-display text-display">That page is not here</h1>
+            <p className="mt-6 max-w-[52ch] text-body text-soft">
+              The link may be out of date, or the address may have a typo in it.
+            </p>
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <Link href="/" className="btn-primary">
+                Go to the front page
+              </Link>
+              <Link href="/inquire" className="btn-outline">
+                Ask for a quote
+              </Link>
+            </div>
+            <p className="mt-8 text-body text-soft">
+              Or phone us on{" "}
+              <a className="link" href={PHONE_HREF}>
+                {PHONE_DISPLAY}
+              </a>
+            </p>
           </div>
-
-          <p className="mt-8 text-industrial-400">
-            Or phone us on{" "}
-            <a className="font-medium text-brand-400 underline" href={PHONE_HREF}>
-              {PHONE_DISPLAY}
-            </a>
-            .
-          </p>
+          <BoardScene className="mx-auto hidden h-auto w-full max-w-[380px] sm:block" />
         </div>
       </main>
       <Footer />

@@ -1,5 +1,7 @@
+import { PhoneScene } from "@/components/art/Scenes";
 import EnquiryForm from "@/components/inquiry/EnquiryForm";
-import { FALLBACK_PHONE } from "@/lib/api/enquiries";
+import { shareAs } from "@/lib/share";
+import { AREAS, HOURS_LINES, PHONE_DISPLAY, PHONE_HREF } from "@/lib/company";
 
 /**
  * Public enquiry page.
@@ -20,33 +22,39 @@ export const metadata = {
   // produced "Request a quote | Rams @Elec | Rams @Elec".
   title: "Request a quote",
   alternates: { canonical: "/inquire" },
+  ...shareAs("inquire", "Ask Rams @Elec for a quote"),
   description:
     "Tell us what needs fixing and we will come back to you with a quote. Electrical and refrigeration work across Gauteng and Limpopo.",
 };
 
 export default function InquirePage() {
   return (
-    <div className="min-h-screen pb-16 pt-24">
-      <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
-        <h1 className="text-3xl font-bold text-white sm:text-4xl">Request a quote</h1>
-        <p className="mt-4 text-lg text-industrial-300">
-          Tell us what needs fixing and where you are. One of our team reads every enquiry and
-          comes back to you directly.
-        </p>
-        <p className="mt-2 text-industrial-400">
-          Electrical and refrigeration work across Gauteng and Limpopo. If it cannot wait, phone{" "}
-          <a
-            className="font-medium text-brand-400 underline"
-            href={`tel:${FALLBACK_PHONE.replace(/[^+\d]/g, "")}`}
-          >
-            {FALLBACK_PHONE}
-          </a>
-          .
-        </p>
-
-        <div className="mt-8">
-          <EnquiryForm />
+    <div className="field-light">
+      <div className="wrap grid gap-10 pb-20 pt-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16 lg:pb-28 lg:pt-20">
+        <div>
+          <h1 className="max-w-[12ch] font-display text-display">Ask us for a quote</h1>
+          <p className="mt-6 max-w-[48ch] text-body text-soft">
+            Tell us what needs fixing and where you are. One of our team reads every enquiry and comes
+            back to you directly. We work across {AREAS}.
+          </p>
+          <div className="pane mt-8 grid grid-cols-[72px_minmax(0,1fr)] items-center gap-5 p-6 lg:max-w-[440px]">
+            <PhoneScene className="h-auto w-full" />
+            <div>
+              <h2 className="font-display text-title">If it cannot wait, phone</h2>
+              <a href={PHONE_HREF} className="link inline-block py-2.5 text-[20px]">
+                {PHONE_DISPLAY}
+              </a>
+              <ul className="mt-1 text-small text-soft">
+                {HOURS_LINES.map((line) => (
+                  <li key={line.days}>
+                    {line.days}: {line.time}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
         </div>
+        <EnquiryForm />
       </div>
     </div>
   );

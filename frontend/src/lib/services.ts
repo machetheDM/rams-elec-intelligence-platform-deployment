@@ -72,7 +72,7 @@ export const SERVICE_GROUPS: ServiceGroup[] = [
     id: "hvac",
     title: "Air conditioning",
     summary:
-      "Split, multi-split and ducted air conditioning — installed, serviced and repaired.",
+      "We install, service and repair split, multi-split and ducted air conditioning.",
     includes: [
       "Split and multi-split unit installations",
       "Ducted systems for offices and retail",
@@ -107,7 +107,7 @@ export const SERVICE_GROUPS: ServiceGroup[] = [
     id: "emergency",
     title: "Emergency call-outs",
     summary:
-      "Power failures, tripping boards and cold room breakdowns — any day of the week, including Sundays.",
+      "Power failures, tripping boards and cold room breakdowns, any day of the week, including Sundays.",
     includes: [
       "Power failures and tripping breakers",
       "Cold room and fridge breakdowns",

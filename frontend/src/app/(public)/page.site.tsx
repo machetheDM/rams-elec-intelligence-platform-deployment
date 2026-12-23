@@ -1,12 +1,16 @@
 import AboutSection from "@/components/home/AboutSection";
 import ContactSection from "@/components/home/ContactSection";
+import CoverStrip from "@/components/home/CoverStrip";
 import HeroSection from "@/components/home/HeroSection";
 import ProcessSection from "@/components/home/ProcessSection";
+import QuestionsSection from "@/components/home/QuestionsSection";
 import ServicesOverview from "@/components/home/ServicesOverview";
 import WorkCarousel from "@/components/home/WorkCarousel";
+import { shareAs } from "@/lib/share";
 
 export const metadata = {
   alternates: { canonical: "/" },
+  ...shareAs("home", "Rams @Elec: electrical and refrigeration, Gauteng and Limpopo"),
 };
 
 /**
@@ -40,6 +44,9 @@ export const metadata = {
  * do you do, how does a job work, who are you, how do I reach you. The quote
  * form lives on /inquire, where it posts to the Manager app and works.
  *
+ * The order is dark, light, dark, light, dark, gold, light, so no section sits next
+ * to one of its own kind and the gold is used once.
+ *
  * Every section below is static. If a new one needs data, it has to come from
  * the Manager app's public API or be built in at export time — there is no
  * server to call.
@@ -49,8 +56,10 @@ export default function HomePage() {
   return (
     <>
       <HeroSection />
+      <CoverStrip />
       <ServicesOverview />
       <WorkCarousel />
+      <QuestionsSection />
       <ProcessSection />
       <AboutSection />
       <ContactSection />

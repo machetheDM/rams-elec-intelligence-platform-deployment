@@ -62,6 +62,23 @@ const config: Config = {
         mark: {
           DEFAULT: "#e31b38",
         },
+        // Set by the field a component stands on (globals.css, "Public site
+        // surfaces"), so the same class is right on light, dark and brand.
+        fg: "var(--fg)",
+        soft: "var(--soft)",
+        line: "var(--line)",
+        edge: "var(--edge)",
+        accent: "var(--accent)",
+        tick: "var(--tick)",
+        danger: "var(--danger)",
+      },
+      fontSize: {
+        display: ["clamp(38px, 4.9vw, 66px)", { lineHeight: "1.01", letterSpacing: "-0.042em", fontWeight: "680" }],
+        heading: ["clamp(32px, 4.2vw, 54px)", { lineHeight: "1.04", letterSpacing: "-0.036em", fontWeight: "660" }],
+        title: ["clamp(21px, 1.9vw, 25px)", { lineHeight: "1.2", letterSpacing: "-0.018em", fontWeight: "650" }],
+        body: ["17px", { lineHeight: "1.55" }],
+        small: ["15px", { lineHeight: "1.5" }],
+        fine: ["14px", { lineHeight: "1.5" }],
       },
       fontFamily: {
         // Both self-hosted by next/font (see app/layout.site.tsx). The served

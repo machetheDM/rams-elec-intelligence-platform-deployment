@@ -1,79 +1,71 @@
-import Image from "next/image";
+import type { ReactNode } from "react";
 import Link from "next/link";
 
-import { SERVICE_PHOTOS } from "@/lib/photos";
+import { AirScene, BoardScene, ColdRoomScene } from "@/components/art/Scenes";
 import { SERVICE_GROUPS } from "@/lib/services";
 
 /**
- * Home page services — photo cards.
+ * Home page services: three get a drawing and a paragraph, the rest one sentence.
  *
- * Replaces ServicesBento. A bento grid of icon tiles is one of the clearest
- * "generated template" layouts, and it carried claims nothing in the repository
- * supports ("one-hour response on critical failures", "dedicated task force").
+ * Not three equal cards. Cold rooms are the thing the fewest other firms do
+ * alongside electrical work, so that card is the large one.
  *
- * Each card carries a photograph because, as the owner put it, customers want
- * to see the work, not only read about it. The photographs are representative
- * stock from lib/photos.ts (each viewed by eye) until the company's own job
- * photos replace them there; the footer says so.
- *
- * Content comes from lib/services.ts, the same source /services renders.
+ * Titles and summaries come from lib/services.ts, the same source /services uses.
  */
+const DRAWN: ReadonlyArray<{ id: string; art: ReactNode }> = [
+  { id: "refrigeration", art: <ColdRoomScene className="mx-auto h-auto w-full max-w-[460px]" /> },
+  { id: "electrical", art: <BoardScene className="mx-auto h-auto w-full max-w-[280px]" /> },
+  { id: "hvac", art: <AirScene className="mx-auto h-auto w-full max-w-[280px]" /> },
+];
+
 export default function ServicesOverview() {
+  const cards = DRAWN.flatMap(({ id, art }) => {
+    const group = SERVICE_GROUPS.find((g) => g.id === id);
+    return group ? [{ group, art }] : [];
+  });
+
   return (
-    <section id="services" className="border-b border-industrial-800">
-      <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
-        <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
-          <div className="max-w-2xl">
-            <h2 className="font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">
-              What we do
-            </h2>
-            <p className="mt-4 text-lg leading-relaxed text-industrial-300">
-              Five kinds of work, for homes, shops, offices and industrial sites.
-            </p>
-          </div>
-          <Link
-            href="/services"
-            className="inline-flex flex-shrink-0 items-center gap-2 font-semibold text-brand-400 hover:text-brand-300"
-          >
-            All services in detail
-            <span aria-hidden="true">→</span>
-          </Link>
+    <section id="services" className="field-light" aria-labelledby="services-title">
+      <div className="wrap sect">
+        <div className="opening">
+          <h2 id="services-title" className="max-w-[17ch] font-display text-heading">
+            What we install, and what we fix
+          </h2>
+          <p className="max-w-[52ch] text-body text-soft">
+            We do refrigeration and electrical work under one roof. When a cold room stops, you make one
+            phone call, whether the fault is in the unit or in the wiring.
+          </p>
         </div>
 
-        <ul className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {SERVICE_GROUPS.map((group) => {
-            const photo = SERVICE_PHOTOS.get(group.id);
-            return (
-              <li key={group.id}>
-                <Link
-                  href={`/services#${group.id}`}
-                  className="group flex h-full flex-col overflow-hidden rounded-xl border border-industrial-800 bg-industrial-900 transition-colors hover:border-industrial-600"
-                >
-                  {photo && (
-                    <div className="relative aspect-[16/10] overflow-hidden bg-industrial-800">
-                      <Image
-                        src={photo.src}
-                        alt={photo.alt}
-                        fill
-                        sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-                        className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                      />
-                    </div>
-                  )}
-                  <div className="flex flex-1 flex-col p-6">
-                    <h3 className="font-display text-xl font-bold text-white transition-colors group-hover:text-brand-400">
-                      {group.title}
-                    </h3>
-                    <p className="mt-2 flex-1 leading-relaxed text-industrial-400">{group.summary}</p>
-                    <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-brand-400">
-                      What it includes <span aria-hidden="true">→</span>
-                    </span>
-                  </div>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
+        <div className="mt-12 grid gap-6 lg:grid-cols-12 lg:grid-rows-2">
+          {cards.map(({ group, art }, i) => (
+            <Link
+              key={group.id}
+              href={`/services#${group.id}`}
+              className={`surface group grid overflow-hidden ${
+                i === 0
+                  ? "lg:col-span-7 lg:row-span-2 lg:grid-rows-[1fr_auto]"
+                  : "sm:grid-cols-[minmax(0,9fr)_minmax(0,10fr)] sm:items-center lg:col-span-5"
+              }`}
+            >
+              <div className={`pane m-3 grid place-items-center ${i === 0 ? "p-6 lg:p-10" : "p-4 sm:p-2 sm:self-stretch"}`}>
+                {art}
+              </div>
+              <div className={i === 0 ? "px-7 pb-8 pt-3" : "px-7 pb-7 pt-2 sm:py-6 sm:pl-3 sm:pr-7"}>
+                <h3 className="font-display text-title">{group.title}</h3>
+                <p className="mt-2 max-w-[56ch] text-body text-soft">{group.summary}</p>
+                <span className="link mt-4 inline-block">What it includes</span>
+              </div>
+            </Link>
+          ))}
+        </div>
+
+        <p className="mt-10 max-w-[66ch] text-body text-soft">
+          We also install generators and changeover switches, and come out for breakdowns.{" "}
+          <Link href="/services" className="link">
+            See every service in full
+          </Link>
+        </p>
       </div>
     </section>
   );

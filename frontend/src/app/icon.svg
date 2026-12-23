@@ -1,27 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
   <!--
-    Favicon — served automatically by Next.js App Router via the `icon`
-    file convention (app/icon.svg), so no manual <link rel="icon"> needed.
-    Simplified from components/layout/Logo.tsx: at 16px the RE monogram is
-    illegible, so this keeps only the amber roofline on the dark ground,
-    which stays readable at tab size.
+    The browser-tab icon, served by Next's app/icon.svg convention.
+    The logo's own roofline (small roof, large roof, chimney) in the logo's red,
+    over the gold cable from the front-page drawing. The RE letters are left out:
+    they cannot be read at 16 pixels. Colours: #E31B38, #FFC529, #2E3346, #12131B.
   -->
-  <rect width="64" height="64" rx="12" fill="#0f172a" />
-  <path
-    d="M8 34 L32 14 L56 34"
-    stroke="#f59e0b"
-    stroke-width="7"
-    stroke-linecap="round"
-    stroke-linejoin="round"
-    fill="none"
-  />
-  <path
-    d="M16 36 V50 H48 V36"
-    stroke="#f59e0b"
-    stroke-width="5"
-    stroke-linecap="round"
-    stroke-linejoin="round"
-    fill="none"
-    opacity="0.5"
-  />
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2e3346" />
+      <stop offset="1" stop-color="#12131b" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#g)" />
+  <path d="M50 28 V17" stroke="#e31b38" stroke-width="6" />
+  <path d="M8 35 L20 24 L28 31 L41 15 L57 35" fill="none" stroke="#e31b38" stroke-width="6.5" stroke-linejoin="round" stroke-linecap="round" />
+  <path d="M12 50 H31 V41 H52" fill="none" stroke="#ffc529" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" />
 </svg>

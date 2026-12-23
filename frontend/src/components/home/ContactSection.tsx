@@ -22,81 +22,60 @@ import {
  */
 export default function ContactSection() {
   return (
-    <section id="contact" className="bg-industrial-900/40">
-      <div className="mx-auto grid max-w-6xl gap-12 px-4 py-20 sm:px-6 lg:grid-cols-12 lg:gap-16 lg:px-8 lg:py-28">
-        <div className="lg:col-span-5">
-          <h2 className="font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">
-            Get in touch
+    <section id="contact" className="field-light scroll-mt-16" aria-labelledby="contact-title">
+      <div className="wrap sect grid gap-12 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-20">
+        <div>
+          <h2 id="contact-title" className="max-w-[17ch] font-display text-heading">
+            Tell us what has stopped working
           </h2>
-          <p className="mt-4 text-lg leading-relaxed text-industrial-300">
-            Phone for anything urgent. For everything else, phone or send an enquiry and we will
-            come back to you.
+          <p className="mt-5 max-w-[52ch] text-body text-soft">
+            Phone for anything urgent. For everything else, phone or send an enquiry and we will come
+            back to you.
           </p>
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <a href={PHONE_HREF} className="btn-primary">
-              Phone {PHONE_DISPLAY}
-            </a>
-            <Link href="/inquire" className="btn-outline">
-              Send an enquiry
+          <a
+            href={PHONE_HREF}
+            className="mt-8 inline-block whitespace-nowrap py-2 font-display text-[clamp(32px,5.4vw,68px)] font-[680] leading-none tracking-[-0.04em] text-fg underline decoration-[color:var(--brand)] decoration-[5px] underline-offset-[10px] hover:decoration-[9px]"
+          >
+            {PHONE_DISPLAY}
+          </a>
+          <div className="mt-9">
+            <Link href="/inquire" className="btn-primary">
+              Ask for a quote
             </Link>
           </div>
         </div>
 
-        <dl className="grid gap-8 sm:grid-cols-2 lg:col-span-7">
+        <dl className="surface self-start p-7 text-body sm:p-8">
           <div>
-            <dt className="text-sm font-semibold uppercase tracking-wider text-industrial-400">
-              Phone
-            </dt>
-            <dd className="mt-2">
-              <a href={PHONE_HREF} className="text-lg font-semibold text-white hover:text-brand-400">
-                {PHONE_DISPLAY}
-              </a>
-              <p className="mt-1 text-industrial-400">Emergencies 24/7</p>
+            <dt className="font-semibold">Hours</dt>
+            <dd className="mt-1">
+              <ul className="text-soft">
+                {HOURS_LINES.map((line) => (
+                  <li key={line.days} className="flex justify-between gap-4">
+                    <span>{line.days}</span> <span className="text-right">{line.time}</span>
+                  </li>
+                ))}
+              </ul>
             </dd>
           </div>
-
-          <div>
-            <dt className="text-sm font-semibold uppercase tracking-wider text-industrial-400">
-              Email
-            </dt>
-            <dd className="mt-2">
-              <a
-                href={EMAIL_HREF}
-                className="break-all text-lg font-semibold text-white hover:text-brand-400"
-              >
+          <div className="mt-5 border-t border-line pt-5">
+            <dt className="font-semibold">Email</dt>
+            <dd className="mt-1">
+              <a href={EMAIL_HREF} className="link inline-block break-all py-2.5">
                 {EMAIL}
               </a>
             </dd>
           </div>
-
-          <div>
-            <dt className="text-sm font-semibold uppercase tracking-wider text-industrial-400">
-              Address
-            </dt>
-            <dd className="mt-2 text-industrial-200">
-              <address className="not-italic leading-relaxed">
+          <div className="mt-5 border-t border-line pt-5">
+            <dt className="font-semibold">Address</dt>
+            <dd className="mt-1 text-soft">
+              <address className="not-italic">
                 {ADDRESS_LINES.map((line) => (
                   <span key={line} className="block">
                     {line}
                   </span>
                 ))}
               </address>
-            </dd>
-          </div>
-
-          <div>
-            <dt className="text-sm font-semibold uppercase tracking-wider text-industrial-400">
-              Hours
-            </dt>
-            <dd className="mt-2">
-              <ul className="space-y-1 text-industrial-200">
-                {HOURS_LINES.map((line) => (
-                  <li key={line.days} className="flex justify-between gap-4 sm:block">
-                    <span className="text-industrial-400">{line.days}</span>{" "}
-                    <span>{line.time}</span>
-                  </li>
-                ))}
-              </ul>
             </dd>
           </div>
         </dl>
