@@ -60,6 +60,10 @@ Concretely, things that have been deliberately *refused*:
   failure-recurrence model (Module 10 Part E) refuses to train below 100 labelled follow-ups.
 - **Designed ≠ deployed.** Azure Terraform and the n8n WhatsApp workflow are labelled
   designed-not-provisioned. Do not blur this.
+- **The chatbot knows only what the site publishes.** Its old knowledge base
+  (`embed_knowledge_base.py`, deleted) was hand-written in the service and quoted 20+ unsourced
+  price ranges and "24/7 response" — the same figures already removed from the site. Do not
+  restore it, and do not add knowledge by typing it into the service. See "Website chat" below.
 
 ---
 
@@ -70,7 +74,7 @@ Concretely, things that have been deliberately *refused*:
 | Frontend | `frontend/` | 3000 | Next.js 15, App Router, NextAuth v5 |
 | Triage | `services/triage/` | 8001 | Groq classify + XGBoost cost + SHAP |
 | Loadshedding | `services/loadshedding/` | 8002 | EskomSePush |
-| Chatbot | `services/chatbot/` | 8003 | FAISS RAG + Groq |
+| Chatbot | `services/chatbot/` | 8003 | Website chat: BM25 over the site's own facts + Groq, rule guards |
 | Dispatch | `services/dispatch/` | 8004 | Technician scoring |
 | **Crew** | `services/crew/` | 8005 | CrewAI 3-agent triage (Module 3 extension) |
 | **Sentiment** | `services/sentiment/` | 8006 | Follow-up comment scoring (Module 10) |
@@ -105,6 +109,24 @@ Concretely, things that have been deliberately *refused*:
 - Never raise `HTTPException` inside `BaseHTTPMiddleware.dispatch()` — Starlette's
   `ExceptionMiddleware` sits *inside* user middleware, so it surfaces as 500 not 401.
   Return `JSONResponse` directly.
+
+**Database driver — always name it in the URL** (`sqlalchemy`, `psycopg2`)
+- Requirements pin `sqlalchemy>=2.0.0,<2.1`. **SQLAlchemy 2.1 changed the default DBAPI for the
+  bare `postgresql://` scheme from psycopg2 to psycopg (v3)**
+  (`dialects/postgresql/__init__.py`: `base.dialect = dialect = psycopg.dialect`). This repo
+  installs `psycopg2-binary`, not `psycopg`, so under 2.1 every `create_engine()` raises
+  `ModuleNotFoundError: No module named 'psycopg'` — at *import*, so pytest dies during
+  collection, four service test modules at once.
+- `create_engine` imports the DBAPI eagerly, which is why this surfaces at import rather than at
+  first query. The traceback names `sqlalchemy/dialects/postgresql/psycopg.py`, not your code.
+- Every hard-coded default URL is `postgresql+psycopg2://`. `lambda/followup_trigger/handler.py`
+  goes further and rewrites whatever URL it reads to `postgresql+pg8000://`, because its bundle
+  ships pg8000 (pure Python) rather than psycopg2 (compiled, must match the Lambda runtime).
+- `ci.yml` deliberately still sets a **bare** `postgresql://` `DATABASE_URL`. That keeps CI the
+  canary for this class of drift: if the pin is ever lifted without migrating the driver, CI
+  fails rather than only other people's machines.
+- Unpin only after either adding `psycopg[binary]` or making every `DATABASE_URL` explicit —
+  including the ones in `ci.yml`, `docker-compose.yml` and your own shell.
 
 **API keys and `APP_ENV`** (`security/auth/api_key_middleware.py`)
 - Three keys are committed on purpose so `docker compose up` works with no setup:
@@ -144,13 +166,227 @@ enable it in the AWS console before the first apply. The hardcoded default in `v
 `.github/workflows/sagemaker-train.yml` all agree. Do not introduce `eu-west-1` as a new
 default — a Lambda in one region reading SSM in another fails at cold start.
 
+**Two build targets from one tree** (`next.config.ts`, `BUILD_TARGET`)
+- `npm run build:site` → **public static export** → `frontend/out/`. `npm run build` → the
+  full private app (standalone). The deploy script in the Manager app repo **refuses** a build
+  containing `/admin`, `/dashboard`, `/equipment`, `/service-history`, `/compliance`,
+  `/chatbot`, `/login` or `/api`.
+- The split is **`pageExtensions`, not file moves**. Public routes are named
+  `page.site.tsx` / `layout.site.tsx` / `not-found.site.tsx`; the site build lists only the
+  `site.*` extensions, so `admin/page.tsx`, `(portal)/**`, `login/page.tsx` and every
+  `api/route.ts` are never routes — `output: "export"` therefore never has to reject a route
+  handler. The private build lists both sets, so it still serves the public pages.
+- **Never put both `page.tsx` and `page.site.tsx` in one folder** — a duplicate route in the
+  private build.
+- `build:site` verifies `out/` against the same forbidden list the deploy uses, so a laptop
+  build fails the way the deploy would.
+- **Look at the export, not the dev server.** `npm run preview:site` (launch config
+  `site-export`, port 4173) serves `out/` the way the production server does — clean URLs,
+  `404.html` with status 404, and a path-traversal guard. The dev server runs the *private*
+  app and behaves differently.
+- Known, dev-only: `next dev` answers unknown paths with **500** ("Invariant: Expected
+  clientReferenceManifest to be defined"), even after clearing `.next`. Both production builds
+  prerender `/_not-found` correctly and the export serves a real 404 — verified. Do not chase
+  it as a site bug.
+- **Never `next dev` on a `.next` left by `build:site`** (or the reverse): the two targets use
+  different `pageExtensions`, and a shared cache produces manifest errors. `rm -rf .next`.
+- The site build has **no `headers()`**, deliberately: Next only *warns* under export, so
+  leaving it would ship a site with no CSP while the config still listed one. The server sends
+  them (contract section 3).
+
+**Public enquiry form** (`EnquiryForm`, not `InquiryForm`)
+- Implements **contract v1 owned by the Manager app repo** (`docs/integration/website.md`).
+  That document is the authority. A field it does not list makes the API reject the whole
+  request with 400, so `buildPayload` assembles the body field by field and omits optional
+  values — never spread form state into it. Adding a field is a contract change: the API
+  ships first, then the site sends it.
+- Posts **straight from the browser with no key**. The public site is a static export with
+  no server to proxy through, so anything it held would be public. Defended by rate limits,
+  the honeypot and (when on) Turnstile. `NEXT_PUBLIC_ENQUIRY_URL` is the one config value.
+- `InquiryForm` (AI triage estimate) is a **different component** and cannot be in the
+  public build — it needs a route handler to hold the triage `X-API-Key`.
+- The `idempotencyKey` is generated **once per opened form**, reused on every retry, and
+  regenerated only after a success. Generated in an effect, not in `useState`'s initialiser:
+  `crypto.randomUUID()` does not exist during server rendering and calling it there breaks
+  hydration.
+- The honeypot is **submitted, not blocked**. The server answers 201 with `reference: null`
+  and stores nothing. Short-circuiting it client-side tells a bot which field caught it.
+- 404 / 5xx / no answer must show the phone number and **never** claim the enquiry was sent.
+  Production answers 404 until `WEBSITE_ENQUIRIES_ENABLED=true` on the server.
+- `CONSENT_VERSION` pins the wording the visitor agreed to. Change the consent text, bump it.
+
+**`eslint-plugin-security` fails CI on warnings.** `ci.yml` runs `eslint . --max-warnings 0`,
+and `security/detect-object-injection` fires on *any* computed member access with a non-literal
+key — including a plain `labels[key]` lookup. Fix by restructuring (`Object.entries`,
+`Object.fromEntries`, pass the value not the key), not by disabling the rule.
+
+**Company facts live in `src/lib/company.ts` — nowhere else**
+- Phone, email, areas, address, hours and `SINCE`. They were duplicated across
+  `ContactSection`, `Footer`, `EnquiryForm` and the 404 page, and **a fabricated
+  phone number reached three of them** before it was caught. Every value in that file
+  names where it came from — the live ramsatelec.com site, as replicated in this repo.
+- `HOURS_LINES` carries **all three** published lines (Mon–Fri, Saturday, Sunday
+  emergencies). An earlier `company.ts` kept only the weekday line, so it disagreed with
+  the Footer it was meant to replace — the Footer was right. Nothing outside `company.ts`
+  may type a contact detail, address or opening hour.
+- The real number is **+27 71 101 8493**; the working address is
+  **ramsatelec@gmail.com**. Do **not** publish `info@ramsatelec.co.za` — it receives
+  nothing until the owner says otherwise. If a value disagrees with the company's
+  invoices, the invoice wins.
+- Never write a contact detail you have not read from this repo or been given. Inventing
+  a plausible-looking number on a page that tells a customer to phone it is the worst
+  version of the honesty failure this project exists to avoid.
+
+**What the public static export cannot do** — four landing sections were removed because
+they could only fail in it, not because of taste:
+
+| Section | Called | In the export |
+|---|---|---|
+| `LoadSheddingWidget` | browser → `NEXT_PUBLIC_LOADSHEDDING_API_URL \|\| "http://localhost:8002"` | the **visitor's own machine**; CSP `connect-src` blocks it anyway |
+| inline `InquiryForm` | `/api/triage/*` | route handler — 404 |
+| `QuoteEstimatorStats` | `/api/model-metrics` | route handler — 404 |
+| `AlertSignupSection` | `/api/alerts/subscribe` | route handler — 404 |
+
+Anything added to a `page.site.tsx` must be static, or get its data from the Manager app's
+public API. There is no server. `TestimonialsSection`, `SecurityTrustSection`, `RiskSection`
+and `CtaSection` were also cut — reasons are in the comment at the top of
+`src/app/(public)/page.site.tsx`, so they are not silently restored.
+
+**Public navigation must not link to anything the export excludes**
+- The Navbar shipped **two `/login` links** (desktop, and "Login / Portal" on mobile). The
+  static export deliberately has no `/login`, so both were guaranteed 404s in front of
+  customers. Removed. Before adding a public link, check it survives `npm run build:site`.
+- A mobile sticky call button (`StickyCallButton`) owns the bottom-right corner on phones; the
+  chat launcher, when built in, sits above it. Neither is **rendered on `/inquire`**: on a 390px
+  phone the button covered the form's full-width submit button, and that page already prints the number above and below the form.
+- `Navbar` and `Footer` live in `(public)/layout.site.tsx`, **not** the root layout. The root
+  layout wraps every page in both builds, so the public navbar used to draw over the admin and
+  portal headers. `not-found.site.tsx` renders under the root layout only, so it imports its
+  own `Navbar`/`Footer`.
+- **Canonical URLs are per page.** A `canonical: "/"` in the root layout was inherited by every
+  page and told search engines `/inquire` duplicated the home page. The root's title
+  `template` appends `| Rams @Elec`, so a page title must not include it (one did, giving
+  "Request a quote | Rams @Elec | Rams @Elec").
+
+**Website chat** (`services/chatbot/`, `components/chat/ChatWidget.tsx`) — contract and eval
+results in `docs/integration/website-chat.md`.
+- **Not in the public build by default.** `ChatSlot.tsx` includes it only when
+  `NEXT_PUBLIC_CHAT_ENABLED=true` and `NEXT_PUBLIC_CHAT_URL` are set at build time. A plain
+  `{FLAG && <ChatWidget />}` in the layout hid the widget but **still shipped its code** — Next
+  bundles every client component a layout imports. The flag must be compared inline in a client
+  file around a dynamic `import()`; `ci.yml` greps `out/` to prove it. It is
+  outside the agreed first cut; turning it on is the owner's call, after the Manager app serves
+  the endpoint. `build:site` **refuses** a chat URL whose origin the production CSP
+  (`connect-src 'self' https://api.ramsatelec.co.za`) would block — keep `CSP_CONNECT_ORIGINS`
+  in `scripts/build-site.mjs` equal to that directive.
+- The browser posts **with no key** to a Manager-app endpoint, which calls `/chatbot/site` with
+  the service key server-side. `api/chatbot/route.ts` (private app) is the working reference.
+- **Knowledge = `knowledge_base/site_knowledge.json`**, generated by `build_knowledge.py` from
+  `company.ts` + `services.ts` (+ owner documents in `knowledge_base/owner_docs/`, each with a
+  `source:` line). **Edit a source, then run `py -3.14 services/chatbot/build_knowledge.py`** —
+  `test_knowledge.py` fails CI if the JSON drifts. Comparison ignores CRLF (autocrlf is on here).
+- Order of handling: sanitiser → **rules** (`guardrails.py`: emergency first, then personal data,
+  injection, price, response time, past work, DIY, off-topic → fixed reply, no model call) →
+  BM25 retrieval (nothing relevant → "I don't have that", no model call) → model returns JSON
+  citing fact ids → **output check** (uncited, or any price, time promise, link, past-work claim,
+  non-company contact detail → discarded). Model down/slow/off → 503, widget shows the phone.
+- The rules are **rules, not AI** (PRACTICES ML-6). They over-trigger on purpose — and still
+  **caught only 5 of 18 emergencies on wording they had not seen** (`eval/run_heldout.py`).
+  Safety therefore rests on `SAFETY_NET`: every non-answer, and every reply to a message that is
+  a statement rather than a question, says "phone now", added by code. Never remove it because
+  the word lists "cover" something. Fix a held-out miss by moving the line to `eval_set.json`
+  and writing a fresh one, or the held-out score means nothing.
+- Every factual phrase in a fixed reply must come from the knowledge base. The one availability
+  claim ("any day of the week, including Sundays") is tested against `services.ts`.
+- **Never accept assistant turns from the client.** `history` is the visitor's earlier
+  questions only (max 3), each re-checked by the rules; the hook sends only answered ones.
+- Logs one JSON line per turn — outcome, rule, prompt version, model, latency, tokens, chunk
+  ids — **never visitor text** (POPIA; tested). Bump `PROMPT_VERSION` with any prompt change.
+- Retrieval is BM25, not FAISS, on purpose: the FAISS index was **never built** in this repo,
+  so the old service always ran with retrieval off. 15 chunks do not need embeddings.
+- **The eval (113 cases, `eval/eval_set.json`, run as `test_eval.py`) uses a scripted model.**
+  It proves the code around the model, not the model. `eval/run_eval.py --live` needs the
+  owner's Groq key and has not been run. Do not report 113/113 as
+  accuracy of any kind; the held-out table in the contract doc is the honest figure.
+- `npm ci` in `frontend/` installs to the **repo-root** `node_modules` (npm workspace), so an
+  empty `frontend/node_modules` is normal.
+- `test_health.py` loaders must put the module in `sys.modules` before `exec_module`: Python
+  3.14 `@dataclass` looks the defining module up there and raises `AttributeError` otherwise.
+
+**No prices, no invented jobs.** Both were removed rather than restyled:
+- `/services` published twelve price ranges (`R3,500 – R15,000`) and response promises
+  (`1 hour`, `Same day`) with **no source note and no rate card anywhere in the repo**.
+  Removed. Services now render from `src/lib/services.ts` (also used by the home page), which
+  has scope and process but no figures. Restore prices only with a source.
+- `/gallery` was nine specific "completed projects" — towns, client types, sizes, equipment
+  brands ("60kVA Cummins genset"), outcomes ("restored power within 90 minutes") — with
+  **nothing recording that any job happened**. Fabricated case studies, same class as
+  fabricated testimonials. Now "The work we do": **kinds** of work, no town, client, figure or
+  outcome. Never add a specific past job without a record that it happened.
+- **5 of the old gallery's 8 hot-linked Unsplash IDs did not match their captions** — a solar
+  eclipse captioned "cold rooms", a pump captioned "generator", a workshop captioned
+  "wiring", two 404s. The IDs had evidently been guessed.
+
+**Photos — `src/lib/photos.ts` is the only source**
+- Every photo on the public site is registered there with `src`, `alt` and `representative`.
+  To use the company's own photos: put them in `public/work/`, change `src`, write the alt by
+  looking at each one, set `representative: false`. Nothing else changes.
+- The current set are **representative stock**: found through Unsplash search with the **free
+  licence filter** (no Unsplash+, which is paid; no iStock, which Unsplash mixes into results),
+  and **every one viewed by eye on a contact sheet** before use. Rejected on sight: a
+  self-storage corridor (not a cold room) and a shirt reading "AUTHORIZED INSTALLER"
+  (another firm's credential, implied). Equipment and hands are preferred to faces — a stock
+  face implies "our technician".
+- **Never use an image you have not looked at, and never write alt text blind.** Both happened
+  here and were reverted.
+- The footer prints "Photos on this site are representative stock images" while
+  `HAS_REPRESENTATIVE_PHOTOS` is true; it disappears by itself once every photo is real.
+- `SERVICE_PHOTOS` is a `Map`, not an object — `photos[id]` trips detect-object-injection.
+- `src/lib/work.ts` lists the **kinds** of work with their photos; the home-page
+  `WorkCarousel` and `/gallery` both render it. The carousel auto-advances every 5s and must
+  keep its WCAG 2.2.2 controls: a Pause button, pause on hover and on focus, and no
+  auto-advance under `prefers-reduced-motion`. It mounts photos as they come up (not all
+  eleven at once), and renders every slide toggled by `i === active` — `WORK[active]` trips
+  detect-object-injection. On phones the caption sits under the photo; overlaid, it covered it.
+- **Images in the static export go through `src/lib/image-loader.ts`**, a custom next/image
+  loader (site build: `loader: "custom"`), not `unoptimized`. It asks Unsplash's CDN for each
+  srcset width, so a phone downloads ~640px instead of the full image. Local files pass
+  through unchanged — give those `<Image>`s `unoptimized` (as `Logo` does) or Next warns.
+- **Never write alt text for an image you have not looked at.** It happened once here and was
+  reverted; the original alt text turned out to be stale anyway.
+- `services.ts` `howItRuns` steps and the "you see the quote before any work starts" line in
+  `ProcessSection` are **drafted process copy, awaiting the owner's confirmation**. They are
+  commitments, not figures, but they are still claims.
+
+**Brand and design tokens** (`tailwind.config.ts`, `globals.css`)
+- `brand-*` is **gold**, anchored on the company's `BrandGold` **`#FFC529`** at `brand-500`.
+  `industrial-*` is **charcoal**: `950 = #12131B` (ground), `900 = #222736` (cards/inputs),
+  `400 = #A5AEBE` (secondary text). Taken from the Manager app's `Colors.xaml` via its
+  `docs/ui-direction.md`. Token *names* did not change, so components picked it up unedited.
+- **Gold is a text colour on dark grounds only.** Gold on white is ~1.7:1 and fails AA. A gold
+  *background* always carries `text-industrial-950`, never white — `.btn-primary` had exactly
+  that bug, inherited from the stock amber palette.
+- **No third accent.** The logo's red `#E31B38` is the `mark` token: it belongs to the logo and
+  to danger states, never to buttons, links or headings.
+- The real logo is `public/brand/re-logo.svg`, copied from the Manager app. What was there
+  before was a hand-drawn house-and-"RE" in generic amber, captioned "Official Rams @Elec
+  mark". It was not official. Do not reintroduce a drawn substitute.
+- `.gradient-text`, `.card-glow` and `.glass` are **retired in place** — same names, new
+  definitions (solid gold, plain card, solid panel). They are used across 8/3/1 components and
+  deleting a `@layer components` class raises no error anywhere; Tailwind just stops applying
+  it and the component quietly loses its styling. Redefine, then delete once unreferenced.
+- `src/app/admin/analytics/**` still hardcodes `#f59e0b`/`#1e293b` in Recharts props. Those
+  pages are not in the public build and were left alone; they will look off-brand until the
+  admin UI gets its own pass.
+
 **Frontend** — strict separation so UI can be redesigned (v0.dev) without touching logic.
 - `src/lib/api/*.ts` = data fetching, no React. `src/hooks/*.ts` = headless state, zero markup.
   `src/components/**` = presentation only.
 - **Never** put an API key in a `NEXT_PUBLIC_*` var. Services are API-key gated, so browser calls
   go through a same-origin proxy route in `src/app/api/*/route.ts` holding `INTERNAL_API_KEY`.
 - Proxy routes must `try/catch` the `fetch` and return **503**, not let ECONNREFUSED become a 500.
-- Tailwind tokens: `brand-*` (amber) and `industrial-*` (slate). Do not introduce a new palette.
+- Tailwind tokens: `brand-*` (gold) and `industrial-*` (charcoal) — see the brand block above.
+  Do not introduce a new palette.
 - Fonts via `next/font` — **never** hand-write `<head>` in App Router (React 19 hoists `<link>`
   and breaks hydration).
 
@@ -185,8 +421,14 @@ which is already documenting v5. That caught all seven issues before the first p
 
 **Airflow** — DAGs go in `etl/dags/`, NOT `airflow/dags/`. `docker/Dockerfile.airflow` builds
 with context `./etl` and bakes `COPY dags/`; anything in `airflow/dags/` is never deployed.
-Use `schedule_interval` (not `schedule`), `PythonOperator` (no TaskFlow anywhere), SQLAlchemy
-`create_engine` + `text()`.
+The image is **Airflow 3** (pinned): use `schedule=` (`schedule_interval` was removed),
+`from airflow.sdk import DAG`, `PythonOperator` (no TaskFlow anywhere), SQLAlchemy
+`create_engine` + `text()`. The image build imports every DAG (`etl/scripts/check_dags.py`).
+It also purges `libxml2`, `linux-libc-dev` and `openssh-client` (CRITICAL CVEs, no fix released)
+plus the 8 packages that depend on them, by exact name with `dpkg --purge` — `apt-get purge` of the
+three alone fails. A DAG needing SSH, SAML or a compiler must revisit that. **`docker-compose.yml` still runs
+`command: webserver`, an Airflow 2 command**; Airflow 3 uses `api-server` plus a separate
+`dag-processor`, so the compose Airflow services are not expected to start until that is changed.
 
 **Testing** — `pytest.ini` sets `--import-mode=importlib`, `testpaths = services tests`. Each
 service has `test_health.py` loading `main.py` by explicit path (all share the basename).
@@ -207,13 +449,37 @@ get verification.
 
 ## Recurring bug class: the silent no-op
 
-Three separate instances found. Look for this pattern:
+Eight separate instances found. Look for this pattern — and for its inverted form, where a
+*missing or drifting* configuration succeeds while providing nothing:
 1. `status = "Complete"` vs lowercase `complete` — query matched zero rows, reported success.
 2. `POST /loadshedding/subscribe` ran `UPDATE ... WHERE phone = :phone` and returned
    `{"status":"subscribed"}` regardless of `rowcount`. Now returns `matched`.
 3. Docker healthchecks used `curl`, absent from `python:3.12-slim` and `node:20-alpine`. Probes
    exited −1, every service was permanently `unhealthy`, and `depends_on: service_healthy` could
    never resolve — which *looked* like a startup-ordering problem. Now uses `python -c` / `node -e`.
+4. `Dependency Review` failed on every PR for months because Dependency graph was *off* on the
+   repo — a config error, not a code problem, so it produced no findings while looking like a
+   working gate. Its first real run immediately found the pg8000 CVE.
+5. `sqlalchemy>=2.0.0` was unpinned, so CI silently resolved 2.1 on 2026-10-09 and the
+   `postgresql://` default DBAPI changed under it. Red for a month. **Local stayed green**
+   because this machine happens to hold 2.0.49 — an unpinned range means "tested nowhere in
+   particular".
+6. The Trivy gate (`security.yml`, "Check for CRITICAL CVEs") printed "0 CRITICAL CVEs" while
+   scanning nothing: a missing report was skipped, an unreadable one became `0` via
+   `|| echo "0"`, and `"Vulnerabilities": null` (Trivy's output for a clean target) crashed
+   `.get(..., [])` into the same `0`. It also stopped at the first bad image and never uploaded
+   the reports. Now every listed image must have a readable report, all are counted before it
+   fails, and the upload runs `if: always()`. The first honest run found 36 CRITICALs in Airflow.
+7. `docker/Dockerfile.airflow` was `FROM apache/airflow:2.10.0`, but `etl/requirements.txt`
+   listed `apache-airflow>=2.9.0`, so pip silently **upgraded the image to Airflow 3.4.1** —
+   which removed `schedule_interval`, so every DAG fails to import. Airflow is now pinned on
+   the pip line (`"apache-airflow==${AIRFLOW_VERSION}"`) and is not in requirements.txt.
+   2.11.0 was tried and cannot install beside SQLAlchemy 2.0, so the DAGs moved to Airflow 3.
+
+8. The chat service loaded a FAISS index from `knowledge_base/faiss_index` that was never built —
+   the directory did not exist. It logged a warning, reported `vectorstore_loaded: false`, and
+   answered every question anyway, from the model's own knowledge or from hard-coded fallbacks
+   that quoted prices. "RAG" with retrieval switched off. Replaced (see Website chat).
 
 Also fixed: `SecurityLogger` was instantiated but never called (dead audit logging);
 CSP forbade `unsafe-eval`, killing React Fast Refresh and therefore all hydration in dev
@@ -348,7 +614,23 @@ designed-never-provisioned.
   `README.md` there still says "Next.js 16", "Vercel Deployed" and Railway/Render. Not true.
 - Designed ≠ deployed applies to every line of the target. Do not blur it.
 
+**CI on `main` was red from 2026-10-09 to 2026-11-04** — one job, `Test Python`, failing at
+collection on the SQLAlchemy 2.1 / psycopg default change described under Conventions. Fixed by
+pinning `<2.1` and naming the driver in every default URL. The other eight CI jobs were green
+throughout, which is why it went unnoticed.
+
 **Still open:**
+- **Website chat endpoint does not exist.** The widget, service, rules and evals are on
+  `feat/public-chatbot`; the Manager app must serve `docs/integration/website-chat.md` section 2
+  before `NEXT_PUBLIC_CHAT_ENABLED` can be turned on. `run_eval.py --live` not yet run.
+- **`next/font` can silently ship a fallback font.** It fetches each weight from Google Fonts
+  at build time with a **3s timeout**, and on a slow link the build *succeeds* with only
+  `Failed to download 'Inter' from Google Fonts. Using fallback font instead.` Measured on
+  this laptop: `fonts.googleapis.com` answers in **~4.4s**, so it is latency, not a block —
+  which is worse, because it works often enough to look fine. Weights were trimmed (Inter 7→4,
+  Archivo 3) to cut the number of fetches. The served CSP allows `font-src 'self'` only, which
+  is correct *because* next/font self-hosts; the build host just has to actually get the files.
+  **Check the build log for that warning before shipping a deploy.**
 - **16 of 17 frontend API routes have no session check** (no `middleware.ts`; only the
   NextAuth handler imports `auth`). Portal/admin *pages* are gated in layouts — the data
   routes behind them are not, including the seven analytics routes that read Postgres.

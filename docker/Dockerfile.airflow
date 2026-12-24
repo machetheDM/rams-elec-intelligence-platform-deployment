@@ -1,15 +1,54 @@
-FROM apache/airflow:2.10.0-python3.12
+# Airflow 3, pinned. Why not 2.x:
+#  - Airflow 2 requires SQLAlchemy < 2.0, while etl/ needs >= 2.0 (pandas 2.2,
+#    and the repo-wide `sqlalchemy>=2.0.0,<2.1` pin). The two cannot coexist,
+#    which is why the old image -- FROM 2.10.0 with an open-ended
+#    `apache-airflow>=2.9.0` -- was silently "resolved" by pip upgrading Airflow
+#    to 3.4.1, under which the 2.x-style DAGs did not import.
+#  - Airflow 2 is past end of life (April 2026): no security fixes.
+# The DAGs are written for Airflow 3 (airflow.sdk, `schedule=`).
+FROM apache/airflow:3.4.1-python3.12
 
+# No build-essential: every dependency in requirements.txt ships a manylinux
+# wheel for CPython 3.12, and a compiler in a runtime image is attack surface.
+# If a dependency ever needs compiling, this build fails loudly at pip.
+
+# Remove base-image system packages nothing here uses. Each carried a CRITICAL
+# CVE with no fixed version released (Trivy, 2026-12-23), so upgrading is not an
+# option and removal is:
+#   libxml2         CVE-2026-6653    XML/SAML libraries; the DAGs parse no XML
+#   linux-libc-dev  CVE-2026-143060  kernel headers, only needed to compile
+#   openssh-client  CVE-2026-60002   no DAG connects over SSH
+# The other packages on the list are the ones that depend on those three: the
+# rest of the XML/SAML libraries, and compile-time headers. `dpkg --purge`, not
+# apt: it removes exactly this list and refuses if anything else needs one of
+# them, so a changed base image fails the build instead of losing more than
+# intended. If a DAG ever needs SSH, SAML or a compiler, revisit this list
+# rather than loosening the CVE gate.
 USER root
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    build-essential \
-    && apt-get clean \
-    && rm -rf /var/lib/apt/lists/*
-
+RUN dpkg --purge \
+    openssh-client \
+    libxml2 libxslt1.1 libxmlsec1t64 libxmlsec1t64-openssl \
+    linux-libc-dev libc6-dev libexpat1-dev zlib1g-dev libpython-3.12-dev python-3.12-dev
 USER airflow
 
 COPY requirements.txt /requirements.txt
-RUN pip install --no-cache-dir -r /requirements.txt
+# Airflow's own version on the same pip line, as Airflow's docs require when
+# extending the image -- otherwise pip may change it to satisfy requirements.txt.
+# AIRFLOW_VERSION is set by the base image.
+RUN pip install --no-cache-dir "apache-airflow==${AIRFLOW_VERSION}" -r /requirements.txt
 
-COPY dags/ /opt/airflow/dags/
+# The ETL DAG imports extractors/, transformers/ and loaders/ from the folder
+# above dags/. They were never copied in before, so that DAG could not import.
+COPY extractors/ /opt/airflow/extractors/
+COPY transformers/ /opt/airflow/transformers/
+COPY loaders/ /opt/airflow/loaders/
 COPY scripts/ /opt/airflow/scripts/
+COPY dags/ /opt/airflow/dags/
+
+# Airflow and every ETL dependency still load after the purge above.
+RUN airflow version && python -c "import boto3, httpx, openpyxl, pandas, pdfplumber, psycopg2, pyarrow, sqlalchemy"
+
+# Fail the BUILD if any DAG does not import or defines no DAG. Without this,
+# a broken DAG is only visible as an import error in the Airflow UI -- which
+# is how the image shipped un-importable DAGs without anyone noticing.
+RUN python /opt/airflow/scripts/check_dags.py /opt/airflow/dags

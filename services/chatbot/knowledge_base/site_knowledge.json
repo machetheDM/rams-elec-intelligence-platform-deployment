@@ -1,0 +1,105 @@
+{
+  "_generated_by": "services/chatbot/build_knowledge.py — do not edit by hand",
+  "facts": {
+    "phone": "+27 71 101 8493",
+    "email": "ramsatelec@gmail.com",
+    "emergency_summary": "Power failures, tripping boards and cold room breakdowns — any day of the week, including Sundays."
+  },
+  "chunks": [
+    {
+      "id": "company.contact",
+      "title": "Contact details",
+      "text": "Phone Rams @Elec on +27 71 101 8493. Email: ramsatelec@gmail.com.",
+      "ref": "frontend/src/lib/company.ts (PHONE_DISPLAY, EMAIL)"
+    },
+    {
+      "id": "company.hours",
+      "title": "Opening hours",
+      "text": "Opening hours — Mon – Fri: 08:00 – 18:00; Saturday: 09:00 – 16:00; Sunday: Emergency call-outs.",
+      "ref": "frontend/src/lib/company.ts (HOURS_LINES)"
+    },
+    {
+      "id": "company.areas",
+      "title": "Where we work",
+      "text": "Rams @Elec works in Gauteng and Limpopo. The base is Polokwane, Limpopo. Address: Mogaladi stand 287B, Polokwane Mankweng, Limpopo, South Africa.",
+      "ref": "frontend/src/lib/company.ts (AREAS, BASE, ADDRESS_LINES)"
+    },
+    {
+      "id": "company.since",
+      "title": "About the company",
+      "text": "Rams @Elec says it started in 2011. What we do: Cold rooms, refrigeration, electrical installations and certificates of compliance, air conditioning, and emergency call-outs.",
+      "ref": "frontend/src/lib/company.ts (SINCE, WHAT_WE_DO)"
+    },
+    {
+      "id": "service.refrigeration",
+      "title": "Cold rooms and refrigeration",
+      "text": "Cold rooms and refrigeration: Cold rooms, chillers and condensers for shops, warehouses and anyone whose stock spoils when the temperature drifts. What you can ask for: New cold room installations, sized to what you store; Repairs: compressors, refrigerant recharge, thermostats, door seals; Condenser and evaporator servicing; Planned maintenance visits.",
+      "ref": "frontend/src/lib/services.ts (SERVICE_GROUPS id=refrigeration)"
+    },
+    {
+      "id": "service.refrigeration.process",
+      "title": "Cold rooms and refrigeration: how a job runs",
+      "text": "Cold rooms and refrigeration — how a job runs: 1. You tell us what is wrong, or what you need to keep cold. 2. A technician inspects on site and explains the fix or the design. 3. You get a written quote before any work starts. 4. The work is done, tested at temperature, and handed over.",
+      "ref": "frontend/src/lib/services.ts (SERVICE_GROUPS id=refrigeration howItRuns)",
+      "status": "draft-published-awaiting-owner-confirmation"
+    },
+    {
+      "id": "service.electrical",
+      "title": "Electrical installations and CoC",
+      "text": "Electrical installations and CoC: Distribution boards, wiring and certificates of compliance to SANS 10142, for homes, shops and industrial sites. What you can ask for: Distribution board upgrades with earth leakage protection; New wiring, including three-phase for commercial and industrial sites; Compliance inspections and certificates of compliance (CoC); Surge protection.",
+      "ref": "frontend/src/lib/services.ts (SERVICE_GROUPS id=electrical)"
+    },
+    {
+      "id": "service.electrical.process",
+      "title": "Electrical installations and CoC: how a job runs",
+      "text": "Electrical installations and CoC — how a job runs: 1. You describe the property and what the work is for. 2. A qualified electrician inspects and tests the installation. 3. You get a written quote, and a list of any faults found. 4. Work is done to SANS 10142 and a CoC is issued where it applies.",
+      "ref": "frontend/src/lib/services.ts (SERVICE_GROUPS id=electrical howItRuns)",
+      "status": "draft-published-awaiting-owner-confirmation"
+    },
+    {
+      "id": "service.hvac",
+      "title": "Air conditioning",
+      "text": "Air conditioning: Split, multi-split and ducted air conditioning — installed, serviced and repaired. What you can ask for: Split and multi-split unit installations; Ducted systems for offices and retail; Servicing: filters, coils, gas, drainage; Fault finding and repairs.",
+      "ref": "frontend/src/lib/services.ts (SERVICE_GROUPS id=hvac)"
+    },
+    {
+      "id": "service.hvac.process",
+      "title": "Air conditioning: how a job runs",
+      "text": "Air conditioning — how a job runs: 1. You tell us the space and how it is used. 2. We check the site and recommend a unit size and position. 3. You get a written quote. 4. The unit is installed, commissioned and explained to you.",
+      "ref": "frontend/src/lib/services.ts (SERVICE_GROUPS id=hvac howItRuns)",
+      "status": "draft-published-awaiting-owner-confirmation"
+    },
+    {
+      "id": "service.backup-power",
+      "title": "Backup power",
+      "text": "Backup power: Generators, changeover switches and surge protection so load-shedding does not stop your work. What you can ask for: Generator installation with manual or automatic changeover; Generator servicing and load testing; Surge protection for the whole building.",
+      "ref": "frontend/src/lib/services.ts (SERVICE_GROUPS id=backup-power)"
+    },
+    {
+      "id": "service.backup-power.process",
+      "title": "Backup power: how a job runs",
+      "text": "Backup power — how a job runs: 1. You tell us what must keep running when the power goes. 2. We work out the load and recommend a set-up. 3. You get a written quote. 4. It is installed, tested under load, and handed over.",
+      "ref": "frontend/src/lib/services.ts (SERVICE_GROUPS id=backup-power howItRuns)",
+      "status": "draft-published-awaiting-owner-confirmation"
+    },
+    {
+      "id": "service.emergency",
+      "title": "Emergency call-outs",
+      "text": "Emergency call-outs: Power failures, tripping boards and cold room breakdowns — any day of the week, including Sundays. What you can ask for: Power failures and tripping breakers; Cold room and fridge breakdowns; Burning smells, sparking sockets and other electrical faults.",
+      "ref": "frontend/src/lib/services.ts (SERVICE_GROUPS id=emergency)"
+    },
+    {
+      "id": "service.emergency.process",
+      "title": "Emergency call-outs: how a job runs",
+      "text": "Emergency call-outs — how a job runs: 1. Phone us. Emergencies are handled by phone, not by the online form. 2. We ask what has happened and tell you whether it is safe to wait. 3. A technician comes out, makes it safe, and fixes what can be fixed.",
+      "ref": "frontend/src/lib/services.ts (SERVICE_GROUPS id=emergency howItRuns)",
+      "status": "draft-published-awaiting-owner-confirmation"
+    },
+    {
+      "id": "site.quote",
+      "title": "Getting a quote",
+      "text": "Prices are not published: you get a written quote for the job. To ask for one, use the enquiry form at /inquire, or phone +27 71 101 8493. Emergencies are handled by phone, not by the online form.",
+      "ref": "frontend/src/app/(public)/inquire/page.site.tsx; frontend/src/lib/services.ts (emergency howItRuns)"
+    }
+  ]
+}
