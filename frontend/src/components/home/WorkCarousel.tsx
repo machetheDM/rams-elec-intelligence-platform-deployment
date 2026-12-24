@@ -128,7 +128,7 @@ export default function WorkCarousel() {
               })}
             </div>
 
-            <div className="sm:absolute sm:inset-x-0 sm:bottom-0 sm:bg-gradient-to-t sm:from-industrial-950 sm:via-industrial-950/90 sm:to-transparent sm:pt-24">
+            <div className="sm:absolute sm:inset-x-0 sm:bottom-0 sm:bg-gradient-to-t sm:from-industrial-950 sm:via-industrial-950/[0.92] sm:via-75% sm:to-transparent sm:pt-24">
               {/* Every caption is rendered; only the active one is shown.
                   Same reason as the slides: no WORK[active] lookup. */}
               {WORK.map((item, i) => (

@@ -252,6 +252,7 @@ and `CtaSection` were also cut — reasons are in the comment at the top of
 - The Navbar shipped **two `/login` links** (desktop, and "Login / Portal" on mobile). The
   static export deliberately has no `/login`, so both were guaranteed 404s in front of
   customers. Removed. Before adding a public link, check it survives `npm run build:site`.
+- On the front page the sticky call button appears only after the opening has scrolled past.
 - A mobile sticky call button (`StickyCallButton`) replaces the old ChatWidget in that corner.
   It is **not rendered on `/inquire`**: on a 390px phone it covered the form's full-width
   submit button, and that page already prints the number above and below the form.
@@ -329,6 +330,29 @@ and `CtaSection` were also cut — reasons are in the comment at the top of
 - `src/app/admin/analytics/**` still hardcodes `#f59e0b`/`#1e293b` in Recharts props. Those
   pages are not in the public build and were left alone; they will look off-brand until the
   admin UI gets its own pass.
+
+**Public site surfaces — blended, never plain** (`globals.css`, "Public site surfaces")
+- Every public section is `.field-light`, `.field-dark` or `.field-brand`. The field sets its own
+  blend **and** the colours of what stands on it, as variables: `text-fg`, `text-soft`,
+  `border-line`, `text-accent`, `text-tick`, `text-danger`, plus the button, card, pane and focus
+  colours. Do not write `text-white` or `industrial-*` in a public component; use those.
+- `.surface` is a card, `.pane` a panel inside one, `.input` a form field. `.field-turn` moves the
+  pool of colour, so two sections of the same kind never match. Alternate light and dark; use
+  `.field-brand` once per page.
+- All colours are the existing ones or blends of them. The hex list in `:root` is the fallback for
+  browsers without `color-mix()`; the `@supports` block under it is the recipe. Change both.
+- `body` keeps a plain `bg-industrial-950` on purpose: it is shared with the private app and never
+  shows on the public pages.
+- **The one idea is the house in the company's logo, opened** (`components/art/OpenHouse.tsx`). Its
+  roofline is traced from `re-logo.svg`. The roof is the only place the mark's red appears outside
+  the logo and the danger states, because it is the logo's roof.
+- The opening movement runs once, in under two seconds, and its resting state is the finished
+  picture, so it is complete with reduced motion. Text never fades in on scroll.
+- Link previews: `lib/share.ts` and `public/brand/share/`. Next replaces the whole `openGraph`
+  object per page, so each page sends a complete one.
+- **When measuring layout shift, check the server is up first, and do not take screenshots during
+  the load.** One run scored a perfect 0 on Chrome's own error page; another scored 0.086 that
+  only the screenshots had caused.
 
 **Frontend** — strict separation so UI can be redesigned (v0.dev) without touching logic.
 - `src/lib/api/*.ts` = data fetching, no React. `src/hooks/*.ts` = headless state, zero markup.
@@ -484,7 +508,7 @@ Terraform validation fix, and all frontend pages. Zero open PRs.
 - The Streamlit `dashboard/` directory is retained as reference but the production analytics
   dashboard is the Next.js admin section (unified auth, design system, no extra container).
 
-**Frontend UI overhaul (surpasses ramsatelec.com):**
+**Frontend UI overhaul (superseded by the public-site redesign above; kept for history):**
 - Landing page now has 11 sections: Hero (with Unsplash background image), AI Inquiry, Services
   Bento, Process ("Blueprint to Mastery"), Quote Estimator, Risk, About (with image + stat
   overlay), Security/Trust, Testimonials, Load-Shedding Alerts, Contact (phone/email/location/

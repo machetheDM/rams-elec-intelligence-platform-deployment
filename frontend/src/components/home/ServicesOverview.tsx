@@ -7,8 +7,7 @@ import { SERVICE_GROUPS } from "@/lib/services";
 /**
  * Home page services: three get a drawing and a paragraph, the rest one sentence.
  *
- * Not three equal cards. Cold rooms are the thing the fewest other firms do
- * alongside electrical work, so that card is the large one.
+ * Not three equal cards: cold rooms lead the headline, so that card is the large one.
  *
  * Titles and summaries come from lib/services.ts, the same source /services uses.
  */
