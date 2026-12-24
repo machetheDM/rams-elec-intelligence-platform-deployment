@@ -18,14 +18,17 @@ FROM apache/airflow:3.4.1-python3.12
 #   libxml2         CVE-2026-6653    XML/SAML libraries; the DAGs parse no XML
 #   linux-libc-dev  CVE-2026-143060  kernel headers, only needed to compile
 #   openssh-client  CVE-2026-60002   no DAG connects over SSH
-# purge also removes whatever depends on them, so the list is printed first and
-# the checks below prove Airflow and Postgres access still work. If a DAG ever
-# needs SSH, SAML or lxml-from-source, revisit this rather than the CVE gate.
+# The other packages on the list are the ones that depend on those three: the
+# rest of the XML/SAML libraries, and compile-time headers. `dpkg --purge`, not
+# apt: it removes exactly this list and refuses if anything else needs one of
+# them, so a changed base image fails the build instead of losing more than
+# intended. If a DAG ever needs SSH, SAML or a compiler, revisit this list
+# rather than loosening the CVE gate.
 USER root
-RUN set -eu; \
-    apt-get -s purge libxml2 linux-libc-dev openssh-client | grep '^Purg'; \
-    apt-get purge -y libxml2 linux-libc-dev openssh-client; \
-    rm -rf /var/lib/apt/lists/*
+RUN dpkg --purge \
+    openssh-client \
+    libxml2 libxslt1.1 libxmlsec1t64 libxmlsec1t64-openssl \
+    linux-libc-dev libc6-dev libexpat1-dev zlib1g-dev libpython-3.12-dev python-3.12-dev
 USER airflow
 
 COPY requirements.txt /requirements.txt
@@ -42,8 +45,8 @@ COPY loaders/ /opt/airflow/loaders/
 COPY scripts/ /opt/airflow/scripts/
 COPY dags/ /opt/airflow/dags/
 
-# Airflow starts and the Postgres driver loads after the purge above.
-RUN airflow version && python -c "import psycopg2, sqlalchemy, pandas, pyarrow"
+# Airflow and every ETL dependency still load after the purge above.
+RUN airflow version && python -c "import boto3, httpx, openpyxl, pandas, pdfplumber, psycopg2, pyarrow, sqlalchemy"
 
 # Fail the BUILD if any DAG does not import or defines no DAG. Without this,
 # a broken DAG is only visible as an import error in the Airflow UI -- which

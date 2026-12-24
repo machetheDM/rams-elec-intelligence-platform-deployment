@@ -424,8 +424,9 @@ with context `./etl` and bakes `COPY dags/`; anything in `airflow/dags/` is neve
 The image is **Airflow 3** (pinned): use `schedule=` (`schedule_interval` was removed),
 `from airflow.sdk import DAG`, `PythonOperator` (no TaskFlow anywhere), SQLAlchemy
 `create_engine` + `text()`. The image build imports every DAG (`etl/scripts/check_dags.py`).
-It also purges `libxml2`, `linux-libc-dev` and `openssh-client`, which had CRITICAL CVEs with no
-fix released — a DAG needing SSH or SAML must revisit that. **`docker-compose.yml` still runs
+It also purges `libxml2`, `linux-libc-dev` and `openssh-client` (CRITICAL CVEs, no fix released)
+plus the 8 packages that depend on them, by exact name with `dpkg --purge` — `apt-get purge` of the
+three alone fails. A DAG needing SSH, SAML or a compiler must revisit that. **`docker-compose.yml` still runs
 `command: webserver`, an Airflow 2 command**; Airflow 3 uses `api-server` plus a separate
 `dag-processor`, so the compose Airflow services are not expected to start until that is changed.
 
