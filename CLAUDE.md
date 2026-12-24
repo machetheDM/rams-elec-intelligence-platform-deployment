@@ -421,8 +421,13 @@ which is already documenting v5. That caught all seven issues before the first p
 
 **Airflow** — DAGs go in `etl/dags/`, NOT `airflow/dags/`. `docker/Dockerfile.airflow` builds
 with context `./etl` and bakes `COPY dags/`; anything in `airflow/dags/` is never deployed.
-Use `schedule_interval` (not `schedule`), `PythonOperator` (no TaskFlow anywhere), SQLAlchemy
-`create_engine` + `text()`.
+The image is **Airflow 3** (pinned): use `schedule=` (`schedule_interval` was removed),
+`from airflow.sdk import DAG`, `PythonOperator` (no TaskFlow anywhere), SQLAlchemy
+`create_engine` + `text()`. The image build imports every DAG (`etl/scripts/check_dags.py`).
+It also purges `libxml2`, `linux-libc-dev` and `openssh-client`, which had CRITICAL CVEs with no
+fix released — a DAG needing SSH or SAML must revisit that. **`docker-compose.yml` still runs
+`command: webserver`, an Airflow 2 command**; Airflow 3 uses `api-server` plus a separate
+`dag-processor`, so the compose Airflow services are not expected to start until that is changed.
 
 **Testing** — `pytest.ini` sets `--import-mode=importlib`, `testpaths = services tests`. Each
 service has `test_health.py` loading `main.py` by explicit path (all share the basename).
@@ -468,7 +473,7 @@ Eight separate instances found. Look for this pattern — and for its inverted f
    listed `apache-airflow>=2.9.0`, so pip silently **upgraded the image to Airflow 3.4.1** —
    which removed `schedule_interval`, so every DAG fails to import. Airflow is now pinned on
    the pip line (`"apache-airflow==${AIRFLOW_VERSION}"`) and is not in requirements.txt.
-   Staying on 2.x (2.11.0) is deliberate; Airflow 3 is a DAG rewrite, not a bump.
+   2.11.0 was tried and cannot install beside SQLAlchemy 2.0, so the DAGs moved to Airflow 3.
 
 8. The chat service loaded a FAISS index from `knowledge_base/faiss_index` that was never built —
    the directory did not exist. It logged a warning, reported `vectorstore_loaded: false`, and

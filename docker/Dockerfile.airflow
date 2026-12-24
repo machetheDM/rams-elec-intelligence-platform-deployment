@@ -12,6 +12,22 @@ FROM apache/airflow:3.4.1-python3.12
 # wheel for CPython 3.12, and a compiler in a runtime image is attack surface.
 # If a dependency ever needs compiling, this build fails loudly at pip.
 
+# Remove base-image system packages nothing here uses. Each carried a CRITICAL
+# CVE with no fixed version released (Trivy, 2026-12-23), so upgrading is not an
+# option and removal is:
+#   libxml2         CVE-2026-6653    XML/SAML libraries; the DAGs parse no XML
+#   linux-libc-dev  CVE-2026-143060  kernel headers, only needed to compile
+#   openssh-client  CVE-2026-60002   no DAG connects over SSH
+# purge also removes whatever depends on them, so the list is printed first and
+# the checks below prove Airflow and Postgres access still work. If a DAG ever
+# needs SSH, SAML or lxml-from-source, revisit this rather than the CVE gate.
+USER root
+RUN set -eu; \
+    apt-get -s purge libxml2 linux-libc-dev openssh-client | grep '^Purg'; \
+    apt-get purge -y libxml2 linux-libc-dev openssh-client; \
+    rm -rf /var/lib/apt/lists/*
+USER airflow
+
 COPY requirements.txt /requirements.txt
 # Airflow's own version on the same pip line, as Airflow's docs require when
 # extending the image -- otherwise pip may change it to satisfy requirements.txt.
@@ -25,6 +41,9 @@ COPY transformers/ /opt/airflow/transformers/
 COPY loaders/ /opt/airflow/loaders/
 COPY scripts/ /opt/airflow/scripts/
 COPY dags/ /opt/airflow/dags/
+
+# Airflow starts and the Postgres driver loads after the purge above.
+RUN airflow version && python -c "import psycopg2, sqlalchemy, pandas, pyarrow"
 
 # Fail the BUILD if any DAG does not import or defines no DAG. Without this,
 # a broken DAG is only visible as an import error in the Airflow UI -- which
