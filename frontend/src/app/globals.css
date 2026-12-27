@@ -392,6 +392,141 @@
   background: var(--accent);
 }
 
+/* ==========================================================================
+   Scroll scenes (components/motion/BuildUp.tsx)
+   ==========================================================================
+   The first block is the page without motion: the finished picture, every step
+   written out. The second adds the movement, only where motion is welcome and
+   scripts run. */
+.build-stage,
+.build-inline {
+  --p: 1;
+}
+.build-grid {
+  display: grid;
+  gap: 32px;
+  padding-block: 68px;
+}
+.build-steps {
+  display: grid;
+  gap: 18px;
+  margin-top: 28px;
+}
+.build-steps h3 {
+  margin-bottom: 2px;
+}
+.build-steps p {
+  max-width: 48ch;
+}
+.build-picture {
+  position: relative;
+  aspect-ratio: var(--ratio);
+  width: 100%;
+  align-self: center;
+}
+.build-part {
+  display: none;
+}
+.build-whole {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+@media (min-width: 900px) {
+  .build-grid {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 56px;
+    padding-block: 108px;
+  }
+}
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .build-track {
+    height: calc(100svh + var(--steps) * 62svh);
+  }
+  .build-stage {
+    --p: 0;
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    overflow: clip;
+    display: grid;
+    align-items: center;
+  }
+  .build-grid {
+    align-items: center;
+    padding-block: 84px 20px;
+  }
+  .build-inline {
+    --p: 0;
+  }
+  /* Where a part is now: 0 is apart, 1 is in place. It slows as it arrives. */
+  .build-part {
+    --t: clamp(0, (var(--p) - var(--from)) / var(--over), 1);
+    --gone: calc((1 - var(--t)) * (1 - var(--t)));
+    display: block;
+    position: absolute;
+    inset: 0;
+    opacity: clamp(0, var(--t) * 4, 1);
+    transform: translate3d(calc(var(--mx) * var(--gone)), calc(var(--my) * var(--gone)), 0);
+    will-change: transform;
+  }
+  .build-part img {
+    position: absolute;
+    max-width: none;
+  }
+  /* The whole picture, with its shadows, takes over once everything is in place. */
+  .build-whole {
+    opacity: clamp(0, (var(--p) - 0.86) * 20, 1);
+  }
+  /* The step in hand is marked by a gold bar and full-strength words. */
+  .build-steps {
+    gap: 0;
+  }
+  .build-steps li {
+    border-left: 4px solid var(--line);
+    padding: 7px 0 7px 18px;
+  }
+  .build-steps li p {
+    display: none;
+  }
+  .build-steps li[data-on] {
+    border-color: var(--brand);
+  }
+  .build-steps li[data-on] p {
+    display: block;
+  }
+  .build-steps li:not([data-on]) h3 {
+    color: var(--soft);
+    font-size: 18px;
+  }
+  @media (max-width: 899px) {
+    .build-grid {
+      gap: 14px;
+      padding-block: 78px 14px;
+      align-content: center;
+    }
+    .build-picture {
+      order: -1;
+      max-width: min(112%, calc(46svh * var(--ratio)));
+      margin-inline: auto;
+    }
+    .build-steps {
+      margin-top: 14px;
+      min-height: 150px;
+    }
+    .build-steps li:not([data-on]) {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+}
+
 /* The opening movement: the front wall lifts away, then the cable runs. Once,
    under two seconds. The base state is the finished picture. */
 .house-front {

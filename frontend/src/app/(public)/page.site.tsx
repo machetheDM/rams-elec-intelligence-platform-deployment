@@ -1,4 +1,5 @@
 import AboutSection from "@/components/home/AboutSection";
+import AreaSection from "@/components/home/AreaSection";
 import ContactSection from "@/components/home/ContactSection";
 import CoverStrip from "@/components/home/CoverStrip";
 import HeroSection from "@/components/home/HeroSection";
@@ -62,6 +63,7 @@ export default function HomePage() {
       <QuestionsSection />
       <ProcessSection />
       <AboutSection />
+      <AreaSection />
       <ContactSection />
     </>
   );

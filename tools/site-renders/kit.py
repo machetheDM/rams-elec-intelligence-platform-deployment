@@ -14,7 +14,7 @@ Conventions
 import math
 
 import bpy
-from mathutils import Euler, Matrix, Vector
+from mathutils import Euler, Vector
 
 GOLD, INK, NAVY, SLATE, STEEL, RED = "#FFC529", "#12131B", "#222736", "#2E3346", "#A5AEBE", "#E31B38"
 
@@ -42,7 +42,7 @@ _SPEC = {
     "paint_gold": (GOLD, 0.34, 0.0, {"coat": 0.3, "bump": 0.015, "scale": 900}),
     "paint_slate": (SLATE, 0.45, 0.0, {"bump": 0.03, "scale": 700}),
     "paint_red": (RED, 0.5, 0.0, {"bump": 0.03, "scale": 200}),
-    "roof_red": ("#B5202F", 0.72, 0.0, {"bump": 0.12, "scale": 45, "vary": 0.12}),
+    "roof_red": ("#A8202B", 0.82, 0.0, {"bump": 0.16, "scale": 45, "vary": 0.2}),
     "steel": ("#B9C0CB", 0.32, 1.0, {"bump": 0.02, "scale": 300}),
     "steel_dark": ("#5B6374", 0.4, 1.0, {"bump": 0.02, "scale": 300}),
     "galvanised": ("#A9B1BD", 0.48, 0.9, {"bump": 0.04, "scale": 25, "vary": 0.1}),
@@ -283,6 +283,18 @@ def descendants(root):
     return out
 
 
+def part(root, name, explode=(0, 0, 0)):
+    """A piece of an object that the page can move on its own.
+
+    Call it in the order the pieces should be PAINTED, furthest from the camera
+    first. `explode` is how far, in metres, the piece stands from its place when the
+    object is apart. Everything the piece is made of is parented to what this returns.
+    """
+    g = group(name, parent=root)
+    g["part"], g["explode"] = len([c for c in root.children if "part" in c]), explode
+    return g
+
+
 # ---------------------------------------------------------------- the shoot
 VIEW = Euler((math.radians(62), 0, math.radians(40)))  # camera tilt and turn, for every picture
 
@@ -298,7 +310,7 @@ def studio(shadow=True, key=1.0, fill=1.0):
     import os
 
     folder = os.path.join(bpy.utils.system_resource("DATAFILES"), "studiolights", "world")
-    hdr = os.path.join(folder, "studio.exr")
+    hdr = os.path.join(folder, "courtyard.exr")  # real daylight, not a photo studio
     if os.path.exists(hdr):
         env = nt.nodes.new("ShaderNodeTexEnvironment")
         env.image = bpy.data.images.load(hdr)
@@ -307,15 +319,19 @@ def studio(shadow=True, key=1.0, fill=1.0):
         mp.inputs["Rotation"].default_value[2] = math.radians(150)
         nt.links.new(tc.outputs["Generated"], mp.inputs["Vector"])
         nt.links.new(mp.outputs["Vector"], env.inputs["Vector"])
-        nt.links.new(env.outputs["Color"], bg.inputs["Color"])
-    bg.inputs["Strength"].default_value = 0.55 * fill
+        # The courtyard's brick walls tint everything pink; keep their light, not their colour.
+        grey = nt.nodes.new("ShaderNodeHueSaturation")
+        grey.inputs["Saturation"].default_value = 0.3
+        nt.links.new(env.outputs["Color"], grey.inputs["Color"])
+        nt.links.new(grey.outputs["Color"], bg.inputs["Color"])
+    bg.inputs["Strength"].default_value = 0.95 * fill
     sun = bpy.data.lights.new("key", "SUN")
-    sun.energy, sun.angle, sun.color = 3.4 * key, math.radians(9), (1.0, 0.965, 0.91)
+    sun.energy, sun.angle, sun.color = 2.7 * key, math.radians(20), (1.0, 0.975, 0.945)
     k = bpy.data.objects.new("key", sun)
     sc.collection.objects.link(k)
     k.rotation_euler = Vector((0.75, 0.95, -1.45)).to_track_quat("-Z", "Y").to_euler()
     if shadow:
-        fl = box((400, 400, 0.02), (0, 0, -0.0201), "concrete", bevel=0, name="floor")
+        fl = box((400, 400, 0.02), (0, 0, -0.0301), "concrete", bevel=0, name="floor")
         fl.is_shadow_catcher = True
 
 
@@ -326,9 +342,15 @@ def frame(root, width, margin=1.04, shadow_room=0.0, aspect=None):
     dg = bpy.context.evaluated_depsgraph_get()
     pts = []
     for o in descendants(root):
-        if o.type in {"MESH", "CURVE", "FONT"} and not o.hide_render:
+        if "reach" in o:  # ground: only as far as it can still be seen
+            cx, cy, a, b = o["reach"]
+            pts += [Vector((cx + math.cos(i / 4) * a, cy + math.sin(i / 4) * b, 0)) for i in range(26)]
+        elif o.type in {"MESH", "CURVE", "FONT"} and not o.hide_render:
             e = o.evaluated_get(dg)
-            pts += [e.matrix_world @ Vector(c) for c in e.bound_box]
+            me = e.to_mesh()  # real corners: the stored box of a text or curve is wrong here
+            step = max(1, len(me.vertices) // 400)
+            pts += [e.matrix_world @ v.co for v in list(me.vertices)[::step]]
+            e.to_mesh_clear()
     if shadow_room:
         lo = [min(p[i] for p in pts) for i in range(3)]
         hi = [max(p[i] for p in pts) for i in range(3)]
@@ -361,6 +383,16 @@ def frame(root, width, margin=1.04, shadow_room=0.0, aspect=None):
     return c
 
 
+def project(offset, at=(0, 0, 0)):
+    """Where a move of `offset` metres lands on the picture, as fractions of its width."""
+    from bpy_extras.object_utils import world_to_camera_view as see
+
+    sc = bpy.context.scene
+    a, b = see(sc, sc.camera, Vector(at)), see(sc, sc.camera, Vector(at) + Vector(offset))
+    tall = sc.render.resolution_y / sc.render.resolution_x
+    return round(b.x - a.x, 4), round(-(b.y - a.y) * tall, 4)
+
+
 def shoot(path, samples=96, threads=0):
     """Render to a PNG with a see-through background."""
     sc = bpy.context.scene
@@ -374,6 +406,8 @@ def shoot(path, samples=96, threads=0):
         r.threads_mode, r.threads = "FIXED", threads
     r.film_transparent = True
     r.image_settings.file_format, r.image_settings.color_mode = "PNG", "RGBA"
-    sc.view_settings.view_transform = "Khronos PBR Neutral"  # keeps the brand colours true
+    # Tried beside a film-style transform on 27 December 2026: that one looked softer but
+    # turned the company's gold to beige. This keeps it.
+    sc.view_settings.view_transform, sc.view_settings.exposure = "Khronos PBR Neutral", 0.05
     r.filepath = path
     bpy.ops.render.render(write_still=True)

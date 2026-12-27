@@ -103,6 +103,26 @@ export const SERVICE_GROUPS: ServiceGroup[] = [
       "It is installed, tested under load, and handed over.",
     ],
   },
+  // Stated by the owner on 27 December 2026; "ovens and ice machines" are the owner's
+  // own examples. The enquiry form has no separate choice for it: its list of service
+  // types belongs to the Manager app's contract, so these arrive as "Something else".
+  {
+    id: "kitchen-equipment",
+    title: "Commercial kitchen equipment",
+    summary:
+      "Repairs to the equipment a commercial kitchen depends on, such as ovens and ice machines.",
+    includes: [
+      "Commercial ovens",
+      "Ice machines",
+      "Other kitchen equipment: tell us what it is and what it is doing",
+    ],
+    howItRuns: [
+      "You tell us which machine has stopped, and what it does or does not do.",
+      "A technician inspects it on site and finds the fault.",
+      "You get a written quote before any work starts.",
+      "The machine is repaired, tested and handed back to you.",
+    ],
+  },
   {
     id: "emergency",
     title: "Emergency call-outs",

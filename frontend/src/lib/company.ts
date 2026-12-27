@@ -68,4 +68,4 @@ export const SINCE = 2011;
  * positioning statement.
  */
 export const WHAT_WE_DO =
-  "Cold rooms, refrigeration, electrical installations and certificates of compliance, air conditioning, and emergency call-outs.";
+  "Cold rooms, refrigeration, electrical installations and certificates of compliance, air conditioning, commercial kitchen equipment repairs, and emergency call-outs.";
