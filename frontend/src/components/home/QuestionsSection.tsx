@@ -48,7 +48,7 @@ const ROWS: ReadonlyArray<{ question: string; answer: string; art: ReactNode; li
 
 export default function QuestionsSection() {
   return (
-    <section className="field-light field-turn" aria-labelledby="questions-title">
+    <section className="field-dark" aria-labelledby="questions-title">
       <div className="wrap sect">
         <h2 id="questions-title" className="max-w-[17ch] font-display text-heading">
           Questions people phone us with

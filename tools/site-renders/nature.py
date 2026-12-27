@@ -13,8 +13,8 @@ import bpy
 from mathutils import Vector, noise
 
 
-def _fade(material, half_w, half_d, middle, soft):
-    """Make a material disappear towards the rim of an oval, along a ragged line."""
+def _fade(material, half_w, half_d, middle, soft, ragged):
+    """Make a material disappear towards the rim of an oval. `ragged` 0 is an even fade."""
     nt = material.node_tree
     out = nt.nodes["Material Output"]
     solid = out.inputs["Surface"].links[0].from_socket
@@ -28,14 +28,14 @@ def _fade(material, half_w, half_d, middle, soft):
     length.operation = "LENGTH"
     wob.inputs["Scale"].default_value, wob.inputs["Detail"].default_value = 2.2, 6
     add.operation = "MULTIPLY_ADD"
-    add.inputs[1].default_value = 0.5
+    add.inputs[1].default_value = ragged
     nt.links.new(geo.outputs["Position"], move.inputs["Vector"])
     nt.links.new(move.outputs["Vector"], length.inputs[0])
     nt.links.new(geo.outputs["Position"], wob.inputs["Vector"])
     nt.links.new(wob.outputs["Fac"], add.inputs[0])
     nt.links.new(length.outputs["Value"], add.inputs[2])
     ramp.interpolation_type = "SMOOTHSTEP"
-    ramp.inputs["From Min"].default_value, ramp.inputs["From Max"].default_value = 1.25 - soft, 1.25
+    ramp.inputs["From Min"].default_value, ramp.inputs["From Max"].default_value = 1 + ragged / 2 - soft, 1 + ragged / 2
     nt.links.new(add.outputs[0], ramp.inputs["Value"])
     nt.links.new(ramp.outputs["Result"], mix.inputs["Fac"])
     nt.links.new(solid, mix.inputs[1])
@@ -122,10 +122,11 @@ def ground(kit, root, kind):
     p = kit.part(root, "ground")
     p["part"] = -1  # under everything
     if kind == "floor":
-        m = _ground("screed", kit.rgb("#A9A8A4"), kit.rgb("#8F8E8B"), 0.9, 0.12)
+        m = _ground("screed", kit.rgb("#A3A3A1"), kit.rgb("#969694"), 0.7, 0.1)
     else:
         m = _ground("yard", kit.rgb("#B3AA9A"), kit.rgb("#857B6B"), 1.1, 0.55)
-    _fade(m, hw, hd, (cx, cy), 0.55)
+    # outdoors the ground breaks off unevenly under the grass; a floor just fades
+    _fade(m, hw, hd, (cx, cy), *((0.85, 0.04) if kind == "floor" else (0.5, 0.42)))
     patch = kit.box((hw * 3, hd * 3, 0.004), (cx, cy, -0.0045), m, p, bevel=0, name="ground")
     patch["reach"] = (cx, cy, hw * 1.04, hd * 1.04)
     if kind == "floor":

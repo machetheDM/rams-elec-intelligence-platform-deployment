@@ -33,7 +33,8 @@ def door(kit, parent, side):
         kit.box((f, d, h), (x * (w - f) / 2, 0, 0), "paint_slate", g, bevel=0.005)
     for z in (0, h - f):
         kit.box((w - 2 * f - 0.0015, d - 0.002, f), (0, 0, z), "paint_slate", g, bevel=0.004)
-    kit.box((w - 2 * f, 0.004, h - 2 * f), (0, -0.008, f), p.pane(kit), g, bevel=0)
+    x, z = w / 2 - f, h - f
+    kit.add(kit.mesh("glass", [(-x, -0.01, f), (x, -0.01, f), (x, -0.01, z), (-x, -0.01, z)], [(0, 1, 2, 3)]), "glass", p.pane(kit), g)
     band = [(0, 0.008, f, w - 2 * f, 0.012, 0.011), (0, 0.008, h - f - 0.011, w - 2 * f, 0.012, 0.011)]
     band += [(x * (w / 2 - f - 0.0055), 0.008, f, 0.011, 0.012, h - 2 * f) for x in (-1, 1)]
     p.boxes(kit, band, "steel_dark", g, "spacer")
@@ -68,7 +69,7 @@ def build(kit):
             kit.cylinder(0.012, 0.05, (x, y, 0.045), "steel", a)
             kit.cylinder(0.026, 0.018, (x, y, 0.009), "rubber", a, radius2=0.02)
 
-    p.inside_light(kit, a, (0, -0.3, 1.05), (1.1, 1.3), 3.5)
+    p.inside_light(kit, a, (0, -0.3, 1.05), (1.1, 1.3), 2.4)
 
     # ------------------------------------------------ cooling machine in the base
     c = kit.part(root, "condensing_unit", (1.0, -1.1, 0))
@@ -105,12 +106,12 @@ def build(kit):
                 kit.box((0.05, 0.001, 0.024), (x + gap / 2 + (t + 0.5) * kinds[k][1], -0.2595, z - 0.0255), "paper", part, bevel=0, rot=(-12, 0, 0))
             x = p.fill(kinds[k], part, x + gap / 2, -0.235, z, n, int(0.5 / kinds[k][2]), rng, layers=layers, short=layers == 1) + gap / 2
 
-    p.inside_light(kit, low, (0, -0.3, 0.8), (1.1, 0.8), 3)
-    p.inside_light(kit, high, (0, -0.3, 1.45), (1.1, 0.5), 2.2)
+    p.inside_light(kit, low, (0, -0.3, 0.8), (1.1, 0.8), 1.8)
+    p.inside_light(kit, high, (0, -0.3, 1.45), (1.1, 0.5), 1.2)
 
     # ------------------------------------------------ lights
     li = kit.part(root, "lights", (0, -1.25, 0.35))
-    lamp = kit.glow("fridge_led", "#F4F8FF", 18.0)
+    lamp = kit.glow("fridge_led", "#F4F8FF", 12.0)
     kit.box((2 * X - 0.04, 0.03, 0.012), (0, -0.287, 1.716), "steel", li, bevel=0.002)
     kit.box((2 * X - 0.06, 0.018, 0.006), (0, -0.287, 1.71), lamp, li, bevel=0.002)
     for x in (-0.565, 0, 0.565):

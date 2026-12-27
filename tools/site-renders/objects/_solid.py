@@ -102,7 +102,8 @@ def solid(kit, f, lo, hi, h, m, parent, name, keep=None, marks=None, loc=(0, 0, 
     `marks` are named formulas stored on the points, for the paint to draw lines with."""
     v, n, q = _surface(f, lo, hi, h)
     if keep is not None:
-        q = q[(keep(*v.T) < 0)[q].all(1)]
+        real = np.abs(f(*v.T)) < 0.25 * h  # not the lid where the shape runs out of its box
+        q = q[((keep(*v.T) < 0) & real)[q].all(1)]
         used = np.unique(q)
         back = np.zeros(len(v), np.int64)
         back[used] = np.arange(len(used))

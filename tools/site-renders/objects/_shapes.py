@@ -39,7 +39,7 @@ def _blockwork(kit, tone):
     return m
 
 
-def wall(kit, parent, w, courses, d=0.11, skirting=True):
+def wall(kit, parent, w, courses, d=0.11, finish="plaster"):
     """A cut-out of wall, front face on y = 0: blockwork with a coat of plaster. Returns its height."""
     pitch, joint, skin = 0.085, 0.010, 0.013
     h = courses * pitch
@@ -55,9 +55,8 @@ def wall(kit, parent, w, courses, d=0.11, skirting=True):
             kit.box((length - (joint if x + length < w / 2 - 0.001 else 0), d - skin, pitch - joint),
                     (x + length / 2 - (joint / 2 if x + length < w / 2 - 0.001 else 0), skin + (d - skin) / 2, z), _blockwork(kit, round(x * 40) % 3), parent, 0.0025, name="block")
             x, first = x + length, 0.225
-    kit.box((w, skin, h - joint + 0.001), (0, skin / 2, 0), "plaster", parent, 0.0025, name="skin")
-    if skirting:
-        kit.prism([(0, 0), (-0.014, 0), (-0.014, 0.062), (-0.009, 0.07), (0, 0.07)], w - 0.002, (-w / 2, 0, 0), "paint_white", parent, "YZ", 0.0015, name="skirting")
+    kit.box((w, skin, h - joint + 0.001), (0, skin / 2, 0), finish, parent, 0.0025, name="skin")
+    kit.prism([(0, 0), (-0.014, 0), (-0.014, 0.062), (-0.009, 0.07), (0, 0.07)], w - 0.002, (-w / 2, 0, 0), "paint_white", parent, "YZ", 0.0015, name="skirting")
     return h - joint
 
 

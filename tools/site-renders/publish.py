@@ -9,7 +9,8 @@ import json
 import os
 import sys
 
-from PIL import Image
+import numpy as np
+from PIL import Image, ImageFilter
 
 src, name = os.path.abspath(sys.argv[1]), sys.argv[2]
 quality = int(sys.argv[3]) if len(sys.argv) > 3 else 80
@@ -19,10 +20,22 @@ os.makedirs(art, exist_ok=True)
 total = 0
 
 
-def save(im, file):
+def calm(im):
+    """Take the render's grain out of see-through places: faded ground and shadow.
+
+    It cannot be seen there, but it is most of the file. Solid pixels are not touched.
+    """
+    soft = im.filter(ImageFilter.GaussianBlur(2.2))
+    a, b = np.asarray(im).astype(float), np.asarray(soft).astype(float)
+    # how solid the neighbourhood is, so that the edge of an object stays crisp
+    solid = np.asarray(im.getchannel("A").point(lambda v: 255 if v > 246 else 0).filter(ImageFilter.MaxFilter(5))).astype(float)[..., None] / 255
+    return Image.fromarray((a * solid + b * (1 - solid)).round().astype("uint8"), "RGBA")
+
+
+def save(im, file, quality=quality):
     global total
     path = os.path.join(art, file)
-    im.save(path, "WEBP", quality=quality, alpha_quality=85, method=6)
+    calm(im.convert("RGBA")).save(path, "WEBP", quality=quality, alpha_quality=100, method=6)  # less shows as rings in the fades
     total += os.path.getsize(path)
 
 
@@ -34,7 +47,7 @@ if os.path.exists(listing):
     with open(listing, encoding="utf-8") as f:
         info = json.load(f)
     for p in info["parts"]:
-        save(Image.open(f"{src[:-4]}.{p['name']}.png"), f"{name}.{p['name']}.webp")
+        save(Image.open(f"{src[:-4]}.{p['name']}.png"), f"{name}.{p['name']}.webp", 60 if p["name"] == "ground" else quality)
     with open(os.path.join(data, f"{name}.json"), "w", encoding="utf-8", newline="\n") as f:
         json.dump(info, f, indent=1)
         f.write("\n")

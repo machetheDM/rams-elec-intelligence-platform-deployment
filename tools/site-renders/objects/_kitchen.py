@@ -199,6 +199,17 @@ def reflector(kit, height):
     low.visible_camera = low.visible_diffuse = low.visible_shadow = low.visible_transmission = False
 
 
+def tint(kit):
+    """Clear glass without a reflection."""
+    if "tint" not in kit._mats:
+        m = kit._mats["tint"] = bpy.data.materials.new("tint")
+        m.use_nodes = True
+        see = m.node_tree.nodes.new("ShaderNodeBsdfTransparent")
+        see.inputs["Color"].default_value = (0.95, 0.96, 0.96, 1)
+        m.node_tree.links.new(see.outputs[0], m.node_tree.nodes["Material Output"].inputs["Surface"])
+    return kit._mats["tint"]
+
+
 def copies(kit, protos, spots, parent):
     """Repeat a few finished shapes many times. spots: (which, loc, rot in degrees, size)."""
     for which, loc, rot, size in spots:

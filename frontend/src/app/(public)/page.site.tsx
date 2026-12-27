@@ -1,5 +1,6 @@
 import AboutSection from "@/components/home/AboutSection";
 import AreaSection from "@/components/home/AreaSection";
+import ColdRoomSection from "@/components/home/ColdRoomSection";
 import ContactSection from "@/components/home/ContactSection";
 import CoverStrip from "@/components/home/CoverStrip";
 import HeroSection from "@/components/home/HeroSection";
@@ -45,8 +46,9 @@ export const metadata = {
  * do you do, how does a job work, who are you, how do I reach you. The quote
  * form lives on /inquire, where it posts to the Manager app and works.
  *
- * The order is dark, light, dark, light, dark, gold, light, so no section sits next
- * to one of its own kind and the gold is used once.
+ * Light and dark sections alternate, so no section sits next to one of its own kind, and
+ * the gold is used once. Two of the dark ones build themselves as the page is scrolled
+ * (components/motion): the cold room, and the road the teams travel.
  *
  * Every section below is static. If a new one needs data, it has to come from
  * the Manager app's public API or be built in at export time — there is no
@@ -59,6 +61,7 @@ export default function HomePage() {
       <HeroSection />
       <CoverStrip />
       <ServicesOverview />
+      <ColdRoomSection />
       <WorkCarousel />
       <QuestionsSection />
       <ProcessSection />

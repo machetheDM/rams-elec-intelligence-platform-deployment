@@ -87,7 +87,7 @@ def build(kit):
             kit.cylinder(0.022, 0.022, (x, y, 0.7535), "rubber", c)
 
     # ------------------------------------------------ fan, motor and ring element
-    e = kit.part(root, "fan", (0, 1.15, 0.1))
+    e = kit.part(root, "fan", (-1.0, 0.7, 0.3))
     turned = kit.group("facing", (CX, 0.2, 1.18), (90, 0, 0), e)
     kit.prism(fit.rrect(0.56, 0.64, 0.02), 0.003, (0, 0, -0.002), bright, turned, "XY", 0.001)
     wheel(kit, kit.group("wheel", (0, 0, 0.022), parent=turned), 0.135, 0.05)
@@ -240,8 +240,10 @@ def door(kit, d, steel):
         kit.box((0.02, 0.003, ih), (x * (iw - 0.02) / 2, -0.0215, f), black, g, bevel=0)
     for z in (f, f + ih - 0.02):
         kit.box((iw - 0.04, 0.003, 0.02), (0, -0.0215, z), black, g, bevel=0)
-    for gy in (-0.0245, 0.017):
-        fit.window(kit, g, iw, ih, (0, gy, h / 2))
+    fit.window(kit, g, iw, ih, (0, -0.0245, h / 2))
+    # The inner pane only tints: a second mirror makes the glass speckled when it is drawn alone.
+    inner = fit.window(kit, g, iw, ih, (0, 0.017, h / 2))
+    inner.data.materials[0] = k.tint(kit)
     seal = [(0, t / 2 + 0.003, z, w - 0.05, 0.007, 0.012) for z in (0.03, h - 0.042)] + [(x * (w / 2 - 0.031), t / 2 + 0.003, 0.03, 0.012, 0.007, h - 0.06) for x in (-1, 1)]
     p.boxes(kit, seal, "rubber", g, "gasket")
     hx, out = w / 2 - f / 2, -0.078

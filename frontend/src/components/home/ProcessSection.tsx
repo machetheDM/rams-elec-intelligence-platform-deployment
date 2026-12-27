@@ -48,7 +48,7 @@ const STEPS: ReadonlyArray<{ title: string; body: string; art: ReactNode }> = [
 
 export default function ProcessSection() {
   return (
-    <section id="how-it-works" className="field-dark" aria-labelledby="process-title">
+    <section id="how-it-works" className="field-light" aria-labelledby="process-title">
       <div className="wrap sect">
         <div className="opening">
           <h2 id="process-title" className="max-w-[17ch] font-display text-heading">

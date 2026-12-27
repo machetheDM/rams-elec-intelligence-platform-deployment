@@ -193,6 +193,8 @@ def m_dark(x, y, z):
     d = np.minimum(d, np.maximum(np.maximum(0.95 - x, x - 1.19 + 0.06 * a * a), np.maximum(1.0 - z, a - 0.745)))
     inside = np.where(z > WAIST - 0.02, np.maximum(g + 0.02, 1.12 - z), b + 0.008)
     d = np.minimum(d, np.where(x > CAB_BACK, inside, 1))
+    for c in (FRONT, REAR):  # the inside of the wheel arches
+        d = np.minimum(d, np.maximum(np.hypot(x - c, z - HUB) - WELL - 0.004, a - 0.885))
     lining = np.where((x < -0.6) & (z > 0.70), np.maximum(a - 0.752, -2.512 - x), 1)
     return np.minimum(d, lining)
 
@@ -258,7 +260,8 @@ def paint(kit):
     z, x = sep.outputs["Z"], sep.outputs["X"]
     band = math_("MULTIPLY", ramp(z, 0.8495, 0.8505), ramp(z, 0.8795, 0.8805, (1.0, 0.0)))
     side = math_("MULTIPLY", ramp(math_("ABSOLUTE", sep.outputs["Y"]), 0.80, 0.802), ramp(x, 1.98, 1.985, (1.0, 0.0)))
-    col = blend(math_("MULTIPLY", band, side), "#D2D5DA", kit.GOLD)
+    # a little under the kit's white and gold, or the daylight bleaches a panel this large
+    col = blend(math_("MULTIPLY", band, side), "#C3C7CD", "#F2AE10")
     col = blend(dark, col, "#1B1D23")
     nt.links.new(blend(gap, col, "#08090B"), b.inputs["Base Color"])
     black = math_("MAXIMUM", dark, gap)
@@ -386,12 +389,14 @@ def chassis(kit, p, tyre, rim):
             f = [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(39)]
             kit.add(kit.mesh("liner", v, f), "liner", "plastic_black", p, (x, 0, HUB))
         wheel(kit, p, x, 1, tyre, rim, far=True)
+    for x in (FRONT, REAR):
+        kit.box((0.012, 0.25, 0.22), (x - 0.455, -0.765, 0.20), "rubber", p, 0.004, (0, 4, 0), name="mud flap")
     kit.box((0.09, 1.5, 0.13), (-2.66, 0, 0.47), "plastic_black", p, 0.02, name="rear step")
 
 
 def cabin(kit, p):
     """What shows through the glass: dashboard, wheel, two seats. Right-hand drive."""
-    kit.box((0.36, 1.36, 0.14), (0.84, 0, 0.955), "plastic_black", p, 0.05, name="dash")
+    kit.box((0.36, 1.36, 0.14), (0.84, 0, 0.955), "plastic_grey", p, 0.05, name="dash")
     kit.box((0.16, 0.36, 0.05), (0.74, -0.37, 1.085), "plastic_black", p, 0.022, name="binnacle")
     rim = [(0.19 * math.cos(t), 0.19 * math.sin(t), 0) for t in np.linspace(0, 2 * math.pi, 33)[:-1]]
     g = kit.group("steering", (0.55, -0.37, 1.04), (0, -62, 0), p)
@@ -407,28 +412,11 @@ def cabin(kit, p):
             kit.cylinder(0.006, 0.12, (-0.33, y * 0 + q, 0.76), "steel", s)
 
 
-def trim(kit, p, h, glass):
+def face(kit, p, h):
+    """Grille, lamps and plate. They sit inside the body, so they move with it."""
     clear = pane("lens", (0.93, 0.95, 0.96))
     black = "plastic_black"
     fine = h * 0.7
-
-    def screen_edge(x, y, z):
-        return windows(x, y, np.abs(y), z)[2]
-
-    def near_panes(x, y, z):
-        return np.maximum(side_panes(x, np.abs(y), z), y)
-
-    for name, cut, lo, hi in (
-        ("side", near_panes, (-0.50, -0.86, 1.13), (0.98, -0.55, 1.66)),
-        ("screen", screen_edge, (0.25, -0.76, 1.13), (1.20, 0.76, 1.70)),
-    ):
-        solid(kit, lambda x, y, z: house(x, np.abs(y), z) + 0.007, lo, hi, 0.012, glass, p, name + " glass", keep=lambda x, y, z, c=cut: c(x, y, z) + 0.006)
-
-        def seal(x, y, z, c=cut):
-            e, g = c(x, y, z), house(x, np.abs(y), z)
-            return smax(np.abs(e + 0.007) - 0.012, np.abs(g + 0.011) - 0.014, 0.005)  # laps over the edge of the opening
-
-        solid(kit, seal, lo, hi, h * 0.55, "rubber", p, name + " seal")
 
     def nose(i):
         return lambda x, y, z: nose_openings(x, y, np.abs(y), z)[i]
@@ -485,6 +473,36 @@ def trim(kit, p, h, glass):
     kit.box((0.012, 0.50, 0.108), (face, 0, 0.592), black, p, 0.004)
     kit.box((0.006, 0.484, 0.092), (face + 0.007, 0, 0.600), "paper", p, 0.002)
 
+    # tail lamp wrapping onto the flank
+    def tail(x, y, z):
+        d = poly(x, z, [(-2.70, 0.86), (-2.70, 1.085), (-2.505, 1.085), (-2.525, 0.86)], 0.015)
+        return smax(np.maximum(d, y + 0.80), np.abs(b(x, y, z) - 0.001) - 0.006, 0.004)
+
+    solid(kit, tail, (-2.62, -0.92, 0.84), (-2.48, -0.78, 1.10), 0.005, kit.colour_mat("tail_lens", "#8E1524", 0.12, 0, 0.6), p, "tail lamp")
+
+
+def trim(kit, p, h, glass):
+    """Glass, mirrors, wipers, handle and aerial: everything laid on the body from outside."""
+    black = "plastic_black"
+
+    def screen_edge(x, y, z):
+        return windows(x, y, np.abs(y), z)[2]
+
+    def near_panes(x, y, z):
+        return np.maximum(side_panes(x, np.abs(y), z), y)
+
+    for name, cut, lo, hi in (
+        ("side", near_panes, (-0.50, -0.86, 1.13), (0.98, -0.55, 1.66)),
+        ("screen", screen_edge, (0.25, -0.76, 1.13), (1.20, 0.76, 1.70)),
+    ):
+        solid(kit, lambda x, y, z: house(x, np.abs(y), z) + 0.007, lo, hi, 0.012, glass, p, name + " glass", keep=lambda x, y, z, c=cut: c(x, y, z) + 0.006)
+
+        def seal(x, y, z, c=cut):
+            e, g = c(x, y, z), house(x, np.abs(y), z)
+            return smax(np.abs(e + 0.007) - 0.012, np.abs(g + 0.004) - 0.008, 0.005)  # laps over the edge of the opening
+
+        solid(kit, seal, lo, hi, h * 0.55, "rubber", p, name + " seal")
+
     # driver's door handle, mirror and its mount
     def handle(x, y, z):
         u = (x + 0.03) / 0.115
@@ -511,15 +529,6 @@ def trim(kit, p, h, glass):
         kit.tube(pts, 0.007, black, p, 0.02)
         q = pts[4]
         kit.tube([(1.10, y1 - 0.06, 1.14), (q[0] + 0.022, (y1 + q[1]) / 2, 1.185), (q[0] + 0.012, q[1], q[2] + 0.004)], 0.008, black, p, 0.03)
-
-    # tail lamp wrapping onto the flank, mud flap
-    def tail(x, y, z):
-        d = poly(x, z, [(-2.70, 0.86), (-2.70, 1.085), (-2.505, 1.085), (-2.525, 0.86)], 0.015)
-        return smax(np.maximum(d, y + 0.80), np.abs(b(x, y, z) - 0.001) - 0.006, 0.004)
-
-    solid(kit, tail, (-2.62, -0.92, 0.84), (-2.48, -0.78, 1.10), 0.005, kit.colour_mat("tail_lens", "#8E1524", 0.12, 0, 0.6), p, "tail lamp")
-    for x in (FRONT, REAR):
-        kit.box((0.012, 0.25, 0.22), (x - 0.455, -0.765, 0.20), "rubber", p, 0.004, (0, 4, 0), name="mud flap")
 
 
 def condenser(kit, p, loc):
@@ -654,7 +663,7 @@ def build(kit, voxel="0.008", **_):
     top = kit.part(root, "ladder", (0, 0, 3.0))
 
     white = paint(kit)
-    tint = pane("tint", (0.45, 0.50, 0.52))
+    tint = pane("tint", (0.62, 0.66, 0.68))
     chassis(kit, under, tyre.data, rim.data)
     solid(kit, bed_f, (-2.62, -0.77, 0.34), (-0.54, 0.96, 1.18), h, white, bed, "bed", marks=MARKS)
     far_posts(kit, bed)
@@ -663,6 +672,7 @@ def build(kit, voxel="0.008", **_):
         wheel(kit, wheels, x, -1, tyre.data, rim.data)
     solid(kit, body_f, (-2.62, -0.96, 0.32), (2.64, 0.96, 1.78), h, white, body, "shell", marks=MARKS)
     cabin(kit, body)
+    face(kit, body, h)
     solid(kit, lambda x, y, z: house(x, np.abs(y), z) + 0.012, (-0.50, 0.55, 1.13), (0.98, 0.86, 1.66), 0.012, tint, body, "far glass", keep=lambda x, y, z: side_panes(x, y, z) - 0.008)
     trim(kit, bits, h, tint)
     rack(kit, top)

@@ -27,7 +27,11 @@ def pane(kit, name="pane", tint="#F6FAFA", clear=0.97):
     ior.inputs["To Min"].default_value, ior.inputs["To Max"].default_value = 1.5, 1 / 1.5
     nt.links.new(geo.outputs["Backfacing"], ior.inputs["Value"])
     nt.links.new(ior.outputs["Result"], fres.inputs["IOR"])
-    nt.links.new(fres.outputs["Fac"], mix.inputs[0])
+    # Reflections are held back: in a part exported alone they turn into a grey haze.
+    less = nt.nodes.new("ShaderNodeMath")
+    less.operation, less.inputs[1].default_value = "MULTIPLY", 0.55
+    nt.links.new(fres.outputs["Fac"], less.inputs[0])
+    nt.links.new(less.outputs[0], mix.inputs[0])
     nt.links.new(see.outputs[0], mix.inputs[1])
     nt.links.new(shine.outputs[0], mix.inputs[2])
     nt.links.new(mix.outputs[0], out.inputs["Surface"])

@@ -70,7 +70,7 @@ export default function WorkCarousel() {
   const anyStock = WORK.some((item) => item.photo.representative);
 
   return (
-    <section className="field-dark field-turn" aria-labelledby="work-carousel-title">
+    <section className="field-light field-turn" aria-labelledby="work-carousel-title">
       <div className="wrap sect">
         <div className="opening">
           <h2 id="work-carousel-title" className="max-w-[17ch] font-display text-heading">
@@ -99,7 +99,7 @@ export default function WorkCarousel() {
           {/* Phones: photo, then caption and controls underneath on a solid
               panel — overlaid on a 343x258 photo they covered nearly all of it.
               Wider screens: caption and controls overlay the photo's foot. */}
-          <div className="surface relative overflow-hidden !rounded-3xl">
+          <div className="field-dark surface relative overflow-hidden !rounded-3xl">
             <div className="relative aspect-[4/3] sm:aspect-[16/9] lg:aspect-[21/9]">
               {WORK.map((item, i) => {
                 const visible = i === active;

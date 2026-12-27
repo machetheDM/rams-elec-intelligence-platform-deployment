@@ -115,9 +115,9 @@ def build(kit):
             cx, cy = x0 + cw / 2, y0 + cd / 2
             level = TOP - 0.035 - rng.uniform(0.0, 0.035)
             if kind == "bag":
-                kit.box((cw - 0.03, cd - 0.03, level - 0.14 - FLOOR), (cx, cy, FLOOR), tone[k], s, bevel=0.02)
-                for j in range(16):
-                    show(bags[k], (cx + (j % 4 // 2 - 0.5) * 0.14 + rng.uniform(-0.03, 0.03), cy + (j % 2 - 0.5) * 0.15 + rng.uniform(-0.03, 0.03), level - 0.15 + j * 0.0065), (rng.uniform(-9, 9), rng.uniform(-11, 11), 90 + rng.uniform(-30, 30)))
+                for j in range(int((level - 0.05 - FLOOR) / 0.0075)):
+                    spot = (cx + (j % 4 // 2 - 0.5) * 0.15 + rng.uniform(-0.02, 0.02), cy + (j % 2 - 0.5) * 0.17 + rng.uniform(-0.02, 0.02), FLOOR + 0.005 + j * 0.0075)
+                    show(bags[k], spot, (rng.uniform(-7, 7), rng.uniform(-8, 8), 90 + rng.uniform(-16, 16)))
             elif kind == "tub":
                 for q in range(int((level - FLOOR) / 0.1)):
                     for m in range(2):
@@ -170,7 +170,7 @@ def build(kit):
 
     # ------------------------------------------------ rim with the lid tracks and lamps
     r = kit.part(root, "rim", (0, 0, 1.35))
-    lamp = kit.glow("freezer_led", "#F2F8FF", 42)
+    lamp = kit.glow("freezer_led", "#F2F8FF", 18)
     for q in (1, -1):
         kit.box((L + 0.012, WALL + 0.012, 0.045), (0, q * (D / 2 - WALL / 2 + 0.003), TOP + 0.001), "steel", r, bevel=0.008)
         kit.box((L - 0.02, 0.012, 0.016), (0, q * (D / 2 - 0.012), TOP + 0.045), "steel", r, bevel=0.002)

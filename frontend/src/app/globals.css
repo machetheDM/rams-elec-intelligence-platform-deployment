@@ -435,7 +435,7 @@
 }
 @media (min-width: 900px) {
   .build-grid {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-columns: minmax(0, 9fr) minmax(0, 16fr);
     gap: 56px;
     padding-block: 108px;
   }
