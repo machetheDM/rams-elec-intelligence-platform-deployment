@@ -40,6 +40,43 @@ const FORBIDDEN = [
 /** The server needs both: 404.html is served for every unknown path. */
 const REQUIRED = ["index.html", "404.html"];
 
+// ---------------------------------------------------------------------------
+// The chat widget: off unless asked for, and never pointed somewhere the
+// production CSP would block.
+// ---------------------------------------------------------------------------
+// The server sends `connect-src 'self' https://api.ramsatelec.co.za` (contract
+// section 3, Manager app repo). A widget built against any other origin would
+// ship, open, and fail every question in the visitor's browser -- a silent
+// no-op this check turns into a failed build. Keep this list equal to that
+// directive.
+const CSP_CONNECT_ORIGINS = ["https://api.ramsatelec.co.za"];
+
+const chatOn = process.env.NEXT_PUBLIC_CHAT_ENABLED === "true";
+const chatUrl = process.env.NEXT_PUBLIC_CHAT_URL ?? "";
+
+if (chatOn) {
+  let allowed = false;
+  if (chatUrl.startsWith("/") && !chatUrl.startsWith("//")) {
+    allowed = true; // same origin: 'self'
+  } else {
+    try {
+      allowed = CSP_CONNECT_ORIGINS.includes(new URL(chatUrl).origin);
+    } catch {
+      allowed = false;
+    }
+  }
+  if (!allowed) {
+    console.error(
+      `  FAIL  NEXT_PUBLIC_CHAT_ENABLED=true but NEXT_PUBLIC_CHAT_URL is ${JSON.stringify(chatUrl)}.\n` +
+        `        The served CSP only lets the browser connect to 'self' and ${CSP_CONNECT_ORIGINS.join(", ")}.`,
+    );
+    process.exit(1);
+  }
+  console.log(`  chat widget: ON -> ${chatUrl}`);
+} else {
+  console.log("  chat widget: OFF (NEXT_PUBLIC_CHAT_ENABLED is not \"true\") -- not in this build");
+}
+
 // Resolve Next's CLI and run it on this Node. Passing an args array with
 // shell:true raises Node's DEP0190 (the args are concatenated, not escaped).
 const nextBin = createRequire(import.meta.url).resolve("next/dist/bin/next");

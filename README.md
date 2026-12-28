@@ -33,14 +33,14 @@ graph TB
     subgraph "AI Microservices"
         TR[Triage Engine<br/>FastAPI :8001<br/>Groq + XGBoost + SHAP]
         LS[Load-Shedding<br/>FastAPI :8002<br/>EskomSePush API]
-        CB[RAG Chatbot<br/>FastAPI :8003<br/>FAISS + Groq]
+        CB[RAG Chatbot<br/>FastAPI :8003<br/>BM25 + Groq]
         DP[Dispatch Service<br/>FastAPI :8004<br/>Skillset Scoring]
         CR[CrewAI Triage Crew<br/>FastAPI :8005<br/>3 agents · tools over HTTP]
     end
 
     subgraph "Data Layer"
         PG[(PostgreSQL<br/>Supabase)]
-        FAISS[(FAISS Vector Store<br/>SANS 10142 + FAQ)]
+        KB[(site_knowledge.json<br/>built from the site's own facts)]
     end
 
     subgraph "Automation"
@@ -60,7 +60,7 @@ graph TB
     TR --> PG
     LS --> PG
     CB --> PG
-    CB --> FAISS
+    CB --> KB
     DP --> PG
     N8N --> TR
     N8N --> LS
@@ -81,7 +81,7 @@ graph TB
 | 2 | ETL Pipeline | Bronze→Silver→Gold medallion architecture | ✅ Complete |
 | 3 | AI Inquiry & Triage Engine | NLP classification + XGBoost cost estimation (MAE R11,280 / R² 0.512) + CrewAI multi-agent path | ✅ Complete |
 | 4 | Load-Shedding Intelligence | EskomSePush integration + WhatsApp alerts | ✅ Complete |
-| 5 | Customer Portal + RAG Chatbot | NextAuth.js + FAISS knowledge base + portal pages (dashboard, equipment, service history, compliance, chatbot) | ✅ Complete |
+| 5 | Customer Portal + RAG Chatbot | NextAuth.js + chat over the site's own facts + portal pages (dashboard, equipment, service history, compliance, chatbot) | ✅ Complete |
 | 6 | Analytics Dashboard | 6-page Recharts dashboard (Next.js) — business overview, inquiry analytics, revenue, equipment health, technician performance, load-shedding impact | ✅ Complete |
 | 7 | Dispatch & Job Assignment | Skillset-based technician matching + admin Kanban board | ✅ Complete |
 | 8 | Public Frontend Upgrade | Next.js 15 responsive dark-mode site — all public pages + API proxy routes | ✅ Complete |
@@ -96,7 +96,7 @@ graph TB
 | 2 | **ETL Pipeline** | Bronze→Silver→Gold medallion architecture. Excel/CSV/PDF extraction, validation, feature engineering. 200 synthetic records for testing. | Pandas, Airflow, SQLAlchemy |
 | 3 | **AI Triage Engine** | NLP inquiry classification via Groq LLM. XGBoost cost estimation with SHAP explainability. Skillset-based technician matching. | Groq, XGBoost, SHAP, MLflow |
 | 4 | **Load-Shedding Intel** | Real-time EskomSePush integration. 30-min Airflow DAG. Personalised WhatsApp alerts prioritising cold room customers. | EskomSePush, Airflow, Twilio |
-| 5 | **Customer Portal** | NextAuth.js auth. Equipment registry, service history, compliance doc prep, RAG chatbot trained on SANS 10142. | NextAuth, FAISS, LangChain |
+| 5 | **Customer Portal** | NextAuth.js auth. Equipment registry, service history, compliance doc prep, RAG chatbot over the site's published facts. | NextAuth, BM25, Groq |
 | 6 | **Analytics Dashboard** | 6-page Streamlit dashboard: business overview, inquiry analytics, revenue forecasting (Prophet), equipment health, technician performance, load-shedding impact. | Streamlit, Plotly, Prophet |
 | 7 | **Smart Dispatch** | Skillset + availability + area familiarity scoring. Kanban job board. Technician mobile view. | FastAPI, Next.js |
 | 8 | **Frontend Upgrade** | Conversational multi-step inquiry form. Real-time load-shedding widget. Service catalog with pricing. Responsive, dark mode. | Next.js 15, Tailwind |
@@ -281,7 +281,7 @@ ramsatelec-intelligence/
 │   ├── triage/               # AI inquiry classification + cost estimation
 │   ├── crew/                 # CrewAI multi-agent triage (3 agents, tools over HTTP)
 │   ├── loadshedding/         # EskomSePush integration + alerts
-│   ├── chatbot/              # RAG chatbot (FAISS + Groq)
+│   ├── chatbot/              # RAG chatbot (BM25 + Groq)
 │   └── dispatch/             # Skillset-based technician assignment
 ├── dashboard/                # Streamlit analytics (6 pages)
 ├── frontend/                 # Next.js 15 public site + customer portal
@@ -307,7 +307,7 @@ ramsatelec-intelligence/
 | Frontend | Next.js 15, TypeScript, Tailwind CSS |
 | Auth | NextAuth.js v5 |
 | ML Microservices | FastAPI, scikit-learn, XGBoost, SHAP |
-| LLM/RAG | Groq llama-3.3-70b, FAISS, LangChain, sentence-transformers |
+| LLM/RAG | Groq llama-3.3-70b, BM25 retrieval |
 | Multi-Agent | CrewAI (3-agent sequential crew, tools over internal HTTP) — see [docs/crewai-integration.md](docs/crewai-integration.md) |
 | Automation | n8n, Apache Airflow |
 | Notifications | Twilio (WhatsApp + SMS) |

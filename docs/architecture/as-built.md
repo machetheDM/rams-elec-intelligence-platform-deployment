@@ -108,7 +108,7 @@ and have no recorded run against the real service, or users who do not exist yet
 | LLM calls (Groq) | CONFIGURED | `services/triage/main.py`, `services/chatbot/main.py`, `services/sentiment/main.py` |
 | Three-agent crew (CrewAI) | WIRED in CI, model output not recorded | `services/crew/agents.py`; CI job `test-crew` |
 | Bedrock backend | CONFIGURED | `services/crew/agents.py`; `services/crew/benchmark_bedrock.py` |
-| Retrieval (FAISS through LangChain, all-MiniLM-L6-v2) | CONFIGURED; index and source documents untracked | `services/chatbot/main.py` |
+| Retrieval (BM25 over 15 chunks generated from `company.ts` + `services.ts`; replaced a FAISS index that was never built) | WIRED by tests (113-case eval, scripted model); public endpoint DOCS ONLY | `services/chatbot/knowledge.py`; `services/chatbot/test_eval.py`; `docs/integration/website-chat.md` |
 | ETL and Airflow | CONFIGURED | `etl/dags/rams_elec_etl_dag.py`, `etl/dags/followup_trigger_dag.py` |
 | n8n workflows | CONFIGURED | `n8n/workflows/` (four files) |
 | Lambda handlers | WIRED by tests, not deployed | `lambda/followup_trigger/handler.py`; `tests/test_followup_lambda.py` |

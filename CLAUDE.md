@@ -60,6 +60,10 @@ Concretely, things that have been deliberately *refused*:
   failure-recurrence model (Module 10 Part E) refuses to train below 100 labelled follow-ups.
 - **Designed ≠ deployed.** Azure Terraform and the n8n WhatsApp workflow are labelled
   designed-not-provisioned. Do not blur this.
+- **The chatbot knows only what the site publishes.** Its old knowledge base
+  (`embed_knowledge_base.py`, deleted) was hand-written in the service and quoted 20+ unsourced
+  price ranges and "24/7 response" — the same figures already removed from the site. Do not
+  restore it, and do not add knowledge by typing it into the service. See "Website chat" below.
 
 ---
 
@@ -70,7 +74,7 @@ Concretely, things that have been deliberately *refused*:
 | Frontend | `frontend/` | 3000 | Next.js 15, App Router, NextAuth v5 |
 | Triage | `services/triage/` | 8001 | Groq classify + XGBoost cost + SHAP |
 | Loadshedding | `services/loadshedding/` | 8002 | EskomSePush |
-| Chatbot | `services/chatbot/` | 8003 | FAISS RAG + Groq |
+| Chatbot | `services/chatbot/` | 8003 | Website chat: BM25 over the site's own facts + Groq, rule guards |
 | Dispatch | `services/dispatch/` | 8004 | Technician scoring |
 | **Crew** | `services/crew/` | 8005 | CrewAI 3-agent triage (Module 3 extension) |
 | **Sentiment** | `services/sentiment/` | 8006 | Follow-up comment scoring (Module 10) |
@@ -220,15 +224,18 @@ key — including a plain `labels[key]` lookup. Fix by restructuring (`Object.en
 - Phone, email, areas, address, hours and `SINCE`. They were duplicated across
   `ContactSection`, `Footer`, `EnquiryForm` and the 404 page, and **a fabricated
   phone number reached three of them** before it was caught. Every value in that file
-  names where it came from — the live ramsatelec.com site, as replicated in this repo.
-- `HOURS_LINES` carries **all three** published lines (Mon–Fri, Saturday, Sunday
-  emergencies). An earlier `company.ts` kept only the weekday line, so it disagreed with
-  the Footer it was meant to replace — the Footer was right. Nothing outside `company.ts`
-  may type a contact detail, address or opening hour.
-- The real number is **+27 71 101 8493**; the working address is
-  **ramsatelec@gmail.com**. Do **not** publish `info@ramsatelec.co.za` — it receives
-  nothing until the owner says otherwise. If a value disagrees with the company's
-  invoices, the invoice wins.
+  names where it came from.
+- **Updated by the owner on 28 December 2026**: address, opening hours (Sunday is now
+  08:00–14:00) and areas (all of Limpopo; in Gauteng, Pretoria only: `lib/areas.ts`). The
+  older ramsatelec.com site still shows the previous ones; this repo is right. `HOURS_LINES`
+  carries **all three** lines. Nothing outside `company.ts` may type a contact detail,
+  address or opening hour.
+- The real number is **+27 71 101 8493**; the published address is
+  **invoices@ramsatelec.co.za**, which reaches the company inbox. Do **not** publish `info@`
+  on that domain: mail to it is dropped until the owner adds it. If a value disagrees with
+  the company's invoices, the invoice wins.
+- After any change to `company.ts`, `services.ts` or `areas.ts`, rebuild the chatbot's
+  knowledge (`py -3.14 services/chatbot/build_knowledge.py`) or its test fails.
 - Never write a contact detail you have not read from this repo or been given. Inventing
   a plausible-looking number on a page that tells a customer to phone it is the worst
   version of the honesty failure this project exists to avoid.
@@ -252,10 +259,11 @@ and `CtaSection` were also cut — reasons are in the comment at the top of
 - The Navbar shipped **two `/login` links** (desktop, and "Login / Portal" on mobile). The
   static export deliberately has no `/login`, so both were guaranteed 404s in front of
   customers. Removed. Before adding a public link, check it survives `npm run build:site`.
-- On the front page the sticky call button appears only after the opening has scrolled past.
-- A mobile sticky call button (`StickyCallButton`) replaces the old ChatWidget in that corner.
-  It is **not rendered on `/inquire`**: on a 390px phone it covered the form's full-width
-  submit button, and that page already prints the number above and below the form.
+- A mobile sticky call button (`StickyCallButton`) owns the bottom-right corner on phones; the
+  chat launcher, when built in, sits above it. On the front page the call button appears only
+  after the opening has scrolled past. Neither is **rendered on `/inquire`**: on a 390px phone
+  the button covered the form's full-width submit button, and that page already prints the
+  number above and below the form.
 - `Navbar` and `Footer` live in `(public)/layout.site.tsx`, **not** the root layout. The root
   layout wraps every page in both builds, so the public navbar used to draw over the admin and
   portal headers. `not-found.site.tsx` renders under the root layout only, so it imports its
@@ -264,6 +272,51 @@ and `CtaSection` were also cut — reasons are in the comment at the top of
   page and told search engines `/inquire` duplicated the home page. The root's title
   `template` appends `| Rams @Elec`, so a page title must not include it (one did, giving
   "Request a quote | Rams @Elec | Rams @Elec").
+
+**Website chat** (`services/chatbot/`, `components/chat/ChatWidget.tsx`) — contract and eval
+results in `docs/integration/website-chat.md`.
+- **Not in the public build by default.** `ChatSlot.tsx` includes it only when
+  `NEXT_PUBLIC_CHAT_ENABLED=true` and `NEXT_PUBLIC_CHAT_URL` are set at build time. A plain
+  `{FLAG && <ChatWidget />}` in the layout hid the widget but **still shipped its code** — Next
+  bundles every client component a layout imports. The flag must be compared inline in a client
+  file around a dynamic `import()`; `ci.yml` greps `out/` to prove it. It is
+  outside the agreed first cut; turning it on is the owner's call, after the Manager app serves
+  the endpoint. `build:site` **refuses** a chat URL whose origin the production CSP
+  (`connect-src 'self' https://api.ramsatelec.co.za`) would block — keep `CSP_CONNECT_ORIGINS`
+  in `scripts/build-site.mjs` equal to that directive.
+- The browser posts **with no key** to a Manager-app endpoint, which calls `/chatbot/site` with
+  the service key server-side. `api/chatbot/route.ts` (private app) is the working reference.
+- **Knowledge = `knowledge_base/site_knowledge.json`**, generated by `build_knowledge.py` from
+  `company.ts` + `services.ts` (+ owner documents in `knowledge_base/owner_docs/`, each with a
+  `source:` line). **Edit a source, then run `py -3.14 services/chatbot/build_knowledge.py`** —
+  `test_knowledge.py` fails CI if the JSON drifts. Comparison ignores CRLF (autocrlf is on here).
+- Order of handling: sanitiser → **rules** (`guardrails.py`: emergency first, then personal data,
+  injection, price, response time, past work, DIY, off-topic → fixed reply, no model call) →
+  BM25 retrieval (nothing relevant → "I don't have that", no model call) → model returns JSON
+  citing fact ids → **output check** (uncited, or any price, time promise, link, past-work claim,
+  non-company contact detail → discarded). Model down/slow/off → 503, widget shows the phone.
+- The rules are **rules, not AI** (PRACTICES ML-6). They over-trigger on purpose — and still
+  **caught only 5 of 18 emergencies on wording they had not seen** (`eval/run_heldout.py`).
+  Safety therefore rests on `SAFETY_NET`: every non-answer, and every reply to a message that is
+  a statement rather than a question, says "phone now", added by code. Never remove it because
+  the word lists "cover" something. Fix a held-out miss by moving the line to `eval_set.json`
+  and writing a fresh one, or the held-out score means nothing.
+- Every factual phrase in a fixed reply must come from the knowledge base. The one availability
+  claim ("any day of the week, including Sundays") is tested against `services.ts`.
+- **Never accept assistant turns from the client.** `history` is the visitor's earlier
+  questions only (max 3), each re-checked by the rules; the hook sends only answered ones.
+- Logs one JSON line per turn — outcome, rule, prompt version, model, latency, tokens, chunk
+  ids — **never visitor text** (POPIA; tested). Bump `PROMPT_VERSION` with any prompt change.
+- Retrieval is BM25, not FAISS, on purpose: the FAISS index was **never built** in this repo,
+  so the old service always ran with retrieval off. 15 chunks do not need embeddings.
+- **The eval (113 cases, `eval/eval_set.json`, run as `test_eval.py`) uses a scripted model.**
+  It proves the code around the model, not the model. `eval/run_eval.py --live` needs the
+  owner's Groq key and has not been run. Do not report 113/113 as
+  accuracy of any kind; the held-out table in the contract doc is the honest figure.
+- `npm ci` in `frontend/` installs to the **repo-root** `node_modules` (npm workspace), so an
+  empty `frontend/node_modules` is normal.
+- `test_health.py` loaders must put the module in `sys.modules` before `exec_module`: Python
+  3.14 `@dataclass` looks the defining module up there and raises `AttributeError` otherwise.
 
 **No prices, no invented jobs.** Both were removed rather than restyled:
 - `/services` published twelve price ranges (`R3,500 – R15,000`) and response promises
@@ -396,8 +449,14 @@ which is already documenting v5. That caught all seven issues before the first p
 
 **Airflow** — DAGs go in `etl/dags/`, NOT `airflow/dags/`. `docker/Dockerfile.airflow` builds
 with context `./etl` and bakes `COPY dags/`; anything in `airflow/dags/` is never deployed.
-Use `schedule_interval` (not `schedule`), `PythonOperator` (no TaskFlow anywhere), SQLAlchemy
-`create_engine` + `text()`.
+The image is **Airflow 3** (pinned): use `schedule=` (`schedule_interval` was removed),
+`from airflow.sdk import DAG`, `PythonOperator` (no TaskFlow anywhere), SQLAlchemy
+`create_engine` + `text()`. The image build imports every DAG (`etl/scripts/check_dags.py`).
+It also purges `libxml2`, `linux-libc-dev` and `openssh-client` (CRITICAL CVEs, no fix released)
+plus the 8 packages that depend on them, by exact name with `dpkg --purge` — `apt-get purge` of the
+three alone fails. A DAG needing SSH, SAML or a compiler must revisit that. **`docker-compose.yml` still runs
+`command: webserver`, an Airflow 2 command**; Airflow 3 uses `api-server` plus a separate
+`dag-processor`, so the compose Airflow services are not expected to start until that is changed.
 
 **Testing** — `pytest.ini` sets `--import-mode=importlib`, `testpaths = services tests`. Each
 service has `test_health.py` loading `main.py` by explicit path (all share the basename).
@@ -418,7 +477,7 @@ get verification.
 
 ## Recurring bug class: the silent no-op
 
-Seven separate instances found. Look for this pattern — and for its inverted form, where a
+Eight separate instances found. Look for this pattern — and for its inverted form, where a
 *missing or drifting* configuration succeeds while providing nothing:
 1. `status = "Complete"` vs lowercase `complete` — query matched zero rows, reported success.
 2. `POST /loadshedding/subscribe` ran `UPDATE ... WHERE phone = :phone` and returned
@@ -443,7 +502,12 @@ Seven separate instances found. Look for this pattern — and for its inverted f
    listed `apache-airflow>=2.9.0`, so pip silently **upgraded the image to Airflow 3.4.1** —
    which removed `schedule_interval`, so every DAG fails to import. Airflow is now pinned on
    the pip line (`"apache-airflow==${AIRFLOW_VERSION}"`) and is not in requirements.txt.
-   Staying on 2.x (2.11.0) is deliberate; Airflow 3 is a DAG rewrite, not a bump.
+   2.11.0 was tried and cannot install beside SQLAlchemy 2.0, so the DAGs moved to Airflow 3.
+
+8. The chat service loaded a FAISS index from `knowledge_base/faiss_index` that was never built —
+   the directory did not exist. It logged a warning, reported `vectorstore_loaded: false`, and
+   answered every question anyway, from the model's own knowledge or from hard-coded fallbacks
+   that quoted prices. "RAG" with retrieval switched off. Replaced (see Website chat).
 
 Also fixed: `SecurityLogger` was instantiated but never called (dead audit logging);
 CSP forbade `unsafe-eval`, killing React Fast Refresh and therefore all hydration in dev
@@ -584,6 +648,9 @@ pinning `<2.1` and naming the driver in every default URL. The other eight CI jo
 throughout, which is why it went unnoticed.
 
 **Still open:**
+- **Website chat endpoint does not exist.** The widget, service, rules and evals are on
+  `feat/public-chatbot`; the Manager app must serve `docs/integration/website-chat.md` section 2
+  before `NEXT_PUBLIC_CHAT_ENABLED` can be turned on. `run_eval.py --live` not yet run.
 - **`next/font` can silently ship a fallback font.** It fetches each weight from Google Fonts
   at build time with a **3s timeout**, and on a slow link the build *succeeds* with only
   `Failed to download 'Inter' from Google Fonts. Using fallback font instead.` Measured on

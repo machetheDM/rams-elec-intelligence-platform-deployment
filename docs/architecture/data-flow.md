@@ -56,16 +56,14 @@ Services involved: Next.js → Dispatch FastAPI → PostgreSQL → n8n → Twili
 
 ```
 1. Customer types question in portal chatbot (/chatbot)
-2. Frontend sends POST /chatbot/query with message + conversation_history
-3. Chatbot service embeds query using sentence-transformers
-4. FAISS similarity search on knowledge base (SANS 10142 summaries + service catalog + FAQ)
-5. Top 3 relevant chunks retrieved with relevance scores
-6. Chatbot injects customer equipment context from PostgreSQL (equipment table)
-7. Augmented prompt sent to Groq LLM with system prompt + context + conversation
-8. Groq returns cited answer
-9. If Groq detects out-of-scope question → returns escalate_to_human: true
-10. Frontend shows booking button instead of hallucinated answer
-11. Response with sources returned to frontend
+2. Same-origin route /api/chatbot sends POST /chatbot/site with the message + earlier questions
+3. Rules check for emergencies, personal details, injection, prices, times, past work, DIY
+   → a match gets a fixed reply; no model is called
+4. BM25 search over knowledge_base/site_knowledge.json (built from company.ts + services.ts)
+   → nothing relevant gets "I don't have that"; no model is called
+5. Groq answers from the matching facts only, as JSON that cites their ids
+6. Output check discards uncited answers and any price, time promise, link or past-work claim
+7. Response with source titles returned to frontend; model down or slow → 503, phone number shown
 
-Services involved: Next.js → Chatbot FastAPI → FAISS → PostgreSQL → Groq → Response
+Services involved: Next.js → Chatbot FastAPI → Groq → Response (no database)
 ```
