@@ -1,8 +1,8 @@
 # Owner-supplied documents
 
-Empty on purpose. The chatbot answers only from the website's own sources
-(`frontend/src/lib/company.ts`, `frontend/src/lib/services.ts`) and from real
-company documents placed here **by the owner**.
+Empty on purpose. The chatbot answers only from the files the website renders
+(listed in `docs/integration/website-chat.md`, section 4) and from real company
+documents placed here **by the owner**.
 
 To add one:
 

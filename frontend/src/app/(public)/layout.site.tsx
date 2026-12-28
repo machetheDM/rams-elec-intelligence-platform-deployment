@@ -18,8 +18,8 @@ import StickyCallButton from "@/components/layout/StickyCallButton";
  * ChatSlot renders nothing and pulls in none of the widget's code unless the
  * build turns it on; ci.yml searches the export to prove it.
  *
- * StickyCallButton keeps the bottom-right corner on phones; the chat launcher,
- * when on, sits above it.
+ * On phones the call button and, when the chat is on, "Ask us" share the bottom-right
+ * corner side by side.
  *
  * Navbar and Footer live here rather than in the root layout, so the private
  * app's admin and portal pages — which have their own headers — do not get the
@@ -29,7 +29,9 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
   return (
     <>
       <Navbar />
-      <main id="content" className="field-light flex-1">{children}</main>
+      {/* Clipped sideways: a scroll scene's parts start outside the screen, and on a phone a
+          page wider than the screen carries the floating buttons off its edge. */}
+      <main id="content" className="field-light flex-1 overflow-x-clip">{children}</main>
       <Footer />
       <StickyCallButton />
       <ChatSlot />

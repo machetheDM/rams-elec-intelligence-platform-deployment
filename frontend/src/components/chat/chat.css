@@ -1,0 +1,340 @@
+/* The chat widget's own styles. Imported by ChatWidget and not from globals.css, so a
+   build without the chat does not carry them. Colours and surfaces are the site's
+   (globals.css, "Public site surfaces"). */
+
+/* --------------------------------------------------------------------------
+   The helper. gaze.ts sets --x and --y, from -1 to 1. Unset, it looks ahead.
+   -------------------------------------------------------------------------- */
+.helper {
+  position: relative;
+  display: block;
+  width: 100%;
+}
+.helper-head {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 90%;
+  transform: perspective(320px) rotateY(calc(var(--x, 0) * 15deg)) rotateX(calc(var(--y, 0) * -9deg));
+}
+.helper-head img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.helper-lit {
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.helper[data-lit] .helper-lit {
+  opacity: 1;
+}
+.helper-eye {
+  position: absolute;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  overflow: hidden;
+  transform: translate(-50%, -50%);
+}
+/* 60% of the window, and a third of its own width to travel: it always stays inside. */
+.helper-pupil {
+  position: absolute;
+  inset: 20%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 36% 30%, var(--slate), var(--base) 62%);
+  transform: translate(calc(var(--x, 0) * 32%), calc(var(--y, 0) * 32%));
+}
+/* The light stays nearly where it is while the pupil moves under it. */
+.helper-glint {
+  position: absolute;
+  left: 17%;
+  top: 13%;
+  width: 32%;
+  height: 32%;
+  border-radius: 50%;
+  background: white;
+  transform: translate(calc(var(--x, 0) * -22%), calc(var(--y, 0) * -22%));
+}
+/* An eyelid the colour of the wall. It comes down a little as the eyes look down. */
+.helper-lid {
+  position: absolute;
+  inset: -2%;
+  background: linear-gradient(#efe8dc, #d9cfc0 91%, var(--slate) 92%);
+  transform: translateY(calc(-101% + max(0, var(--y, 0)) * 16%));
+}
+.helper[data-blink] .helper-lid {
+  transform: none;
+  transition: transform 0.08s ease-in;
+}
+
+/* --------------------------------------------------------------------------
+   "Ask us": like the call button, it sits over every field, so it brings its
+   own colours. Dark with a gold rim beside gold with a dark rim.
+   -------------------------------------------------------------------------- */
+.ask-pill {
+  color: white;
+  background: linear-gradient(160deg, var(--card-dark-1), var(--card-dark-2));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.16),
+    0 0 0 2px var(--brand-deep),
+    0 14px 26px -12px rgb(18 19 27 / 0.8);
+}
+.ask-pill:focus-visible {
+  outline: 3px solid var(--brand);
+  outline-offset: 5px;
+}
+/* Dusk behind the house. The roof stands out over the top; the foot is cut by the circle. */
+.ask-face {
+  --face: 48px;
+  position: relative;
+  width: var(--face);
+  height: var(--face);
+  border-radius: 50%;
+  background:
+    radial-gradient(95% 70% at 50% 108%, rgb(255 197 41 / 0.75), transparent 72%),
+    linear-gradient(160deg, #6b7589, var(--slate));
+}
+.ask-face-cut {
+  position: absolute;
+  inset: -16px -4px 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 0 0 calc(var(--face) * 0.58) calc(var(--face) * 0.58);
+}
+.ask-face .helper {
+  width: calc(var(--face) * 1.1);
+  flex: none;
+  transition: transform 0.18s;
+}
+.ask-pill:hover .helper {
+  transform: translateY(-3px);
+}
+
+/* --------------------------------------------------------------------------
+   The panel
+   -------------------------------------------------------------------------- */
+.ask-panel {
+  position: fixed;
+  z-index: 50;
+  right: 8px;
+  bottom: calc(8px + max(env(safe-area-inset-bottom), var(--keyboard, 0px)));
+  left: 8px;
+  height: min(680px, 100dvh - 90px);
+  display: flex;
+  flex-direction: column;
+  border-radius: 22px;
+  box-shadow:
+    0 0 0 1px rgb(125 135 155 / 0.5),
+    0 34px 60px -24px rgb(6 7 11 / 0.75);
+  transform-origin: 85% 100%;
+  animation: ask-open 0.24s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+.ask-panel:focus-visible {
+  outline: none;
+}
+@keyframes ask-open {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.94);
+  }
+}
+@media (min-width: 640px) {
+  .ask-panel {
+    left: auto;
+    right: 16px;
+    bottom: calc(16px + env(safe-area-inset-bottom));
+    width: 432px;
+  }
+}
+@media (min-width: 1024px) {
+  .ask-panel {
+    right: 32px;
+    bottom: 32px;
+    height: min(690px, 100dvh - 130px);
+  }
+  .ask-face {
+    --face: 56px;
+  }
+  /* Room for the pill beside the last line of the page. */
+  footer > .wrap {
+    padding-bottom: 112px;
+  }
+}
+/* While the panel is open its own phone link does the call button's job. */
+body:has(.ask-panel) .call-pill {
+  visibility: hidden;
+}
+
+/* The house stands on the edge of the panel's head, its roof above the panel. */
+.ask-head {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 82px;
+  padding: 10px 12px 10px 132px;
+  border-radius: 22px 22px 0 0;
+}
+.ask-house {
+  position: absolute;
+  left: 14px;
+  bottom: 0;
+  width: 108px;
+  background: radial-gradient(50% 40% at 50% 92%, rgb(255 197 41 / 0.3), transparent);
+}
+.ask-log {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: 18px 16px;
+}
+.ask-foot {
+  flex: none;
+  padding: 12px 14px;
+  border-top: 1px solid var(--line);
+  border-radius: 0 0 22px 22px;
+  background: var(--pane);
+}
+
+.ask-said {
+  color: var(--btn-ink);
+  background: var(--btn);
+  border-radius: 18px 18px 4px 18px;
+}
+.ask-panel .choice {
+  padding-inline: 14px;
+}
+.ask-reply {
+  border-radius: 4px 18px 18px;
+}
+.ask-urgent {
+  background: linear-gradient(160deg, #fdf1f0, #f6dfe1);
+  box-shadow: inset 0 0 0 2px var(--danger);
+}
+.ask-urgent .btn-primary {
+  color: white;
+  background: linear-gradient(160deg, var(--mark), var(--danger) 70%);
+}
+
+/* The question box and its button are one rounded field. */
+.ask-box {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  min-height: 54px;
+  padding: 5px;
+  border-radius: 27px;
+}
+.ask-box:focus-within {
+  outline: 2px solid var(--focus);
+  outline-offset: -1px;
+}
+.ask-box textarea {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  max-height: 116px;
+  field-sizing: content;
+  resize: none;
+  background: none;
+  color: var(--fg);
+  padding: 9px 4px 9px 15px;
+  font-size: 17px;
+  line-height: 26px;
+}
+.ask-box textarea::placeholder {
+  color: #5c667a;
+  opacity: 1;
+}
+.ask-box textarea:focus-visible {
+  outline: none;
+}
+.ask-send {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--btn-ink);
+  background: var(--btn);
+}
+.ask-send:hover {
+  background: var(--btn-over);
+}
+.ask-send:disabled {
+  color: var(--soft);
+  background: var(--pane);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+/* Three small lights while it writes. */
+.ask-dots i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--edge);
+  animation: ask-dot 1.2s ease-in-out infinite;
+}
+.ask-dots i:nth-child(2) {
+  animation-delay: 0.16s;
+}
+.ask-dots i:nth-child(3) {
+  animation-delay: 0.32s;
+}
+@keyframes ask-dot {
+  40% {
+    background: var(--brand);
+    transform: translateY(-3px);
+  }
+}
+
+/* A small laptop: use the room the browser leaves. */
+@media (min-width: 1024px) and (max-height: 760px) {
+  .ask-panel {
+    bottom: 12px;
+    height: calc(100dvh - 104px);
+  }
+  .ask-log {
+    padding-block: 12px;
+  }
+}
+/* A phone lying on its side, or a small one with the browser's bars showing. */
+@media (max-height: 600px) {
+  .ask-panel {
+    height: calc(100dvh - 24px);
+  }
+}
+
+/* The on-screen keyboard is up: use all the room above it, and keep to the essentials.
+   The note about wrong answers was on screen before the box was tapped. */
+.ask-panel[data-keyboard] {
+  height: calc(var(--room) - 16px);
+  animation: none;
+}
+[data-keyboard] .ask-head {
+  min-height: 60px;
+  padding: 8px 8px 8px 82px;
+}
+[data-keyboard] .ask-house {
+  width: 62px;
+}
+[data-keyboard] :is(.ask-note, .ask-sub) {
+  display: none;
+}
+@media (max-width: 380px) {
+  .ask-head {
+    padding-left: 110px;
+  }
+  .ask-house {
+    left: 10px;
+    width: 94px;
+  }
+}

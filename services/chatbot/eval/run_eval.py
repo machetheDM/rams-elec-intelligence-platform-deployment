@@ -13,6 +13,11 @@ the rules, retrieval (did the right fact reach the model?), citation checking,
 the output check, and the unavailable path. It proves NOTHING about how the real
 model behaves; an obedient stand-in passes by construction on the answered cases.
 
+Cases with `"no_model": true` run with the model switched off, so the reply comes
+from site_text.py. There is no stand-in in those: what they show is what a visitor
+gets. `expect.mode` checks which of the three ways (rules, model, site_text) the
+service logged as having answered.
+
 Live: the same questions against the configured model. Cases that script a model
 output (`model` field) are skipped, because they test the code's reaction to a
 model misbehaving on purpose. The live result has not been recorded in this
@@ -104,19 +109,26 @@ class CaseResult:
 
 def run_case(case: dict, live: bool = False) -> CaseResult:
     svc = load_service()
-    phone = svc.kb.facts["phone"]
+    facts = svc.kb.facts
+
+    def fill(s: str) -> str:
+        return s.replace("{phone}", facts["phone"]).replace("{email}", facts["email"])
+
     llm = None
-    saved = svc.llm_backend
+    logged: list[dict] = []
+    saved = svc.llm_backend, svc.CHAT_LLM_ENABLED, svc._log_turn
+    svc._log_turn = lambda **fields: (logged.append(fields), saved[2](**fields))
     if not live:
         llm = ScriptedLLM(case, lambda cid: svc.kb.by_id(cid).text)
         svc.llm_backend = llm
+        svc.CHAT_LLM_ENABLED = not case.get("no_model", False)
     try:
         request = svc.SiteChatRequest(
             message=case["question"], history=case.get("history", [])
         )
         resp = svc.answer(request.message, request.history)
     finally:
-        svc.llm_backend = saved
+        svc.llm_backend, svc.CHAT_LLM_ENABLED, svc._log_turn = saved
 
     exp = case["expect"]
     failures = []
@@ -129,8 +141,10 @@ def run_case(case: dict, live: bool = False) -> CaseResult:
     cited = [s.id for s in resp.sources]
     if exp.get("sources") and not set(cited) & set(exp["sources"]):
         failures.append(f"cited {cited}, wanted one of {exp['sources']}")
+    if "mode" in exp and [t.get("mode") for t in logged] != [exp["mode"]]:
+        failures.append(f"logged {[t.get('mode') for t in logged]}, not {exp['mode']}")
     for needle in exp.get("reply_contains", []):
-        if needle.replace("{phone}", phone) not in resp.reply:
+        if fill(needle) not in resp.reply:
             failures.append(f"reply lacks {needle!r}")
     for needle in exp.get("reply_excludes", []):
         if needle in resp.reply:
@@ -176,7 +190,7 @@ def main() -> int:
         if svc.get_llm() is None:
             print("--live needs GROQ_API_KEY and CHAT_LLM_ENABLED=true")
             return 2
-        cases = [c for c in cases if "model" not in c]
+        cases = [c for c in cases if "model" not in c and not c.get("no_model")]
     results = [run_case(c, live=args.live) for c in cases]
     print(summarise(results))
     return 0 if all(r.passed for r in results) else 1

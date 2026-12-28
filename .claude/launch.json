@@ -27,6 +27,23 @@
         "frontend/scripts/serve-site.mjs"
       ],
       "port": 4173
+    },
+    {
+      "name": "chatbot",
+      "runtimeExecutable": "py",
+      "runtimeArgs": [
+        "-3.14",
+        "-m",
+        "uvicorn",
+        "main:app",
+        "--app-dir",
+        "services/chatbot",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "8003"
+      ],
+      "port": 8003
     }
   ]
 }

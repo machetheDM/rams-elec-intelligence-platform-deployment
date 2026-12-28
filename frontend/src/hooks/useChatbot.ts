@@ -44,9 +44,12 @@ export interface UseChatbotResult {
   sendMessage: (text: string) => Promise<void>;
 }
 
+/** Some answers come back in milliseconds. Without a short beat the "writing" sign only flickers. */
+const SHORTEST_WAIT_MS = 600;
+
 export const UNAVAILABLE_TEXT =
-  `The assistant isn't available right now, so I can't answer that. ` +
-  `Please phone us on ${PHONE_DISPLAY}, or send an enquiry.`;
+  `I can't answer right now, because the service behind me isn't available. ` +
+  `Please phone us on ${PHONE_DISPLAY}, or ask for a quote on this site.`;
 
 export function useChatbot(
   endpoint: string,
@@ -66,7 +69,10 @@ export function useChatbot(
       setMessages((prev) => [...prev, { role: "user", content: question }]);
       setSending(true);
 
-      const result = await sendChatMessage(endpoint, question, answered.current.slice(-MAX_HISTORY));
+      const [result] = await Promise.all([
+        sendChatMessage(endpoint, question, answered.current.slice(-MAX_HISTORY)),
+        new Promise((done) => setTimeout(done, SHORTEST_WAIT_MS)),
+      ]);
 
       if (result.kind === "unavailable") {
         setMessages((prev) => [

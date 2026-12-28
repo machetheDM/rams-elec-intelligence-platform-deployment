@@ -2,104 +2,456 @@
   "_generated_by": "services/chatbot/build_knowledge.py — do not edit by hand",
   "facts": {
     "phone": "+27 71 101 8493",
-    "email": "ramsatelec@gmail.com",
-    "emergency_summary": "Power failures, tripping boards and cold room breakdowns — any day of the week, including Sundays."
+    "email": "invoices@ramsatelec.co.za",
+    "address": "A287 B Mogaladi Park, Mankweng, Polokwane, 0727, Limpopo, South Africa",
+    "base": "Polokwane, Limpopo",
+    "hours": [
+      {
+        "days": "Mon – Fri",
+        "time": "07:00 – 18:00"
+      },
+      {
+        "days": "Saturday",
+        "time": "08:00 – 16:00"
+      },
+      {
+        "days": "Sunday",
+        "time": "08:00 – 14:00"
+      }
+    ],
+    "what_we_do": "Cold rooms, refrigeration, electrical installations and certificates of compliance, air conditioning, commercial kitchen equipment repairs, and emergency call-outs.",
+    "everywhere": "Our teams go to every town and city in Limpopo, and to Pretoria.",
+    "pretoria_only": "In Gauteng, we work in Pretoria only.",
+    "towns": [
+      "Polokwane",
+      "Mankweng",
+      "Seshego",
+      "Lebowakgomo",
+      "Mogwadi",
+      "Morebeng",
+      "Senwabarwana",
+      "Alldays",
+      "Thohoyandou",
+      "Louis Trichardt (Makhado)",
+      "Musina",
+      "Malamulele",
+      "Sibasa",
+      "Elim",
+      "Vuwani",
+      "Tzaneen",
+      "Giyani",
+      "Phalaborwa",
+      "Hoedspruit",
+      "Modjadjiskloof",
+      "Nkowankowa",
+      "Letsitele",
+      "Haenertsburg",
+      "Gravelotte",
+      "Mokopane",
+      "Modimolle",
+      "Bela-Bela",
+      "Lephalale",
+      "Thabazimbi",
+      "Mookgophong",
+      "Vaalwater",
+      "Northam",
+      "Pienaarsrivier",
+      "Groblersdal",
+      "Burgersfort",
+      "Marble Hall",
+      "Jane Furse",
+      "Steelpoort",
+      "Ohrigstad",
+      "Roossenekal"
+    ],
+    "emergency_summary": "Power failures, tripping boards and cold room breakdowns, any day of the week, including Sundays."
   },
   "chunks": [
     {
       "id": "company.contact",
       "title": "Contact details",
-      "text": "Phone Rams @Elec on +27 71 101 8493. Email: ramsatelec@gmail.com.",
-      "ref": "frontend/src/lib/company.ts (PHONE_DISPLAY, EMAIL)"
+      "text": "Phone Rams @Elec on +27 71 101 8493. Email: invoices@ramsatelec.co.za.",
+      "ref": "frontend/src/lib/company.ts (PHONE_DISPLAY, EMAIL)",
+      "lines": [
+        "Phone Rams @Elec on +27 71 101 8493. Email: invoices@ramsatelec.co.za."
+      ]
     },
     {
       "id": "company.hours",
       "title": "Opening hours",
-      "text": "Opening hours — Mon – Fri: 08:00 – 18:00; Saturday: 09:00 – 16:00; Sunday: Emergency call-outs.",
-      "ref": "frontend/src/lib/company.ts (HOURS_LINES)"
+      "text": "Opening hours: Mon – Fri: 07:00 – 18:00; Saturday: 08:00 – 16:00; Sunday: 08:00 – 14:00.",
+      "ref": "frontend/src/lib/company.ts (HOURS_LINES)",
+      "lines": [
+        "Opening hours: Mon – Fri: 07:00 – 18:00; Saturday: 08:00 – 16:00; Sunday: 08:00 – 14:00."
+      ]
     },
     {
-      "id": "company.areas",
-      "title": "Where we work",
-      "text": "Rams @Elec works in Gauteng and Limpopo. The base is Polokwane, Limpopo. Address: Mogaladi stand 287B, Polokwane Mankweng, Limpopo, South Africa.",
-      "ref": "frontend/src/lib/company.ts (AREAS, BASE, ADDRESS_LINES)"
+      "id": "company.address",
+      "title": "Where to find us",
+      "text": "The base is Polokwane, Limpopo. Address: A287 B Mogaladi Park, Mankweng, Polokwane, 0727, Limpopo, South Africa.",
+      "ref": "frontend/src/lib/company.ts (BASE, ADDRESS_LINES)",
+      "lines": [
+        "The base is Polokwane, Limpopo. Address: A287 B Mogaladi Park, Mankweng, Polokwane, 0727, Limpopo, South Africa."
+      ]
     },
     {
       "id": "company.since",
       "title": "About the company",
-      "text": "Rams @Elec says it started in 2011. What we do: Cold rooms, refrigeration, electrical installations and certificates of compliance, air conditioning, and emergency call-outs.",
-      "ref": "frontend/src/lib/company.ts (SINCE, WHAT_WE_DO)"
+      "text": "Rams @Elec has installed and repaired refrigeration and electrical systems across Limpopo and Pretoria since 2011, for shops, warehouses, offices, homes and industrial sites. What we do: Cold rooms, refrigeration, electrical installations and certificates of compliance, air conditioning, commercial kitchen equipment repairs, and emergency call-outs.",
+      "ref": "frontend/src/components/home/AboutSection.tsx; frontend/src/lib/company.ts (AREAS, SINCE, WHAT_WE_DO)",
+      "lines": [
+        "Rams @Elec has installed and repaired refrigeration and electrical systems across Limpopo and Pretoria since 2011, for shops, warehouses, offices, homes and industrial sites."
+      ],
+      "keywords": [
+        "started",
+        "founded",
+        "established",
+        "services"
+      ]
+    },
+    {
+      "id": "company.promises",
+      "title": "What you can hold us to",
+      "text": "You see the quote before any work starts. Every installation is done to the national safety regulations, SANS 10142, and tested before we hand it over. You get a certificate of compliance where one applies. Emergency call-outs are available every day of the year. We are master licensed and fully insured, and we document the work.",
+      "ref": "frontend/src/components/home/AboutSection.tsx (PROMISES)",
+      "lines": [
+        "You see the quote before any work starts.",
+        "Every installation is done to the national safety regulations, SANS 10142, and tested before we hand it over.",
+        "You get a certificate of compliance where one applies.",
+        "Emergency call-outs are available every day of the year.",
+        "We are master licensed and fully insured, and we document the work."
+      ]
+    },
+    {
+      "id": "company.areas",
+      "title": "Where we work",
+      "text": "Our teams go to every town and city in Limpopo, and to Pretoria. In Gauteng, we work in Pretoria only. Is your town in Limpopo but not named here? We still come.",
+      "ref": "frontend/src/components/home/AboutSection.tsx; frontend/src/components/home/AreaSection.tsx",
+      "lines": [
+        "Our teams go to every town and city in Limpopo, and to Pretoria.",
+        "In Gauteng, we work in Pretoria only."
+      ]
+    },
+    {
+      "id": "areas.capricorn",
+      "title": "Where we work: Polokwane and Capricorn, our base",
+      "text": "Towns we work in, Polokwane and Capricorn, our base: Polokwane, Mankweng, Seshego, Lebowakgomo, Mogwadi, Morebeng, Senwabarwana and Alldays.",
+      "ref": "frontend/src/lib/areas.ts (AREAS_SERVED id=capricorn)",
+      "lines": [
+        "Polokwane and Capricorn, our base: Polokwane, Mankweng, Seshego, Lebowakgomo, Mogwadi, Morebeng, Senwabarwana and Alldays."
+      ]
+    },
+    {
+      "id": "areas.vhembe",
+      "title": "Where we work: Vhembe, in the north",
+      "text": "Towns we work in, Vhembe, in the north: Thohoyandou, Louis Trichardt (Makhado), Musina, Malamulele, Sibasa, Elim and Vuwani.",
+      "ref": "frontend/src/lib/areas.ts (AREAS_SERVED id=vhembe)",
+      "lines": [
+        "Vhembe, in the north: Thohoyandou, Louis Trichardt (Makhado), Musina, Malamulele, Sibasa, Elim and Vuwani."
+      ]
+    },
+    {
+      "id": "areas.mopani",
+      "title": "Where we work: Mopani, in the east",
+      "text": "Towns we work in, Mopani, in the east: Tzaneen, Giyani, Phalaborwa, Hoedspruit, Modjadjiskloof, Nkowankowa, Letsitele, Haenertsburg and Gravelotte.",
+      "ref": "frontend/src/lib/areas.ts (AREAS_SERVED id=mopani)",
+      "lines": [
+        "Mopani, in the east: Tzaneen, Giyani, Phalaborwa, Hoedspruit, Modjadjiskloof, Nkowankowa, Letsitele, Haenertsburg and Gravelotte."
+      ]
+    },
+    {
+      "id": "areas.waterberg",
+      "title": "Where we work: Waterberg, in the west",
+      "text": "Towns we work in, Waterberg, in the west: Mokopane, Modimolle, Bela-Bela, Lephalale, Thabazimbi, Mookgophong, Vaalwater, Northam and Pienaarsrivier.",
+      "ref": "frontend/src/lib/areas.ts (AREAS_SERVED id=waterberg)",
+      "lines": [
+        "Waterberg, in the west: Mokopane, Modimolle, Bela-Bela, Lephalale, Thabazimbi, Mookgophong, Vaalwater, Northam and Pienaarsrivier."
+      ]
+    },
+    {
+      "id": "areas.sekhukhune",
+      "title": "Where we work: Sekhukhune, in the south",
+      "text": "Towns we work in, Sekhukhune, in the south: Groblersdal, Burgersfort, Marble Hall, Jane Furse, Steelpoort, Ohrigstad and Roossenekal.",
+      "ref": "frontend/src/lib/areas.ts (AREAS_SERVED id=sekhukhune)",
+      "lines": [
+        "Sekhukhune, in the south: Groblersdal, Burgersfort, Marble Hall, Jane Furse, Steelpoort, Ohrigstad and Roossenekal."
+      ]
     },
     {
       "id": "service.refrigeration",
       "title": "Cold rooms and refrigeration",
       "text": "Cold rooms and refrigeration: Cold rooms, chillers and condensers for shops, warehouses and anyone whose stock spoils when the temperature drifts. What you can ask for: New cold room installations, sized to what you store; Repairs: compressors, refrigerant recharge, thermostats, door seals; Condenser and evaporator servicing; Planned maintenance visits.",
-      "ref": "frontend/src/lib/services.ts (SERVICE_GROUPS id=refrigeration)"
+      "ref": "frontend/src/lib/services.ts (SERVICE_GROUPS id=refrigeration)",
+      "lines": [
+        "New cold room installations, sized to what you store",
+        "Repairs: compressors, refrigerant recharge, thermostats, door seals",
+        "Condenser and evaporator servicing",
+        "Planned maintenance visits"
+      ],
+      "summary": "Cold rooms, chillers and condensers for shops, warehouses and anyone whose stock spoils when the temperature drifts.",
+      "frame": "We do"
     },
     {
       "id": "service.refrigeration.process",
       "title": "Cold rooms and refrigeration: how a job runs",
-      "text": "Cold rooms and refrigeration — how a job runs: 1. You tell us what is wrong, or what you need to keep cold. 2. A technician inspects on site and explains the fix or the design. 3. You get a written quote before any work starts. 4. The work is done, tested at temperature, and handed over.",
+      "text": "Cold rooms and refrigeration, how a job runs: 1. You tell us what is wrong, or what you need to keep cold. 2. A technician inspects on site and explains the fix or the design. 3. You get a written quote before any work starts. 4. The work is done, tested at temperature, and handed over.",
       "ref": "frontend/src/lib/services.ts (SERVICE_GROUPS id=refrigeration howItRuns)",
+      "lines": [
+        "You tell us what is wrong, or what you need to keep cold.",
+        "A technician inspects on site and explains the fix or the design.",
+        "You get a written quote before any work starts.",
+        "The work is done, tested at temperature, and handed over."
+      ],
       "status": "draft-published-awaiting-owner-confirmation"
     },
     {
       "id": "service.electrical",
       "title": "Electrical installations and CoC",
       "text": "Electrical installations and CoC: Distribution boards, wiring and certificates of compliance to SANS 10142, for homes, shops and industrial sites. What you can ask for: Distribution board upgrades with earth leakage protection; New wiring, including three-phase for commercial and industrial sites; Compliance inspections and certificates of compliance (CoC); Surge protection.",
-      "ref": "frontend/src/lib/services.ts (SERVICE_GROUPS id=electrical)"
+      "ref": "frontend/src/lib/services.ts (SERVICE_GROUPS id=electrical)",
+      "lines": [
+        "Distribution board upgrades with earth leakage protection",
+        "New wiring, including three-phase for commercial and industrial sites",
+        "Compliance inspections and certificates of compliance (CoC)",
+        "Surge protection"
+      ],
+      "summary": "Distribution boards, wiring and certificates of compliance to SANS 10142, for homes, shops and industrial sites.",
+      "frame": "We do"
     },
     {
       "id": "service.electrical.process",
       "title": "Electrical installations and CoC: how a job runs",
-      "text": "Electrical installations and CoC — how a job runs: 1. You describe the property and what the work is for. 2. A qualified electrician inspects and tests the installation. 3. You get a written quote, and a list of any faults found. 4. Work is done to SANS 10142 and a CoC is issued where it applies.",
+      "text": "Electrical installations and CoC, how a job runs: 1. You describe the property and what the work is for. 2. A qualified electrician inspects and tests the installation. 3. You get a written quote, and a list of any faults found. 4. Work is done to SANS 10142 and a CoC is issued where it applies.",
       "ref": "frontend/src/lib/services.ts (SERVICE_GROUPS id=electrical howItRuns)",
+      "lines": [
+        "You describe the property and what the work is for.",
+        "A qualified electrician inspects and tests the installation.",
+        "You get a written quote, and a list of any faults found.",
+        "Work is done to SANS 10142 and a CoC is issued where it applies."
+      ],
       "status": "draft-published-awaiting-owner-confirmation"
     },
     {
       "id": "service.hvac",
       "title": "Air conditioning",
-      "text": "Air conditioning: Split, multi-split and ducted air conditioning — installed, serviced and repaired. What you can ask for: Split and multi-split unit installations; Ducted systems for offices and retail; Servicing: filters, coils, gas, drainage; Fault finding and repairs.",
-      "ref": "frontend/src/lib/services.ts (SERVICE_GROUPS id=hvac)"
+      "text": "Air conditioning: We install, service and repair split, multi-split and ducted air conditioning. What you can ask for: Split and multi-split unit installations; Ducted systems for offices and retail; Servicing: filters, coils, gas, drainage; Fault finding and repairs.",
+      "ref": "frontend/src/lib/services.ts (SERVICE_GROUPS id=hvac)",
+      "lines": [
+        "Split and multi-split unit installations",
+        "Ducted systems for offices and retail",
+        "Servicing: filters, coils, gas, drainage",
+        "Fault finding and repairs"
+      ],
+      "summary": "We install, service and repair split, multi-split and ducted air conditioning.",
+      "frame": "We do"
     },
     {
       "id": "service.hvac.process",
       "title": "Air conditioning: how a job runs",
-      "text": "Air conditioning — how a job runs: 1. You tell us the space and how it is used. 2. We check the site and recommend a unit size and position. 3. You get a written quote. 4. The unit is installed, commissioned and explained to you.",
+      "text": "Air conditioning, how a job runs: 1. You tell us the space and how it is used. 2. We check the site and recommend a unit size and position. 3. You get a written quote. 4. The unit is installed, commissioned and explained to you.",
       "ref": "frontend/src/lib/services.ts (SERVICE_GROUPS id=hvac howItRuns)",
+      "lines": [
+        "You tell us the space and how it is used.",
+        "We check the site and recommend a unit size and position.",
+        "You get a written quote.",
+        "The unit is installed, commissioned and explained to you."
+      ],
       "status": "draft-published-awaiting-owner-confirmation"
     },
     {
       "id": "service.backup-power",
       "title": "Backup power",
       "text": "Backup power: Generators, changeover switches and surge protection so load-shedding does not stop your work. What you can ask for: Generator installation with manual or automatic changeover; Generator servicing and load testing; Surge protection for the whole building.",
-      "ref": "frontend/src/lib/services.ts (SERVICE_GROUPS id=backup-power)"
+      "ref": "frontend/src/lib/services.ts (SERVICE_GROUPS id=backup-power)",
+      "lines": [
+        "Generator installation with manual or automatic changeover",
+        "Generator servicing and load testing",
+        "Surge protection for the whole building"
+      ],
+      "summary": "Generators, changeover switches and surge protection so load-shedding does not stop your work.",
+      "frame": "We do"
     },
     {
       "id": "service.backup-power.process",
       "title": "Backup power: how a job runs",
-      "text": "Backup power — how a job runs: 1. You tell us what must keep running when the power goes. 2. We work out the load and recommend a set-up. 3. You get a written quote. 4. It is installed, tested under load, and handed over.",
+      "text": "Backup power, how a job runs: 1. You tell us what must keep running when the power goes. 2. We work out the load and recommend a set-up. 3. You get a written quote. 4. It is installed, tested under load, and handed over.",
       "ref": "frontend/src/lib/services.ts (SERVICE_GROUPS id=backup-power howItRuns)",
+      "lines": [
+        "You tell us what must keep running when the power goes.",
+        "We work out the load and recommend a set-up.",
+        "You get a written quote.",
+        "It is installed, tested under load, and handed over."
+      ],
+      "status": "draft-published-awaiting-owner-confirmation"
+    },
+    {
+      "id": "service.kitchen-equipment",
+      "title": "Commercial kitchen equipment",
+      "text": "Commercial kitchen equipment: Repairs to the equipment a commercial kitchen depends on, such as ovens and ice machines. What you can ask for: Commercial ovens; Ice machines; Other kitchen equipment: tell us what it is and what it is doing.",
+      "ref": "frontend/src/lib/services.ts (SERVICE_GROUPS id=kitchen-equipment)",
+      "lines": [
+        "Commercial kitchen equipment: Repairs to the equipment a commercial kitchen depends on, such as ovens and ice machines."
+      ],
+      "summary": "Repairs to the equipment a commercial kitchen depends on, such as ovens and ice machines."
+    },
+    {
+      "id": "service.kitchen-equipment.process",
+      "title": "Commercial kitchen equipment: how a job runs",
+      "text": "Commercial kitchen equipment, how a job runs: 1. You tell us which machine has stopped, and what it does or does not do. 2. A technician inspects it on site and finds the fault. 3. You get a written quote before any work starts. 4. The machine is repaired, tested and handed back to you.",
+      "ref": "frontend/src/lib/services.ts (SERVICE_GROUPS id=kitchen-equipment howItRuns)",
+      "lines": [
+        "You tell us which machine has stopped, and what it does or does not do.",
+        "A technician inspects it on site and finds the fault.",
+        "You get a written quote before any work starts.",
+        "The machine is repaired, tested and handed back to you."
+      ],
       "status": "draft-published-awaiting-owner-confirmation"
     },
     {
       "id": "service.emergency",
       "title": "Emergency call-outs",
-      "text": "Emergency call-outs: Power failures, tripping boards and cold room breakdowns — any day of the week, including Sundays. What you can ask for: Power failures and tripping breakers; Cold room and fridge breakdowns; Burning smells, sparking sockets and other electrical faults.",
-      "ref": "frontend/src/lib/services.ts (SERVICE_GROUPS id=emergency)"
+      "text": "Emergency call-outs: Power failures, tripping boards and cold room breakdowns, any day of the week, including Sundays. What you can ask for: Power failures and tripping breakers; Cold room and fridge breakdowns; Burning smells, sparking sockets and other electrical faults.",
+      "ref": "frontend/src/lib/services.ts (SERVICE_GROUPS id=emergency)",
+      "lines": [
+        "Emergency call-outs: Power failures, tripping boards and cold room breakdowns, any day of the week, including Sundays."
+      ],
+      "summary": "Power failures, tripping boards and cold room breakdowns, any day of the week, including Sundays."
     },
     {
       "id": "service.emergency.process",
       "title": "Emergency call-outs: how a job runs",
-      "text": "Emergency call-outs — how a job runs: 1. Phone us. Emergencies are handled by phone, not by the online form. 2. We ask what has happened and tell you whether it is safe to wait. 3. A technician comes out, makes it safe, and fixes what can be fixed.",
+      "text": "Emergency call-outs, how a job runs: 1. Phone us. Emergencies are handled by phone, not by the online form. 2. We ask what has happened and tell you whether it is safe to wait. 3. A technician comes out, makes it safe, and fixes what can be fixed.",
       "ref": "frontend/src/lib/services.ts (SERVICE_GROUPS id=emergency howItRuns)",
+      "lines": [
+        "Phone us. Emergencies are handled by phone, not by the online form.",
+        "We ask what has happened and tell you whether it is safe to wait.",
+        "A technician comes out, makes it safe, and fixes what can be fixed."
+      ],
+      "status": "draft-published-awaiting-owner-confirmation"
+    },
+    {
+      "id": "question.the-power-is-out-and-it-s-sunday-can-som",
+      "title": "Questions people phone us with",
+      "text": "The power is out and it’s Sunday. Can somebody come? Yes. We come out for power failures, tripping boards and cold room breakdowns any day of the week. Phone us: emergencies are handled by phone, not by the online form.",
+      "ref": "frontend/src/components/home/QuestionsSection.tsx (ROWS)",
+      "lines": [
+        "We come out for power failures, tripping boards and cold room breakdowns any day of the week. Phone us: emergencies are handled by phone, not by the online form."
+      ]
+    },
+    {
+      "id": "question.what-will-still-run-when-load-shedding-s",
+      "title": "Questions people phone us with",
+      "text": "What will still run when load-shedding starts? Tell us what has to stay on. We work out the load, recommend a set-up, and install a generator with manual or automatic changeover. We test it under load before we hand it over.",
+      "ref": "frontend/src/components/home/QuestionsSection.tsx (ROWS)",
+      "lines": [
+        "Tell us what has to stay on. We work out the load, recommend a set-up, and install a generator with manual or automatic changeover. We test it under load before we hand it over."
+      ]
+    },
+    {
+      "id": "question.our-oven-is-dead-and-the-kitchen-opens-a",
+      "title": "Questions people phone us with",
+      "text": "Our oven is dead and the kitchen opens at six. Do you fix those? Yes. We repair commercial kitchen equipment, such as ovens and ice machines. Tell us which machine has stopped and what it is doing.",
+      "ref": "frontend/src/components/home/QuestionsSection.tsx (ROWS)",
+      "lines": [
+        "We repair commercial kitchen equipment, such as ovens and ice machines. Tell us which machine has stopped and what it is doing."
+      ]
+    },
+    {
+      "id": "question.who-can-test-my-wiring-and-give-me-a-cer",
+      "title": "Questions people phone us with",
+      "text": "Who can test my wiring and give me a certificate? A qualified electrician inspects and tests the installation to SANS 10142, lists any faults found and quotes for the repairs. We issue the certificate of compliance where it applies.",
+      "ref": "frontend/src/components/home/QuestionsSection.tsx (ROWS)",
+      "lines": [
+        "A qualified electrician inspects and tests the installation to SANS 10142, lists any faults found and quotes for the repairs. We issue the certificate of compliance where it applies."
+      ]
+    },
+    {
+      "id": "coldroom.an-insulated-box",
+      "title": "Inside a cold room: an insulated box",
+      "text": "Inside a cold room. An insulated box: Thick panels keep the heat out. We size a new room to what you store.",
+      "ref": "frontend/src/components/home/ColdRoomSection.tsx (STEPS)",
+      "lines": [
+        "An insulated box: Thick panels keep the heat out. We size a new room to what you store."
+      ],
+      "keywords": [
+        "floor",
+        "back wall",
+        "left wall"
+      ]
+    },
+    {
+      "id": "coldroom.the-unit-that-does-the-cooling",
+      "title": "Inside a cold room: the unit that does the cooling",
+      "text": "Inside a cold room. The unit that does the cooling: Fans pull the room’s air over a cold coil. When that coil ices up or its drain blocks, the room warms. We service it.",
+      "ref": "frontend/src/components/home/ColdRoomSection.tsx (STEPS)",
+      "lines": [
+        "The unit that does the cooling: Fans pull the room’s air over a cold coil. When that coil ices up or its drain blocks, the room warms. We service it."
+      ],
+      "keywords": [
+        "racking",
+        "evaporator",
+        "ceiling"
+      ]
+    },
+    {
+      "id": "coldroom.the-unit-that-throws-the-heat-away",
+      "title": "Inside a cold room: the unit that throws the heat away",
+      "text": "Inside a cold room. The unit that throws the heat away: The heat travels through the pipes and leaves here. We repair the compressor, recharge the refrigerant and service the condenser.",
+      "ref": "frontend/src/components/home/ColdRoomSection.tsx (STEPS)",
+      "lines": [
+        "The unit that throws the heat away: The heat travels through the pipes and leaves here. We repair the compressor, recharge the refrigerant and service the condenser."
+      ],
+      "keywords": [
+        "condensing unit",
+        "pipework"
+      ]
+    },
+    {
+      "id": "coldroom.the-power-and-the-thermostat",
+      "title": "Inside a cold room: the power and the thermostat",
+      "text": "Inside a cold room. The power and the thermostat: A cold room is also an electrical job. We do that side ourselves.",
+      "ref": "frontend/src/components/home/ColdRoomSection.tsx (STEPS)",
+      "lines": [
+        "The power and the thermostat: A cold room is also an electrical job. We do that side ourselves."
+      ],
+      "keywords": [
+        "controls"
+      ]
+    },
+    {
+      "id": "coldroom.the-door",
+      "title": "Inside a cold room: the door",
+      "text": "Inside a cold room. The door: A worn seal lets warm air in all day. We replace it, test the room at temperature, and hand it over.",
+      "ref": "frontend/src/components/home/ColdRoomSection.tsx (STEPS)",
+      "lines": [
+        "The door: A worn seal lets warm air in all day. We replace it, test the room at temperature, and hand it over."
+      ],
+      "keywords": [
+        "front wall",
+        "door"
+      ]
+    },
+    {
+      "id": "site.process",
+      "title": "How a job goes",
+      "text": "How a job goes: 1. Tell us what you need: Phone us, or send an enquiry from this site. For emergencies, always phone. 2. We talk it through: Someone from our team reads every enquiry and comes back to you. Where a site visit is needed, a technician inspects first. 3. You get a quote: It is in writing, and you see it before any work starts. 4. We do the work and hand it over: Qualified people do the work to SANS standards, test it, and show you what was done. A certificate of compliance is issued where it applies.",
+      "ref": "frontend/src/components/home/ProcessSection.tsx (STEPS)",
+      "lines": [
+        "Tell us what you need. Phone us, or send an enquiry from this site. For emergencies, always phone.",
+        "We talk it through. Someone from our team reads every enquiry and comes back to you. Where a site visit is needed, a technician inspects first.",
+        "You get a quote. It is in writing, and you see it before any work starts.",
+        "We do the work and hand it over. Qualified people do the work to SANS standards, test it, and show you what was done. A certificate of compliance is issued where it applies."
+      ],
       "status": "draft-published-awaiting-owner-confirmation"
     },
     {
       "id": "site.quote",
       "title": "Getting a quote",
       "text": "Prices are not published: you get a written quote for the job. To ask for one, use the enquiry form at /inquire, or phone +27 71 101 8493. Emergencies are handled by phone, not by the online form.",
-      "ref": "frontend/src/app/(public)/inquire/page.site.tsx; frontend/src/lib/services.ts (emergency howItRuns)"
+      "ref": "frontend/src/app/(public)/inquire/page.site.tsx; frontend/src/lib/services.ts (emergency howItRuns)",
+      "lines": [
+        "Prices are not published: you get a written quote for the job. To ask for one, use the enquiry form at /inquire, or phone +27 71 101 8493. Emergencies are handled by phone, not by the online form."
+      ]
     }
   ]
 }

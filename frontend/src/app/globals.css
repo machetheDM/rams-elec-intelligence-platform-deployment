@@ -1,4 +1,3 @@
-@import "../components/art/tokens.css";
 
 @tailwind base;
 @tailwind components;
@@ -265,7 +264,7 @@
     inset-inline: 0;
     height: 6px;
     border-radius: 3px;
-    background: linear-gradient(to bottom, var(--art-gold-top), var(--art-gold-right));
+    background: linear-gradient(to bottom, #ffd55c, #cf9812);
   }
 }
 

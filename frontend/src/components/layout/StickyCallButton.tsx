@@ -29,30 +29,64 @@ import { PHONE_DISPLAY, PHONE_HREF } from "@/lib/company";
  * On the front page it waits until the opening's own phone button has scrolled
  * away; before that it only covered the picture. The number is in
  * the opening, the menu and the footer for anyone without JavaScript.
+ *
+ * In a build with the chat, "Ask us" has the corner and this stands to its left. The
+ * place is fixed at build time, so nothing moves when the chat arrives.
  */
 const HIDDEN_ON = new Set(["/inquire"]);
 
-export default function StickyCallButton() {
-  const pathname = usePathname();
+/** Slid out below the screen, and gone for the keyboard and screen readers too. */
+export const STEPPED_ASIDE = "invisible translate-y-28 transition-[transform,visibility]";
+
+/** Where a button that floats over the page may be. Shared with the chat's launcher. */
+export function useFloating(pathname: string | null) {
   // Static export may serve /inquire or /inquire/; compare without the slash.
   const path = pathname?.replace(/\/+$/, "") || "/";
-  const [pastOpening, setPastOpening] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [aside, setAside] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setPastOpening(window.scrollY > 560);
+    const onScroll = () => setScrolled(window.scrollY > 560);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  if (HIDDEN_ON.has(path)) return null;
-  if (path === "/" && !pastOpening) return null;
+  // Step out of the way while the slideshow's controls or a form are in the bottom strip
+  // of the screen, where the floating buttons are.
+  useEffect(() => {
+    const under = new Set<Element>();
+    const watcher = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) under.add(e.target);
+          else under.delete(e.target);
+        }
+        setAside(under.size > 0);
+      },
+      { rootMargin: "-86% 0px 0px 0px" },
+    );
+    document.querySelectorAll("main .round-btn, main form").forEach((el) => watcher.observe(el));
+    return () => {
+      watcher.disconnect();
+      setAside(false);
+    };
+  }, [path]);
+
+  return { place: !HIDDEN_ON.has(path), pastOpening: path !== "/" || scrolled, aside };
+}
+
+export default function StickyCallButton() {
+  const { place, pastOpening, aside } = useFloating(usePathname());
+  if (!place || !pastOpening) return null;
 
   return (
     <a
       href={PHONE_HREF}
       aria-label={`Phone Rams @Elec on ${PHONE_DISPLAY}`}
-      className="call-pill fixed bottom-0 right-4 z-40 mb-[calc(1rem+env(safe-area-inset-bottom))] inline-flex min-h-[52px] items-center gap-2 rounded-full px-5 text-body font-semibold lg:hidden"
+      className={`call-pill fixed bottom-0 z-40 mb-[calc(1rem+env(safe-area-inset-bottom))] inline-flex items-center gap-2 rounded-full px-5 text-body font-semibold duration-200 lg:hidden ${
+        process.env.NEXT_PUBLIC_CHAT_ENABLED === "true" ? "right-[168px] h-14" : "right-4 h-[52px]"
+      } ${aside ? STEPPED_ASIDE : "transition-transform"}`}
     >
       <svg
         aria-hidden="true"

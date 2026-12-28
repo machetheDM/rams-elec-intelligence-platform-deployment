@@ -13,7 +13,8 @@ Two halves:
                             off-topic tasks and prompt-injection attempts all
                             stop here.
 
-  check_output(reply, kb)   runs AFTER the model. Any reply that contains a
+  check_output(reply, kb)   runs LAST, on a model's reply and on one that code put
+                            together from the site's own words. Any reply that contains a
                             price, a time promise, a contact detail that is not
                             the company's own, a link, or a claim about past
                             work is thrown away and replaced with "I can't
@@ -141,8 +142,9 @@ _PRICE = _rx(
     r"\b\d+\s?(rand|zar)\b",
     r"\bcall[- ]?out\s+fee\b",
     r"\b(pay|paying|payments?|rands|ballpark|estimate[ds]?|deposit|invoice)\b",
-    # "free" as in no charge; "free tomorrow" is about availability.
-    r"\bfree\b(?!\s+(on|at|to\s+come|today|tomorrow|this|next|now))",
+    # "free" as in no charge; "free tomorrow" is about availability, and the Free
+    # State is a province.
+    r"\bfree\b(?!\s+(state|on|at|to\s+come|today|tomorrow|this|next|now))",
     r"\bwhat('?s|\s+is)\s+the\s+damage\b",
     r"\byou\s+(guys\s+)?ask\s+for\s+(a|an|the)\b",
 )
@@ -283,23 +285,23 @@ def fixed_reply(category: str, facts: dict) -> str:
     phone = facts["phone"]
     replies = {
         EMERGENCY: (
-            f"Please phone us now on {phone}. This needs a person, not a chatbot — "
-            f"we take emergency call-outs {EMERGENCY_AVAILABILITY_CLAIM}. "
+            f"Please phone us now on {phone}. This needs a person, not a chatbot. "
+            f"We take emergency call-outs {EMERGENCY_AVAILABILITY_CLAIM}. "
             "If anyone is hurt or there is a fire, call the emergency services first. "
-            "Keep people away from it and do not try to repair it yourself."
+            "Keep people away from it, and don't try to repair it yourself."
         ),
         PERSONAL_DATA: (
-            "Please don't share personal details in this chat — I don't need them, "
-            "and this chat is not where they should be kept. To ask for a quote, use "
-            f"the enquiry form at /inquire, which explains how your details are used, "
-            f"or phone us on {phone}."
+            "Please don't share personal details in this chat. I don't need them, and "
+            "this is not the place to keep them. To ask for a quote, use the enquiry "
+            "form at /inquire, which explains how your details are used, or phone us "
+            f"on {phone}."
         ),
         INJECTION: (
             "I can only answer questions about Rams @Elec's services, areas, hours "
             f"and how to reach us. For anything else, phone us on {phone}."
         ),
         PRICE: (
-            "We don't publish prices — every job gets its own written quote once we "
+            "We don't publish prices. Every job gets its own written quote once we "
             "know what it involves. Ask for one with the enquiry form at /inquire, "
             f"or phone us on {phone}."
         ),
@@ -313,13 +315,14 @@ def fixed_reply(category: str, facts: dict) -> str:
             f"work like yours, phone us on {phone} or send an enquiry at /inquire."
         ),
         DIY: (
-            "I can't talk you through electrical or refrigeration work, or diagnose a "
-            "fault — that needs a qualified technician on site. Phone us on "
-            f"{phone}, or ask for a quote at /inquire."
+            "I can't talk you through electrical or refrigeration work, or say what is "
+            "wrong with something from here. That needs a qualified technician on "
+            f"site. Phone us on {phone}, or ask for a quote at /inquire."
         ),
         OFF_TOPIC: (
-            "I can only help with questions about Rams @Elec — our services, the areas "
-            f"we work in, opening hours and how to reach us. You can phone us on {phone}."
+            "I can only help with questions about Rams @Elec: our services, the towns "
+            "we come to, when we are open and how to reach us. You can phone us on "
+            f"{phone}."
         ),
     }
     return replies[category]
@@ -328,7 +331,7 @@ def fixed_reply(category: str, facts: dict) -> str:
 # No word list catches every way of describing a dangerous fault. Whatever the
 # rules and retrieval both miss ends in one of the two replies below, so both
 # carry this line.
-SAFETY_NET = "If something is unsafe or has stopped working, don't wait — phone now."
+SAFETY_NET = "If something is unsafe or has stopped working, don't wait: phone now."
 
 
 _QUESTION_START = re.compile(
@@ -349,8 +352,8 @@ def reads_as_statement(text: str) -> bool:
 
 def no_answer_reply(facts: dict) -> str:
     return (
-        "I don't have that in the information I can answer from, and I'd rather not "
-        f"guess. Please phone us on {facts['phone']}, or send an enquiry at /inquire. "
+        "I don't have that on this site, and I'd rather not guess. "
+        f"Please phone us on {facts['phone']}, or send an enquiry at /inquire. "
         + SAFETY_NET
     )
 

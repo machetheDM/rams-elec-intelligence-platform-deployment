@@ -12,6 +12,8 @@ import re
 import sys
 from pathlib import Path
 
+import pytest
+
 SERVICE_DIR = Path(__file__).resolve().parent
 if str(SERVICE_DIR) not in sys.path:
     sys.path.insert(0, str(SERVICE_DIR))
@@ -26,7 +28,9 @@ def _load(name, filename):
 
 build_knowledge = _load("chatbot_build_knowledge", "build_knowledge.py")
 import guardrails  # noqa: E402
+import site_text  # noqa: E402
 from knowledge import KnowledgeBase  # noqa: E402
+from places import Places  # noqa: E402
 
 KB_JSON = SERVICE_DIR / "knowledge_base" / "site_knowledge.json"
 
@@ -43,6 +47,82 @@ def test_phone_and_email_are_read_from_company_ts_not_typed():
     kb = json.loads(KB_JSON.read_text(encoding="utf-8"))
     assert f'PHONE_DISPLAY = "{kb["facts"]["phone"]}"' in src
     assert f'EMAIL = "{kb["facts"]["email"]}"' in src
+
+
+def _collapse(text):
+    # JSX wraps lines and writes {" "} for a space at a line's end.
+    return " ".join(text.replace('{" "}', " ").split())
+
+
+def test_every_line_the_bot_may_quote_is_in_the_file_it_names():
+    # `lines` are what site_text.py quotes. Read back from the .ts/.tsx here with
+    # none of the extraction code, so a parser fault cannot hide itself.
+    kb = json.loads(KB_JSON.read_text(encoding="utf-8"))
+    c = build_knowledge.read_constants(
+        build_knowledge.COMPANY_TS, ["AREAS", "SINCE", "PHONE_DISPLAY", "EMAIL"]
+    )
+    for chunk in kb["chunks"]:
+        if chunk["id"].startswith(("company.contact", "company.hours", "site.quote")):
+            continue  # put together from values; checked by the drift test
+        if chunk["id"] in ("company.address",) or chunk["id"].startswith("areas."):
+            continue
+        source = ""
+        for path in re.findall(r"frontend/src/[\w()./-]+\.tsx?", chunk["ref"]):
+            source += (build_knowledge.REPO_ROOT / path).read_text(encoding="utf-8")
+        source = _collapse(source)
+        source = source.replace("{AREAS}", c["AREAS"]).replace(
+            "{SINCE}", str(c["SINCE"])
+        )
+        for line in chunk["lines"]:
+            # "The door: A worn seal ..." and "You get a quote. It is ..." join a
+            # title to its text; each half must be there.
+            halves = (
+                [line]
+                if line in source
+                else re.split(r"(?<=\w)[:.] ", line, maxsplit=1)
+            )
+            for half in halves:
+                assert half in source, f"{chunk['id']}: {half!r} is not in its source"
+
+
+def test_every_town_and_district_in_areas_ts_is_known():
+    src = build_knowledge.AREAS_TS.read_text(encoding="utf-8")
+    towns = [t for block in re.findall(r"towns: \[(.*?)\]", src, re.S)
+             for t in re.findall(r'"([^"]+)"', block)]  # fmt: skip
+    kb = json.loads(KB_JSON.read_text(encoding="utf-8"))
+    assert len(towns) >= 40
+    assert kb["facts"]["towns"] == towns
+    text = " ".join(c["text"] for c in kb["chunks"])
+    assert all(t in text for t in towns)
+
+
+def test_front_page_questions_and_cold_room_parts_are_all_known():
+    kb = json.loads(KB_JSON.read_text(encoding="utf-8"))
+    ids = [c["id"] for c in kb["chunks"]]
+    rows = build_knowledge.QUESTIONS_TSX.read_text(encoding="utf-8")
+    assert sum(i.startswith("question.") for i in ids) == len(
+        re.findall(r"^\s+question:\s*$|^\s+question: \"", rows, re.M)
+    )
+    parts = build_knowledge.COLD_ROOM_TSX.read_text(encoding="utf-8")
+    assert sum(i.startswith("coldroom.") for i in ids) == len(
+        re.findall(r"^\s+parts: \[", parts, re.M)
+    )
+    assert len(ids) == len(set(ids)), "duplicate chunk id"
+
+
+def test_extraction_raises_instead_of_guessing(tmp_path):
+    page = tmp_path / "Section.tsx"
+    page.write_text(
+        'const ROWS = [{ question: "A?", answer: variable, art: <Art name="x" /> }];',
+        encoding="utf-8",
+    )
+    with pytest.raises(build_knowledge.ExtractionError):
+        build_knowledge.read_string_fields(page, "ROWS", ("question", "answer"))
+    page.write_text("<p>We go to {COUNT} towns.</p>", encoding="utf-8")
+    with pytest.raises(build_knowledge.ExtractionError):
+        build_knowledge.read_sentence(page, "We go to")
+    with pytest.raises(build_knowledge.ExtractionError):
+        build_knowledge.read_sentence(page, "We never said this")
 
 
 def test_every_chunk_names_a_source_file_that_exists():
@@ -104,20 +184,26 @@ def test_owner_docs_must_name_their_source(tmp_path, monkeypatch):
 
 
 def test_widget_suggestions_are_answerable():
-    # The chips are the first thing a visitor clicks: none may hit a refusal
-    # rule or miss retrieval.
-    widget = build_knowledge.REPO_ROOT / "frontend/src/components/chat/ChatWidget.tsx"
-    block = re.search(
-        r"const SUGGESTIONS = \[(.*?)\];", widget.read_text(encoding="utf-8"), re.S
+    # The chips are the first thing a visitor clicks: none may hit a refusal rule, or
+    # go unanswered when there is no model.
+    folder = build_knowledge.REPO_ROOT / "frontend/src/components/chat"
+    source = "\n".join(
+        p.read_text(encoding="utf-8") for p in sorted(folder.glob("*.ts*"))
     )
+    block = re.search(r"const SUGGESTIONS\b[^=]*= \[(.*?)\]", source, re.S)
     questions = re.findall(r'"([^"]+)"', block.group(1))
     assert len(questions) >= 3
     kb = KnowledgeBase.load()
+    places = Places(kb.facts["towns"])
     for q in questions:
         rule = guardrails.classify_input(q, kb.facts["phone"], kb.facts["email"])
+        if rule == guardrails.PRICE and site_text.how_to_get_a_quote(q, kb):
+            continue
         assert rule is None, f"{q!r} is refused by the {rule} rule"
-        hits = kb.search(q)
-        assert hits and hits[0].score >= 2.0, f"{q!r} retrieves nothing"
+        reply = site_text.known_reply(q, kb, places) or site_text.quoted_reply(
+            q, [], kb
+        )
+        assert reply is not None and reply.kind == "answer", f"{q!r} is not answered"
 
 
 def test_retriever_ranks_the_answering_fact_first():

@@ -10,13 +10,15 @@ with retrieval switched off: answers came from the model's own knowledge or
 from hard-coded fallbacks that quoted prices. The health endpoint reported
 `vectorstore_loaded: false` the whole time.
 
-The knowledge base is now about fifteen short chunks generated from the site's
+The knowledge base is now a few dozen short chunks generated from the site's
 own source files. At that size an embedding model (a ~90 MB download plus
 torch, a slow cold start, and a build step that evidently did not happen) buys
 nothing a word-overlap ranker does not, and BM25 is deterministic, so the
-evaluation set in CI can assert *which* chunk answers each question. Revisit
-when the owner supplies enough real documents that paraphrase matters more
-than vocabulary — the retriever is one class with one method to replace.
+evaluation set in CI can assert *which* chunk answers each question. Everyday
+wording ("walk-in", "fuse box", "certifcate") is handled by the word lists in
+vocabulary.py. Revisit when the owner supplies enough real documents that
+paraphrase matters more than vocabulary: the retriever is one class with one
+method to replace.
 
 This is a ranking formula, not a model. Call it that (PRACTICES ML-6).
 """
@@ -30,91 +32,87 @@ from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 
+from vocabulary import STOPWORDS, Vocabulary, normalise_source, stem
+
 KB_PATH = Path(__file__).resolve().parent / "knowledge_base" / "site_knowledge.json"
 
-# Words that carry no meaning for matching a question to a fact.
-_STOPWORDS = frozenset(
-    """a an and are as at be but by can could do does for from get got had has have
-    how i if in is it its me my of on or our please so that the their them then there
-    these they this to us was we what when where which who why will with would you
-    your yours am any about tell know want need much some just also""".split()
-)
-
-# Visitor vocabulary -> the words the sources use. Expansion only: the original
-# word is kept, so this can widen a match but never remove one.
-_SYNONYMS = {
-    "aircon": ["air", "conditioning"],
-    "ac": ["air", "conditioning"],
-    "hvac": ["air", "conditioning"],
-    "coc": ["certificate", "compliance"],
-    "certificate": ["compliance", "coc"],
-    "fridge": ["refrigeration", "cold"],
-    "fridges": ["refrigeration", "cold"],
-    "freezers": ["refrigeration", "cold"],
-    "chillers": ["refrigeration", "cold"],
-    "freezer": ["refrigeration", "cold"],
-    "chiller": ["refrigeration", "cold"],
-    "genny": ["generator"],
-    "generators": ["generator"],
-    "loadshedding": ["load", "shedding", "backup", "generator"],
-    "shedding": ["backup", "generator"],
-    "inverter": ["backup", "power"],
-    "open": ["hours"],
-    "opening": ["hours"],
-    "closed": ["hours"],
-    "weekend": ["saturday", "sunday", "hours"],
-    "sunday": ["hours"],
-    "saturday": ["hours"],
+# One idea in several words. Expansion only: the original word is kept, so this can widen a match but never
+# remove one.
+_EXPAND = {
+    "fridge": ["refrigeration", "coldroom"],
+    "freezer": ["refrigeration", "coldroom"],
+    "chiller": ["refrigeration", "coldroom"],
+    "refrigeration": ["coldroom"],
+    "refrigerated": ["refrigeration", "coldroom"],
+    "certificate": ["compliance"],
+    "compliance": ["certificate"],
+    "cert": ["certificate", "compliance"],
+    "wire": ["electrical"],
+    "electrician": ["electrical"],
+    "electricity": ["electrical"],
+    "electric": ["electrical"],
+    "loadshedding": ["backup", "generator"],
+    "backup": ["generator"],
+    "fix": ["repair"],
+    "fault": ["repair"],
+    "broken": ["repair"],
+    "maintain": ["service", "maintenance"],
+    "maintenance": ["service"],
+    "service": ["maintenance"],
+    "fit": ["install"],
+    "build": ["install"],
+    "built": ["install"],
+    "replace": ["upgrade"],
+    "upgrade": ["replace"],
+    "instal": ["install"],
+    "stove": ["oven"],
+    "open": ["hour"],
+    "close": ["hour"],
+    "operating": ["hour"],
+    "weekend": ["saturday", "sunday", "hour"],
+    "sunday": ["hour"],
+    "saturday": ["hour"],
     "located": ["base", "address"],
     "based": ["base", "address"],
-    "location": ["base", "address"],
     "phone": ["contact"],
     "call": ["phone", "contact"],
     "email": ["contact"],
     "contact": ["phone", "email"],
     "number": ["phone", "contact"],
+    "ring": ["phone"],
     "reach": ["phone", "contact"],
-    "quote": ["quote", "enquiry"],
-    "quotation": ["quote", "enquiry"],
+    "quotation": ["quote"],
     "enquiry": ["quote"],
     "inquiry": ["quote", "enquiry"],
-    "wiring": ["electrical", "wiring"],
-    "electrician": ["electrical"],
-    "db": ["distribution", "board"],
-    "started": ["since"],
+    "start": ["since"],
     "old": ["since"],
     "long": ["since"],
-    "province": ["areas"],
-    "gauteng": ["areas"],
-    "limpopo": ["areas"],
-    "polokwane": ["areas", "base"],
-    "johannesburg": ["gauteng", "areas"],
-    "joburg": ["gauteng", "areas"],
-    "pretoria": ["gauteng", "areas"],
-    "process": ["runs"],
-    "steps": ["runs"],
+    "area": ["town", "work"],
+    "province": ["area"],
+    "process": ["run"],
+    "step": ["run"],
+    "outside": ["condensing"],
+    "outdoor": ["condensing"],
+    "blower": ["fans"],
 }
-
-
-def _stem(word: str) -> str:
-    # Deliberately crude: enough that "rooms" meets "room" and "servicing"
-    # meets "service", without a dependency.
-    for suffix in ("ing", "ed", "es", "s"):
-        if len(word) > len(suffix) + 2 and word.endswith(suffix):
-            return word[: -len(suffix)]
-    return word
+_SYNONYMS = {stem(k): [stem(v) for v in vs] for k, vs in _EXPAND.items()}
 
 
 def tokenize(text: str) -> list[str]:
-    words = re.findall(r"[a-z0-9]+", text.lower().replace("-", ""))
     tokens: list[str] = []
-    for w in words:
-        if w in _STOPWORDS:
+    for w in re.findall(r"[a-z0-9]+", normalise_source(text)):
+        if w in STOPWORDS:
             continue
-        stem = _stem(w)
-        tokens.append(stem)
-        tokens.extend(_stem(s) for s in _SYNONYMS.get(w) or _SYNONYMS.get(stem, []))
+        s = stem(w)
+        tokens.append(s)
+        tokens.extend(_SYNONYMS.get(s, []))
     return tokens
+
+
+def expand(stems) -> set[str]:
+    """Stems plus the site's words for the same things. For words already stemmed:
+    tokenize() would stem them twice."""
+    return set(stems) | {s for t in stems for s in _SYNONYMS.get(t, [])}
 
 
 @dataclass(frozen=True)
@@ -123,6 +121,13 @@ class Chunk:
     title: str
     text: str
     ref: str
+    #: The same words in quotable pieces, for the mode without a model.
+    lines: tuple[str, ...] = ()
+    #: "We do", for lines that are entries in a list rather than sentences.
+    frame: str | None = None
+    summary: str = ""
+    #: Searched, never quoted or shown to a visitor.
+    keywords: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -138,11 +143,25 @@ class KnowledgeBase:
     B = 0.75
 
     def __init__(self, data: dict):
-        self.facts: dict[str, str] = data["facts"]
+        self.facts: dict = data["facts"]
         self.chunks: list[Chunk] = [
-            Chunk(c["id"], c["title"], c["text"], c["ref"]) for c in data["chunks"]
+            Chunk(
+                c["id"],
+                c["title"],
+                c["text"],
+                c["ref"],
+                tuple(c.get("lines") or [c["text"]]),
+                c.get("frame"),
+                c.get("summary", ""),
+                tuple(c.get("keywords", ())),
+            )
+            for c in data["chunks"]
         ]
-        self._docs = [Counter(tokenize(f"{c.title} {c.text}")) for c in self.chunks]
+        self.vocabulary = Vocabulary([f"{c.title} {c.text}" for c in self.chunks])
+        self._docs = [
+            Counter(tokenize(f"{c.title} {c.text} {' '.join(c.keywords)}"))
+            for c in self.chunks
+        ]
         self._lengths = [sum(d.values()) for d in self._docs]
         self._avg_len = sum(self._lengths) / max(len(self._lengths), 1)
         df: Counter = Counter()
@@ -158,10 +177,13 @@ class KnowledgeBase:
     def by_id(self, chunk_id: str) -> Chunk | None:
         return next((c for c in self.chunks if c.id == chunk_id), None)
 
-    def search(self, query: str, k: int = 4) -> list[Hit]:
-        terms = tokenize(query)
+    def search(self, query: str, k: int = 4, prefix: str = "") -> list[Hit]:
+        """Best chunks for `query`. `prefix` limits it to ids that start with it."""
+        terms = tokenize(self.vocabulary.normalise(query))
         hits = []
         for chunk, doc, length in zip(self.chunks, self._docs, self._lengths):
+            if not chunk.id.startswith(prefix):
+                continue
             score = 0.0
             for t in set(terms):
                 tf = doc.get(t, 0)
