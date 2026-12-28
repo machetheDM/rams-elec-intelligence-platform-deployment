@@ -4,7 +4,8 @@ const SIZES = new Map(Object.entries(sizes));
 
 /**
  * One of the site's own rendered pictures, from public/art. Its size is known in advance,
- * so nothing moves when it loads. Leave `alt` out where the words beside it say the same.
+ * so nothing moves when it loads, as long as the width or the height is set: with both on auto
+ * it takes up no room until it arrives. Leave `alt` out where the words beside it say the same.
  */
 export default function Art({ name, alt = "", className }: { name: string; alt?: string; className?: string }) {
   const [width, height] = SIZES.get(name) ?? [1, 1];

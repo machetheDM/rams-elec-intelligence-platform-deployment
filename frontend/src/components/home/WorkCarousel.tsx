@@ -130,25 +130,28 @@ export default function WorkCarousel() {
 
             <div className="sm:absolute sm:inset-x-0 sm:bottom-0 sm:bg-gradient-to-t sm:from-industrial-950 sm:via-industrial-950/[0.92] sm:via-75% sm:to-transparent sm:pt-24">
               {/* Every caption is rendered; only the active one is shown.
-                  Same reason as the slides: no WORK[active] lookup. */}
-              {WORK.map((item, i) => (
-                <div
-                  key={item.title}
-                  hidden={i !== active}
-                  className="px-5 pt-5 sm:px-8 sm:pt-0"
-                >
-                  {/* Not when it would only repeat the title. */}
-                  {item.kind !== item.title && (
-                    <p className="text-small font-semibold text-accent">{item.kind}</p>
-                  )}
-                  <p className="mt-1 font-display text-title sm:text-[30px]">
-                    {item.title}
-                  </p>
-                  <p className="mt-1 max-w-[56ch] text-body text-soft">
-                    {item.description}
-                  </p>
-                </div>
-              ))}
+                  Same reason as the slides: no WORK[active] lookup. They share one grid
+                  cell, as tall as the longest: on a phone the page below used to move
+                  each time the slideshow did. */}
+              <div className="grid">
+                {WORK.map((item, i) => (
+                  <div
+                    key={item.title}
+                    className={`col-start-1 row-start-1 px-5 pt-5 sm:self-end sm:px-8 sm:pt-0 ${i === active ? "" : "invisible"}`}
+                  >
+                    {/* Not when it would only repeat the title. */}
+                    {item.kind !== item.title && (
+                      <p className="text-small font-semibold text-accent">{item.kind}</p>
+                    )}
+                    <p className="mt-1 font-display text-title sm:text-[30px]">
+                      {item.title}
+                    </p>
+                    <p className="mt-1 max-w-[56ch] text-body text-soft">
+                      {item.description}
+                    </p>
+                  </div>
+                ))}
+              </div>
 
               <div className="flex items-center justify-between gap-3 px-5 pb-5 pt-4 sm:px-8 sm:pb-6">
                 <p className="text-small tabular-nums text-soft sm:hidden" aria-hidden="true">

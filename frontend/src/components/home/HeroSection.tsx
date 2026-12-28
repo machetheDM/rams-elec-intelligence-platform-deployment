@@ -27,7 +27,9 @@ export default function HeroSection() {
           <h1 id="hero-title" className="max-w-[15ch] font-display text-display">
             We keep your cold room cold and your power on.
           </h1>
-          <p className="mt-6 max-w-[54ch] text-body text-soft">
+          {/* rem, not ch: a ch is another width in the stand-in font, so the paragraph took a
+              line more until the web font came, and the opening jumped. */}
+          <p className="mt-6 max-w-[33.5rem] text-body text-soft">
             We install and repair cold rooms, refrigeration, wiring, distribution boards and air
             conditioning for shops, offices, homes and industrial sites across {AREAS}. We have been
             doing it since {SINCE}.

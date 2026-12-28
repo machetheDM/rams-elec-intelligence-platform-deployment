@@ -496,6 +496,12 @@
   .build-steps li[data-on] p {
     display: block;
   }
+  /* Room for three lines whichever step is open, or the heading moves as they change. */
+  @media (min-width: 900px) {
+    .build-steps li[data-on] p {
+      min-height: 3lh;
+    }
+  }
   .build-steps li:not([data-on]) h3 {
     color: var(--soft);
     font-size: 18px;

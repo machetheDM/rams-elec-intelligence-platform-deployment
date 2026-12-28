@@ -15,8 +15,8 @@
  * The service names and scope descriptions are kept: they describe the kinds of
  * work the company lists, not a quantity anyone can hold it to.
  *
- * "24/7" for emergencies is the company's own claim from its live site (see
- * AboutSection's source note and the Sunday line in company.ts HOURS_LINES).
+ * Emergencies on any day are the company's own claim from its live site (see
+ * AboutSection's source note).
  */
 
 export interface ServiceGroup {

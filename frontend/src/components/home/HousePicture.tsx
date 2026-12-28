@@ -1,4 +1,6 @@
-import house from "@/content/builds/house_size.json";
+import sizes from "@/content/art-sizes.json";
+
+const [width, height] = sizes.house;
 
 /**
  * The house in the company's logo, opened, at dusk.
@@ -14,13 +16,13 @@ import house from "@/content/builds/house_size.json";
  */
 export default function HousePicture() {
   return (
-    <div className="house-open relative" style={{ aspectRatio: `${house.width} / ${house.height}` }}>
+    <div className="house-open relative" style={{ aspectRatio: `${width} / ${height}` }}>
       {/* Plain img tags: already the right size and format for a static export. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src="/art/house.webp"
-        width={house.width}
-        height={house.height}
+        width={width}
+        height={height}
         alt="The house from the Rams @Elec logo at dusk with its front wall off: a cold room and a lit shop inside, a generator, an air conditioner and a white bakkie outside."
         fetchPriority="high"
         className="absolute inset-0 h-full w-full"

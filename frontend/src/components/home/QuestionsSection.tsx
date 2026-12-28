@@ -37,7 +37,7 @@ const ROWS: ReadonlyArray<{ question: string; answer: string; art: ReactNode; li
     question: "Our oven is dead and the kitchen opens at six. Do you fix those?",
     answer:
       "Yes. We repair commercial kitchen equipment, such as ovens and ice machines. Tell us which machine has stopped and what it is doing.",
-    art: <Art name="oven" className="mx-auto h-auto max-h-[190px] w-auto max-w-full" />,
+    art: <Art name="oven" className="mx-auto h-[134px] w-auto lg:h-[190px]" />,
     link: (
       <Link href="/services#kitchen-equipment" className="link">
         Commercial kitchen equipment

@@ -12,6 +12,7 @@ import sys
 
 import numpy as np
 from PIL import Image, ImageFilter
+from scipy import ndimage
 
 src, name = os.path.abspath(sys.argv[1]), sys.argv[2]
 quality = int(sys.argv[3]) if len(sys.argv) > 3 else 80
@@ -22,15 +23,32 @@ total = 0
 
 
 def calm(im):
-    """Take the render's grain out of see-through places: faded ground and shadow.
+    """Tidy the see-through places: faded ground and shadow. Solid pixels are not touched.
 
-    It cannot be seen there, but it is most of the file. Solid pixels are not touched.
+    Their grain cannot be seen but is most of the file, so it is smoothed, taking in only other
+    see-through pixels: letting the object in smears a grey ring around it. Shadow that runs
+    off the right or the bottom of the picture is faded out first, or it ends in a hard line.
     """
-    soft = im.filter(ImageFilter.GaussianBlur(2.2))
-    a, b = np.asarray(im).astype(float), np.asarray(soft).astype(float)
-    # how solid the neighbourhood is, so that the edge of an object stays crisp
-    solid = np.asarray(im.getchannel("A").point(lambda v: 255 if v > 246 else 0).filter(ImageFilter.MaxFilter(5))).astype(float)[..., None] / 255
-    return Image.fromarray((a * solid + b * (1 - solid)).round().astype("uint8"), "RGBA")
+    px = np.asarray(im).astype(float)
+    # an object and the two pixels around it, so that its edge stays crisp
+    near = np.asarray(im.getchannel("A").point(lambda v: 255 if v > 246 else 0).filter(ImageFilter.MaxFilter(5)))[..., None] > 0
+    use, alpha = 1.0 - near, px[..., 3:]
+
+    def blur(plane):
+        return ndimage.gaussian_filter(plane, (2.2, 2.2, 0), mode="nearest", truncate=3)
+
+    amount, share = blur(alpha * use), blur(use)
+    colour = np.concatenate([blur(px[..., i:i + 1] * alpha * use) for i in range(3)], axis=2) / np.maximum(amount, 1e-3)
+    soft = np.concatenate([np.where(amount > .5, colour, px[..., :3]), amount / np.maximum(share, 1e-3)], axis=2)
+
+    h, w = alpha.shape[:2]
+    ease = lambda v: np.clip(v, 0, 1) ** 2 * (3 - 2 * np.clip(v, 0, 1))
+    left = np.minimum(np.arange(w)[::-1][None, :], np.arange(h)[::-1][:, None])  # pixels left before the right or bottom end
+    away = ndimage.distance_transform_edt(~near[..., 0])  # from anything solid, so that no line shows where the fade begins
+    fade = (ease(left / (.05 * w)) * (1 - ease(away / (.12 * w)) * (1 - ease(left / (.3 * w)))))[..., None]
+    out = np.where(near, px, soft)
+    out[..., 3:] = np.where(near, alpha, out[..., 3:] * fade)
+    return Image.fromarray(out.clip(0, 255).round().astype("uint8"), "RGBA")
 
 
 def save(im, file, quality=quality):
