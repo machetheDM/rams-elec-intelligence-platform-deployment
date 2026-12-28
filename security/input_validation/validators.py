@@ -184,6 +184,19 @@ def sanitize_text(text: str, max_length: int = MAX_MESSAGE_LENGTH) -> str:
     return text.strip()
 
 
+# Named here, not inside the function, because the public website's chat runs the same
+# clean-up in the browser (services/chatbot/build_browser_chat.py exports these).
+CODE_FENCE_PATTERN = r"```[\s\S]*?```"
+INJECTION_DELIMITER_PATTERNS = (
+    r"\[SYSTEM\]", r"\[/SYSTEM\]",
+    r"<\|im_start\|>", r"<\|im_end\|>",
+    r"\[INST\]", r"\[/INST\]",
+    r"ignore (all )?previous instructions",
+    r"you are now",
+    r"new system prompt",
+)
+
+
 def sanitize_prompt_input(text: str) -> str:
     """
     Sanitize user input before injecting into LLM prompts.
@@ -195,18 +208,10 @@ def sanitize_prompt_input(text: str) -> str:
     text = sanitize_text(text, max_length=MAX_MESSAGE_LENGTH)
 
     # Strip markdown code fences that could contain injection payloads
-    text = re.sub(r"```[\s\S]*?```", "[CODE_BLOCK_REMOVED]", text)
+    text = re.sub(CODE_FENCE_PATTERN, "[CODE_BLOCK_REMOVED]", text)
 
     # Remove common prompt injection delimiters
-    injection_patterns = [
-        r"\[SYSTEM\]", r"\[/SYSTEM\]",
-        r"<\|im_start\|>", r"<\|im_end\|>",
-        r"\[INST\]", r"\[/INST\]",
-        r"ignore (all )?previous instructions",
-        r"you are now",
-        r"new system prompt",
-    ]
-    for pattern in injection_patterns:
+    for pattern in INJECTION_DELIMITER_PATTERNS:
         text = re.sub(pattern, "[FILTERED]", text, flags=re.IGNORECASE)
 
     return text

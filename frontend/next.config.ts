@@ -117,11 +117,10 @@ const securityHeaders = [
 // =============================================================================
 const isSiteBuild = process.env.BUILD_TARGET === "site";
 
-// The chat widget is on only when the build asks for it AND names an endpoint.
+// The chat widget is on unless the build says NEXT_PUBLIC_CHAT_ENABLED=false.
 // Always defined, so the value is inlined as a literal and an "off" build drops
 // the widget's code entirely. See src/components/chat/ChatSlot.tsx.
-const chatEnabled =
-  process.env.NEXT_PUBLIC_CHAT_ENABLED === "true" && Boolean(process.env.NEXT_PUBLIC_CHAT_URL);
+const chatEnabled = process.env.NEXT_PUBLIC_CHAT_ENABLED !== "false";
 const env = { NEXT_PUBLIC_CHAT_ENABLED: String(chatEnabled) };
 
 const nextConfig: NextConfig = isSiteBuild

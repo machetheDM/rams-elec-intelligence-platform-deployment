@@ -35,7 +35,6 @@ run_eval = _load("chatbot_run_eval", EVAL_DIR / "run_eval.py")
 svc = run_eval.load_service()
 
 import guardrails  # noqa: E402
-import places  # noqa: E402
 import site_text  # noqa: E402
 
 KB = svc.kb
@@ -179,11 +178,7 @@ def test_every_town_on_the_site_gets_a_yes(town):
             assert name in response.reply
 
 
-def _named(block):
-    return places._names(block)
-
-
-@pytest.mark.parametrize("town", _named(places.LIMPOPO))
+@pytest.mark.parametrize("town", KB.places["limpopo"])
 def test_a_limpopo_town_the_site_does_not_name_also_gets_a_yes(town):
     reply = ask(f"Do you work in {town}?").reply
     assert reply.startswith("Yes, we ")
@@ -191,7 +186,7 @@ def test_a_limpopo_town_the_site_does_not_name_also_gets_a_yes(town):
 
 
 @pytest.mark.parametrize(
-    "town", _named(places.GAUTENG) + _named(places.ELSEWHERE) + ["Gauteng"]
+    "town", KB.places["gauteng"] + KB.places["elsewhere"] + ["Gauteng"]
 )
 def test_a_place_outside_the_area_never_gets_a_yes(town):
     for question in (f"Do you work in {town}?", f"Can you fix my aircon in {town}?"):
@@ -201,7 +196,7 @@ def test_a_place_outside_the_area_never_gets_a_yes(town):
         assert "Pretoria" in response.reply and PHONE in response.reply, question
 
 
-@pytest.mark.parametrize("town", _named(places.PRETORIA_PARTS))
+@pytest.mark.parametrize("town", KB.places["pretoria"])
 def test_part_of_pretoria_is_told_to_check(town):
     reply = ask(f"Do you come to {town}?").reply
     assert "Yes" not in reply

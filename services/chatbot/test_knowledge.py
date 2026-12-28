@@ -194,7 +194,7 @@ def test_widget_suggestions_are_answerable():
     questions = re.findall(r'"([^"]+)"', block.group(1))
     assert len(questions) >= 3
     kb = KnowledgeBase.load()
-    places = Places(kb.facts["towns"])
+    places = Places(kb.facts["towns"], kb.places)
     for q in questions:
         rule = guardrails.classify_input(q, kb.facts["phone"], kb.facts["email"])
         if rule == guardrails.PRICE and site_text.how_to_get_a_quote(q, kb):

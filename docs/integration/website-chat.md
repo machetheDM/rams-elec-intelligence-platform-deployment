@@ -1,32 +1,64 @@
-# Website chat — the endpoint the Manager app would need to provide
+# Website chat — how it works, and what a server would add
 
-**Status (2026-12-28): PROPOSED. Nothing here is deployed.** The website side and
-the chat service are built and tested in this repository, and can be tried on a
-laptop (section 8). **The public endpoint does not exist: the live site cannot use
-the chat until the Manager app's API serves section 2.** Shipping the chatbot is the owner's decision, after the Manager
-app side agrees this contract and serves it. The default public build does not
-contain the widget.
+**Status (2026-12-28).** The chat is part of the normal public build and answers **in the
+visitor's own browser**, by rules and the site's own sentences. It uses no server, no key and
+no AI model. Section 2 onwards also describes an optional endpoint that would put a language
+model behind it. **That endpoint is PROPOSED and does not exist.**
 
-This document is for the owner and whoever runs the Manager app's API. It is
-the website's half of a contract the Manager app repository would own, in the
-same way that repository owns the enquiry contract (`docs/integration/website.md`
-there).
+## 1. Why it answers in the browser
 
-## 1. Why the site cannot do this alone
+- The public site is a **static export**. It has no server, so it cannot hold a key or pass a
+  question on.
+- The chat was first built to ask a server (section 2). That server was never added, so the
+  public build left the chat out, and on 28 December 2026 the site went live without it.
+- The chat service already had a mode without a model (`site_text`, section 4). Everything
+  in it is rules, word lists and sentences from the site, about 60 KB. A browser can do that.
 
-- The public site is a **static export**. It has no server and no route
-  handlers, so it cannot hold a key or proxy a request.
-- The chat service (`services/chatbot/`, port 8003) requires an `X-API-Key` on
-  every request and, when an AI model is used, holds the Groq model key. Neither key can go into the
-  browser: anything in the bundle is public.
-- The server's CSP allows the browser to connect only to
-  `'self' https://api.ramsatelec.co.za`. So the endpoint must be on one of those.
+What that buys: nothing to keep running or pay for, no key to protect, no limit to set, no
+question leaves the visitor's device, and it does not depend on the company's other systems.
+What it costs: no language model, so a question the rules do not recognise gets "I don't have
+that" and the phone number; and the company does not see what people ask.
 
-So the browser needs one **public, keyless** endpoint on the Manager app's API,
-which calls the chat service with the key **server-side**. That is the change
-on the Manager app side.
+### Two copies, kept equal
 
-## 2. The endpoint
+| | Python | Browser |
+|---|---|---|
+| Code | `services/chatbot/` (`main.answer`, `site_text.py`, `places.py`) | `frontend/src/lib/chat/` (`engine.ts`, `towns.ts`, `words.ts`) |
+| Patterns, word lists, facts, ready-made replies | **written here** | `content/chat.json`, exported by `build_browser_chat.py` |
+| Used by | the private app; the website if section 2 is ever built | the public website |
+
+Only the steps between the lists are written twice. `frontend/tests/chat.test.ts` puts every
+question in the three test sets below, and some odd ones, to the browser's copy and requires
+the service's answer **word for word**: 344 questions, in CI. On 2026-12-28 the two were also
+compared on 12,000 generated messages (spliced questions, spelling slips, towns, accents,
+emoji): 0 differences. That comparison is not in CI.
+
+After any change to the chat service or to the site's facts, run both, in this order:
+
+```bash
+py -3.14 services/chatbot/build_knowledge.py
+py -3.14 services/chatbot/build_browser_chat.py
+```
+
+`test_knowledge.py` and `test_browser_chat.py` fail in CI if either was forgotten.
+
+### Turning it off
+
+Build with `NEXT_PUBLIC_CHAT_ENABLED=false`. The widget's code is then not in the export at all.
+`build:site` prints whether the chat is in the build, and fails if it should be and is not.
+
+---
+
+The rest of this section is the case for a server, which only the language model needs. The
+service requires an `X-API-Key` on every request and holds the model's key, and neither can go
+into a browser: anything in the bundle is public. The site's CSP allows the browser to connect
+only to `'self' https://api.ramsatelec.co.za`. So a model would need one **public, keyless**
+endpoint on the Manager app's API, which calls the chat service with the key **server-side**.
+
+This document is the website's half of a contract the Manager app repository would own, in the
+same way that repository owns the enquiry contract (`docs/integration/website.md` there).
+
+## 2. The endpoint (proposed, only for the language model)
 
 `POST https://api.ramsatelec.co.za/api/website/chat` — the path is a proposal;
 the site reads whatever URL `NEXT_PUBLIC_CHAT_URL` is set to at build time.
@@ -124,7 +156,7 @@ without the rate limit counting it twice.
 
 ## 3. Privacy (POPIA)
 
-- The chat service stores **nothing a visitor types**. Each turn logs one JSON
+- The chat service, where it is used, stores **nothing a visitor types**. Each turn logs one JSON
   line: outcome, which mode answered, rule, prompt version, model, latency, token
   counts and the ids of the facts used — no text. A test (`test_no_visitor_text_is_logged`)
   checks this.
@@ -138,8 +170,10 @@ without the rate limit counting it twice.
   retention is not covered by the first bullet. The rules catch common forms of
   personal details, not all (3 of 4 held-out). The owner should decide whether the
   privacy notice needs to mention it before a model is switched on.
-- The widget's footer says a question *may* go to an outside AI service. That is true
-  only when a model is on.
+- **On the public site today nothing leaves the visitor's device**, and nothing is kept: the
+  conversation is gone when the page is closed. The widget's footer says "What you type stays
+  on this device". A build with a `NEXT_PUBLIC_CHAT_URL` says instead that a question may go to
+  an outside AI service.
 
 ## 4. What the bot knows, how it answers, and how it is kept honest
 
@@ -183,12 +217,17 @@ Every turn logs which one answered, as `mode`.
 A town on the site, or another Limpopo town: yes. Pretoria: yes. Johannesburg, Sandton,
 Midrand, Centurion and the rest of Gauteng: "In Gauteng, we work in Pretoria only", and
 the phone number. Outside both provinces: outside our area. A part of greater Pretoria
-such as Mamelodi: phone to check, because the site does not say. The list of place names
-is in `places.py`; a name it does not know gets the area rule, without a yes.
+such as Mamelodi: phone to check, because the site does not say. The list of place
+names is `frontend/src/content/places.json`; a name it does not know gets the area rule, without
+a yes.
 
 ### The order
 
-1. validation and the shared sanitiser (`security/input_validation`);
+The browser's copy does 1, 2, 5 and 7. Its replies are all ready-made, so step 6 is done when they
+are exported.
+
+1. validation and the shared sanitiser (`security/input_validation`), then plain letters
+   ("môre" -> "more"), so an accent or a look-alike letter cannot hide a word from the rules;
 2. **rules** (`guardrails.py`, PRACTICES ML-6): emergency, personal data, injection,
    price, response time, past work, DIY repair, off-topic → a fixed reply. Then the
    known answers (`site_text.py`): greetings, towns, work or topics not on the site;
@@ -313,15 +352,15 @@ if the model states a figure or claim in a form that check recognises.
 | Dangerous content | Bot talks someone through live electrical work | DIY and emergency rules before the model, `urgent` flag, and the "phone now" line on statements and non-answers. The word lists alone are weak: see section 5 |
 | Value chain / third party | Model provider outage or change | Falls back to quoting the site; kill switch; prompt version and mode logged per turn |
 
-## 7. Turning it on (owner's decision, in this order)
+## 7. Adding the language model (owner's decision, in this order)
 
 1. Manager app serves section 2 and CORS for the site's origin.
 2. Chat service deployed with a non-development `APP_ENV` and its own key.
-3. Decide whether to use an AI model at all. The chat works without one. To use one,
-   put `GROQ_API_KEY` in the server's secret store, and first run and record
-   `run_eval.py --live` (section 5). Otherwise set `CHAT_LLM_ENABLED=false`.
-4. Site built with
-   `NEXT_PUBLIC_CHAT_ENABLED=true NEXT_PUBLIC_CHAT_URL=https://api.ramsatelec.co.za/api/website/chat npm run build:site`.
+3. `GROQ_API_KEY` in the server's secret store, after `run_eval.py --live` has been run and
+   recorded (section 5).
+4. The privacy notice says that questions go to the model provider.
+5. Site built with
+   `NEXT_PUBLIC_CHAT_URL=https://api.ramsatelec.co.za/api/website/chat npm run build:site`.
    The build refuses a URL the CSP would block.
 
 On 2026-12-17 `api.ramsatelec.co.za` was reported (by the website session, not
@@ -329,27 +368,25 @@ re-checked here) to be returning a Cloudflare tunnel error, so check that host i
 
 ## 8. Trying it on a laptop
 
-Two programs, both bound to this machine only:
+As it is on the live site, with nothing else running:
 
 ```bash
 cd frontend
-npm run chatbot        # the chat service on 127.0.0.1:8003, needs Python 3.14 as `py -3.14`
-npm run preview:site   # the exported site on http://localhost:4173
+npm run build:site && npm run preview:site   # http://localhost:4173
 ```
 
-Both are also in `.claude/launch.json` (`chatbot`, `site-export`). The service answers
-in `site_text` mode unless a Groq key is configured; set `CHAT_LLM_ENABLED=false` first
-to be certain no model is called. A preview server started before 2026-12-28 has no chat
-route and must be restarted.
-
-The export must contain the widget, which the default build leaves out:
+With a server and a model, two programs, both bound to this machine only. Build with the
+preview's own address, then start both:
 
 ```bash
-NEXT_PUBLIC_CHAT_ENABLED=true NEXT_PUBLIC_CHAT_URL=/api/website/chat npm run build:site
+NEXT_PUBLIC_CHAT_URL=/api/website/chat npm run build:site
+npm run chatbot        # the chat service on 127.0.0.1:8003, needs Python 3.14 as `py -3.14`
+npm run preview:site
 ```
 
-`/api/website/chat` exists only inside `serve-site.mjs`, which stands in for the Manager
-app. Nothing is written to `out/`, so a site built this way has **no working chat on the
-live server** unless the same path is served there. Preview settings, all optional:
-`CHATBOT_SERVICE_URL`, `INTERNAL_API_KEY` (defaults to the public development key) and
-`CHAT_PER_MINUTE` (30; reaching it looks like "not available" in the widget).
+In Git Bash set `MSYS_NO_PATHCONV=1` first, or it rewrites that address into a Windows path. The
+service answers in `site_text` mode unless a Groq key is configured; set `CHAT_LLM_ENABLED=false`
+to be certain no model is called. `/api/website/chat` exists only inside `serve-site.mjs`, which
+stands in for the Manager app, so never deploy a site built this way. Preview settings, all
+optional: `CHATBOT_SERVICE_URL`, `INTERNAL_API_KEY` (defaults to the public development key) and
+`CHAT_PER_MINUTE` (30; reaching it looks like "can't answer right now" in the widget).

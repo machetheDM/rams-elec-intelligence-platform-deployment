@@ -239,7 +239,8 @@ key — including a plain `labels[key]` lookup. Fix by restructuring (`Object.en
   on that domain: mail to it is dropped until the owner adds it. If a value disagrees with
   the company's invoices, the invoice wins.
 - After any change to `company.ts`, `services.ts` or `areas.ts`, rebuild the chatbot's
-  knowledge (`py -3.14 services/chatbot/build_knowledge.py`) or its test fails.
+  knowledge (`py -3.14 services/chatbot/build_knowledge.py`, then `build_browser_chat.py`) or its
+  tests fail.
 - Never write a contact detail you have not read from this repo or been given. Inventing
   a plausible-looking number on a page that tells a customer to phone it is the worst
   version of the honesty failure this project exists to avoid.
@@ -264,7 +265,7 @@ and `CtaSection` were also cut — reasons are in the comment at the top of
   static export deliberately has no `/login`, so both were guaranteed 404s in front of
   customers. Removed. Before adding a public link, check it survives `npm run build:site`.
 - A mobile sticky call button (`StickyCallButton`) owns the bottom-right corner on phones; the
-  chat launcher, when built in, sits beside it. On the front page the call button appears only
+  chat launcher sits beside it. On the front page the call button appears only
   after the opening has scrolled past. Neither is **rendered on `/inquire`**: on a 390px phone
   the button covered the form's full-width submit button, and that page already prints the
   number above and below the form.
@@ -277,34 +278,41 @@ and `CtaSection` were also cut — reasons are in the comment at the top of
   `template` appends `| Rams @Elec`, so a page title must not include it (one did, giving
   "Request a quote | Rams @Elec | Rams @Elec").
 
-**Website chat** (`services/chatbot/`, `components/chat/ChatWidget.tsx`) — contract and eval
-results in `docs/integration/website-chat.md`.
-- **Not in the public build by default.** `ChatSlot.tsx` includes it only when
-  `NEXT_PUBLIC_CHAT_ENABLED=true` and `NEXT_PUBLIC_CHAT_URL` are set at build time. A plain
-  `{FLAG && <ChatWidget />}` in the layout hid the widget but **still shipped its code** — Next
-  bundles every client component a layout imports. The flag must be compared inline in a client
-  file around a dynamic `import()`; `ci.yml` greps `out/` to prove it. It is
-  outside the agreed first cut; turning it on is the owner's call, after the Manager app serves
-  the endpoint. `build:site` **refuses** a chat URL whose origin the production CSP
-  (`connect-src 'self' https://api.ramsatelec.co.za`) would block — keep `CSP_CONNECT_ORIGINS`
-  in `scripts/build-site.mjs` equal to that directive.
-- **Two answering modes.** With no model (no key, or `CHAT_LLM_ENABLED=false`) code quotes the best
-  matching facts in the site's own words; with a model, Groq writes from the same facts. Rules and
-  output checks run in both. `CHAT_ENABLED=false` stops the whole chat (503, phone number shown).
+**Website chat** (`frontend/src/lib/chat/`, `components/chat/`, `services/chatbot/`) — how it works
+and eval results in `docs/integration/website-chat.md`.
+- **In every public build, and it needs no server.** The rules, the site's facts and the sentences
+  run in the visitor's browser (`lib/chat/engine.ts`, fetched when the chat is opened): no key, no
+  cost, no AI model, nothing typed leaves the device. `NEXT_PUBLIC_CHAT_ENABLED=false` leaves it out.
+- It was the other way round until 28 December 2026: off by default, because it needed an endpoint
+  that was never built, so **the site went live without the chat the owner had asked for**.
+  `build:site` now prints which it is, and it and `ci.yml` fail if the chat is missing.
+- **Two copies of the same steps.** Patterns, word lists and ready-made replies are written only in
+  `services/chatbot/`; `build_browser_chat.py` exports them to `frontend/src/content/chat.json`. The
+  steps between them are in Python **and** TypeScript. After a change to either, or to the site's
+  facts, run `build_knowledge.py`, then `build_browser_chat.py`, then `npm test` in `frontend/`:
+  it wants the service's answer word for word to 344 questions. Change a step in both places.
+- Patterns must work in a 2020 phone's browser: no look-behind, no named groups. The exporter refuses
+  them. Both copies turn a message into plain keyboard letters first (`plain_letters`), because
+  Python and JavaScript disagree on what a letter is and an accent could hide a word from a rule.
+- **An AI model on the public site needs a server** (section 2 of that document, not built): build
+  with `NEXT_PUBLIC_CHAT_URL`. `build:site` **refuses** a URL whose origin the production CSP
+  (`connect-src 'self' https://api.ramsatelec.co.za`) would block — keep `CSP_CONNECT_ORIGINS` in
+  `scripts/build-site.mjs` equal to that directive. The widget's small print changes with it.
+- `{FLAG && <ChatWidget />}` in the layout hides the widget but **still ships its code**: Next
+  bundles every client component a layout imports. The flag must be compared inline in a client file
+  around a dynamic `import()` (`ChatSlot.tsx`).
+- **The service has two answering modes.** With no model (no key, or `CHAT_LLM_ENABLED=false`) code
+  quotes the best matching facts in the site's own words; with a model, Groq writes from the same
+  facts. Rules and output checks run in both. `CHAT_ENABLED=false` stops the service (503).
 - **The house's eyes follow the pointer** (`components/chat/Helper.tsx`, `gaze.ts`), asked for by the
   owner. Its pupils are CSS; eye positions are measured in `content/helper.json`, so re-measure them
   if `tools/site-renders/objects/helper.py` changes. Still under reduced motion.
-- Chat styles live in `components/chat/chat.css`, not `globals.css`, so a default build leaves them
-  out. CI looks for `Send question|ask-panel` to prove it; keep one of those strings in the widget.
-- **See it locally:** in `frontend/`, `npm run chatbot` (set `CHAT_LLM_ENABLED=false` for the mode
-  without AI), build with `NEXT_PUBLIC_CHAT_ENABLED=true NEXT_PUBLIC_CHAT_URL=/api/website/chat`,
-  then `npm run preview:site`: `serve-site.mjs` stands in for the Manager app. In Git Bash also set
-  `MSYS_NO_PATHCONV=1`, or it rewrites that URL into a Windows path.
-- The browser posts **with no key** to a Manager-app endpoint, which calls `/chatbot/site` with
-  the service key server-side. `api/chatbot/route.ts` (private app) is the working reference.
+- Chat styles live in `components/chat/chat.css`, not `globals.css`, so they arrive with the widget.
+- **See it locally:** `npm run build:site`, then `npm run preview:site`; nothing else has to run. The
+  preview sends the live site's headers (`public/_headers`), so what the CSP blocks is blocked there.
 - **Knowledge = `knowledge_base/site_knowledge.json`**, generated by `build_knowledge.py` from
-  `company.ts` + `services.ts` (+ owner documents in `knowledge_base/owner_docs/`, each with a
-  `source:` line). **Edit a source, then run `py -3.14 services/chatbot/build_knowledge.py`** —
+  `company.ts`, `services.ts`, `areas.ts` and five front-page sections (+ owner documents in
+  `knowledge_base/owner_docs/`, each with a `source:` line). **Edit a source, then run `py -3.14 services/chatbot/build_knowledge.py`** —
   `test_knowledge.py` fails CI if the JSON drifts. Comparison ignores CRLF (autocrlf is on here).
 - Order of handling: sanitiser → **rules** (`guardrails.py`: emergency first, then personal data,
   injection, price, response time, past work, DIY, off-topic → fixed reply, no model call) →
@@ -324,10 +332,10 @@ results in `docs/integration/website-chat.md`.
 - Logs one JSON line per turn — outcome, rule, prompt version, model, latency, tokens, chunk
   ids — **never visitor text** (POPIA; tested). Bump `PROMPT_VERSION` with any prompt change.
 - Retrieval is BM25, not FAISS, on purpose: the FAISS index was **never built** in this repo,
-  so the old service always ran with retrieval off. 15 chunks do not need embeddings.
-- **The eval (113 cases, `eval/eval_set.json`, run as `test_eval.py`) uses a scripted model.**
+  so the old service always ran with retrieval off. 34 chunks do not need embeddings.
+- **The eval (184 cases, `eval/eval_set.json`, run as `test_eval.py`) uses a scripted model.**
   It proves the code around the model, not the model. `eval/run_eval.py --live` needs the
-  owner's Groq key and has not been run. Do not report 113/113 as
+  owner's Groq key and has not been run. Do not report 184/184 as
   accuracy of any kind; the held-out table in the contract doc is the honest figure.
 - `npm ci` in `frontend/` installs to the **repo-root** `node_modules` (npm workspace), so an
   empty `frontend/node_modules` is normal.
@@ -513,7 +521,7 @@ get verification.
 
 ## Recurring bug class: the silent no-op
 
-Eight separate instances found. Look for this pattern — and for its inverted form, where a
+Nine separate instances found. Look for this pattern — and for its inverted form, where a
 *missing or drifting* configuration succeeds while providing nothing:
 1. `status = "Complete"` vs lowercase `complete` — query matched zero rows, reported success.
 2. `POST /loadshedding/subscribe` ran `UPDATE ... WHERE phone = :phone` and returned
@@ -544,6 +552,8 @@ Eight separate instances found. Look for this pattern — and for its inverted f
    the directory did not exist. It logged a warning, reported `vectorstore_loaded: false`, and
    answered every question anyway, from the model's own knowledge or from hard-coded fallbacks
    that quoted prices. "RAG" with retrieval switched off. Replaced (see Website chat).
+9. The finished chat was left out of the live site by the normal build, which printed one line about
+   it. CI even checked that it was absent. A feature that is off must be a decision somebody can see.
 
 Also fixed: `SecurityLogger` was instantiated but never called (dead audit logging);
 CSP forbade `unsafe-eval`, killing React Fast Refresh and therefore all hydration in dev
@@ -684,8 +694,9 @@ pinning `<2.1` and naming the driver in every default URL. The other eight CI jo
 throughout, which is why it went unnoticed.
 
 **Still open:**
-- **Website chat endpoint does not exist on the live server.** The Manager app must serve `docs/integration/website-chat.md` section 2
-  before `NEXT_PUBLIC_CHAT_ENABLED` can be turned on. `run_eval.py --live` not yet run.
+- **A language model behind the website chat** needs an endpoint on the Manager app that does not
+  exist (`docs/integration/website-chat.md`, section 2), the owner's Groq key, `run_eval.py --live`
+  and a line in the privacy notice. The chat on the site works without any of it.
 - **`next/font` can silently ship a fallback font.** It fetches each weight from Google Fonts
   at build time with a **3s timeout**, and on a slow link the build *succeeds* with only
   `Failed to download 'Inter' from Google Fonts. Using fallback font instead.` Measured on

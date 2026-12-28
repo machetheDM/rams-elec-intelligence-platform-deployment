@@ -9,6 +9,7 @@
     "preview:site": "node scripts/serve-site.mjs",
     "chatbot": "py -3.14 -m uvicorn main:app --app-dir ../services/chatbot --host 127.0.0.1 --port 8003",
     "start": "next start",
+    "test": "node --no-warnings --import ./tests/alias.mjs --test \"tests/*.test.ts\"",
     "db:generate": "prisma generate --schema=../packages/db/prisma/schema.prisma"
   },
   "dependencies": {

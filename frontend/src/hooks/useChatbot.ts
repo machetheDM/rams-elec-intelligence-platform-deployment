@@ -4,15 +4,15 @@
  * Headless chat state hook — state management only, zero markup.
  *
  * Any chat UI can consume `messages` / `sending` / `sendMessage` without this
- * file changing. Pairs with `@/lib/api/chatbot`, which does the fetch.
+ * file changing. Pairs with `@/lib/api/chatbot`, which finds the answer.
  *
  * Two rules live here rather than in a component, so no UI can forget them:
  *
  *  1. Only questions that got a real answer are sent back as context. A turn
  *     that was refused (an injection attempt, or a message carrying a phone
- *     number) never leaves the browser again.
- *  2. When the service is unavailable, the words shown are written here from
- *     lib/company.ts, not taken from the server — so the phone number on the
+ *     number) is never used again.
+ *  2. When there is no answer to show, the words are written here from
+ *     lib/company.ts, not taken from a server — so the phone number on the
  *     failure path is always the real one.
  *
  * Nothing is persisted: no localStorage, no cookies. The conversation lives as
@@ -22,12 +22,7 @@
 import { useCallback, useRef, useState } from "react";
 
 import { PHONE_DISPLAY } from "@/lib/company";
-import {
-  MAX_HISTORY,
-  sendChatMessage,
-  type ChatSource,
-  type ReplyKind,
-} from "@/lib/api/chatbot";
+import { MAX_HISTORY, type Ask, type ChatSource, type ReplyKind } from "@/lib/api/chatbot";
 
 export type DisplayKind = ReplyKind | "unavailable" | "greeting";
 
@@ -48,11 +43,11 @@ export interface UseChatbotResult {
 const SHORTEST_WAIT_MS = 600;
 
 export const UNAVAILABLE_TEXT =
-  `I can't answer right now, because the service behind me isn't available. ` +
-  `Please phone us on ${PHONE_DISPLAY}, or ask for a quote on this site.`;
+  `I can't answer right now. Please phone us on ${PHONE_DISPLAY}, or ask for a quote on this site.`;
 
+/** `ask` must be the same function on every render: make it once, outside the component. */
 export function useChatbot(
-  endpoint: string,
+  ask: Ask,
   initialMessages: ChatDisplayMessage[] = [],
 ): UseChatbotResult {
   const [messages, setMessages] = useState<ChatDisplayMessage[]>(initialMessages);
@@ -70,7 +65,7 @@ export function useChatbot(
       setSending(true);
 
       const [result] = await Promise.all([
-        sendChatMessage(endpoint, question, answered.current.slice(-MAX_HISTORY)),
+        ask(question, answered.current.slice(-MAX_HISTORY)),
         new Promise((done) => setTimeout(done, SHORTEST_WAIT_MS)),
       ]);
 
@@ -95,7 +90,7 @@ export function useChatbot(
       }
       setSending(false);
     },
-    [endpoint, sending],
+    [ask, sending],
   );
 
   return { messages, sending, sendMessage };

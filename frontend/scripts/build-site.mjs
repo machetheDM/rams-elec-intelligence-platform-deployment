@@ -19,7 +19,7 @@
  */
 
 import { spawnSync } from "node:child_process";
-import { readdirSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join } from "node:path";
 
@@ -41,20 +41,20 @@ const FORBIDDEN = [
 const REQUIRED = ["index.html", "404.html"];
 
 // ---------------------------------------------------------------------------
-// The chat widget: off unless asked for, and never pointed somewhere the
-// production CSP would block.
+// The chat widget: in every build unless it is turned off, and never pointed
+// somewhere the production CSP would block.
 // ---------------------------------------------------------------------------
-// The server sends `connect-src 'self' https://api.ramsatelec.co.za` (contract
-// section 3, Manager app repo). A widget built against any other origin would
-// ship, open, and fail every question in the visitor's browser -- a silent
-// no-op this check turns into a failed build. Keep this list equal to that
-// directive.
+// Normally there is no address: the chat answers in the visitor's browser. If a
+// build does name a server, the site's headers only allow these origins
+// (public/_headers, connect-src). A widget built against any other one would
+// ship, open, and fail every question -- a silent no-op this check turns into a
+// failed build. Keep this list equal to that directive.
 const CSP_CONNECT_ORIGINS = ["https://api.ramsatelec.co.za"];
 
-const chatOn = process.env.NEXT_PUBLIC_CHAT_ENABLED === "true";
+const chatOn = process.env.NEXT_PUBLIC_CHAT_ENABLED !== "false";
 const chatUrl = process.env.NEXT_PUBLIC_CHAT_URL ?? "";
 
-if (chatOn) {
+if (chatOn && chatUrl) {
   let allowed = false;
   if (chatUrl.startsWith("/") && !chatUrl.startsWith("//")) {
     allowed = true; // same origin: 'self'
@@ -67,15 +67,18 @@ if (chatOn) {
   }
   if (!allowed) {
     console.error(
-      `  FAIL  NEXT_PUBLIC_CHAT_ENABLED=true but NEXT_PUBLIC_CHAT_URL is ${JSON.stringify(chatUrl)}.\n` +
+      `  FAIL  NEXT_PUBLIC_CHAT_URL is ${JSON.stringify(chatUrl)}.\n` +
         `        The served CSP only lets the browser connect to 'self' and ${CSP_CONNECT_ORIGINS.join(", ")}.`,
     );
     process.exit(1);
   }
-  console.log(`  chat widget: ON -> ${chatUrl}`);
-} else {
-  console.log("  chat widget: OFF (NEXT_PUBLIC_CHAT_ENABLED is not \"true\") -- not in this build");
 }
+const chatIs = !chatOn
+  ? "OFF, because NEXT_PUBLIC_CHAT_ENABLED=false"
+  : chatUrl
+    ? `on, asking ${chatUrl}`
+    : "on, answering in the visitor's browser";
+console.log(`  chat widget: ${chatIs}`);
 
 // Resolve Next's CLI and run it on this Node. Passing an args array with
 // shell:true raises Node's DEP0190 (the args are concatenated, not escaped).
@@ -116,6 +119,26 @@ for (const file of REQUIRED) {
   }
 }
 
+// The chat was once left out of the live site and the build said so in one line nobody
+// read. So this looks for it in the files themselves. "Send question" is a
+// label in the widget; the other is part of a sentence only the engine has (without the
+// apostrophe before it, which the bundler rewrites).
+const scripts = readdirSync(join(OUT, "_next", "static"), { recursive: true, withFileTypes: true })
+  .filter((file) => file.isFile() && file.name.endsWith(".js"))
+  // eslint-disable-next-line security/detect-non-literal-fs-filename -- files this build just wrote
+  .map((file) => readFileSync(join(file.parentPath ?? file.path, file.name), "utf8"));
+const ships = (text) => scripts.some((script) => script.includes(text));
+const chatParts = [
+  ["the chat widget", chatOn, "Send question"],
+  ["the chat's answers", chatOn && !chatUrl, "have that on this site"],
+];
+for (const [what, expected, text] of chatParts) {
+  if (ships(text) !== expected) {
+    console.error(`  FAIL  ${what} ${expected ? "should be in this build and is not" : "should not be in this build and is"}`);
+    failed = true;
+  }
+}
+
 if (failed) {
   console.error(
     "\nA public route is probably named page.tsx instead of page.site.tsx,\n" +
@@ -125,5 +148,5 @@ if (failed) {
 }
 
 console.log(
-  `\n  out/ verified: none of ${FORBIDDEN.length} private paths present, ${REQUIRED.join(" and ")} present.`,
+  `\n  out/ verified: none of ${FORBIDDEN.length} private paths present, ${REQUIRED.join(" and ")} present, chat widget ${chatIs}.`,
 );

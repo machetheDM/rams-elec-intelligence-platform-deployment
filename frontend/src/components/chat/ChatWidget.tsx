@@ -6,7 +6,7 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 
 import { STEPPED_ASIDE, useFloating } from "@/components/layout/StickyCallButton";
 import { useChatbot, type ChatDisplayMessage } from "@/hooks/useChatbot";
-import { CHAT_URL, MAX_QUESTION_CHARS } from "@/lib/api/chatbot";
+import { askHere, askServer, CHAT_URL, getReady, MAX_QUESTION_CHARS } from "@/lib/api/chatbot";
 import { PHONE_DISPLAY, PHONE_HREF } from "@/lib/company";
 
 import { wake, type Aim } from "./gaze";
@@ -14,11 +14,9 @@ import Helper from "./Helper";
 import "./chat.css";
 
 /**
- * "Ask us" — the public site's floating chat. Presentation only; state and
- * transport live in useChatbot and lib/api/chatbot.
- *
- * NOT IN THE PUBLIC BUILD BY DEFAULT. ChatSlot includes it only when the build
- * sets NEXT_PUBLIC_CHAT_ENABLED=true and a NEXT_PUBLIC_CHAT_URL. See docs/integration/website-chat.md.
+ * "Ask us" — the public site's floating chat. Presentation only: state lives in
+ * useChatbot, and the answers come from lib/chat/engine.ts, in this browser. It is in
+ * every build unless NEXT_PUBLIC_CHAT_ENABLED=false (ChatSlot.tsx).
  *
  * Interaction patterns, studied on another site's widget and rebuilt here
  * from scratch (no code, text or artwork copied):
@@ -35,14 +33,20 @@ import "./chat.css";
  *
  * One pattern deliberately NOT borrowed: that widget asks visitors to sign in
  * with an email or Google account before it answers. This one asks for no
- * details. Our service stores no questions, but they may go to an outside model
- * provider, so the footer says that rather than "nothing is stored". The wording
- * is also true when the service only quotes the site and no AI is used. A quote
- * goes through /inquire, which carries the consent wording.
+ * details, and what is typed here is neither sent nor kept: the footer says so. A
+ * build with a CHAT_URL sends questions to a server that may use an outside AI
+ * service, so there the footer says that instead. A quote goes through /inquire,
+ * which carries the consent wording.
  *
  * Every reply is rendered as plain text. Links and the phone number in the UI
  * come from lib/company.ts, never from the server's reply.
  */
+
+const ask = CHAT_URL ? askServer(CHAT_URL) : askHere;
+
+const SMALL_PRINT = CHAT_URL
+  ? "Answers can be wrong, so check with us. Your question may go to an outside AI service: no personal details, please."
+  : "Automatic answers, so check with us. What you type stays on this device.";
 
 /** Questions the knowledge base can answer — test_knowledge.py checks each one. */
 const SUGGESTIONS = [
@@ -140,7 +144,7 @@ export default function ChatWidget() {
   const [open, setOpen] = useState(false);
   const [used, setUsed] = useState(false);
   const [input, setInput] = useState("");
-  const { messages, sending, sendMessage } = useChatbot(CHAT_URL, [GREETING]);
+  const { messages, sending, sendMessage } = useChatbot(ask, [GREETING]);
   const { place, pastOpening, aside } = useFloating(usePathname());
 
   const headingId = useId();
@@ -175,6 +179,7 @@ export default function ChatWidget() {
 
   useEffect(() => {
     if (open) {
+      if (!CHAT_URL) getReady();
       setUsed(true);
       takeFocus();
       return;
@@ -368,10 +373,7 @@ export default function ChatWidget() {
                 {PHONE_DISPLAY}
               </a>
             </p>
-            <p className="ask-note text-soft">
-              Answers can be wrong, so check with us. Your question may go to an outside AI service: no personal
-              details, please.
-            </p>
+            <p className="ask-note text-soft">{SMALL_PRINT}</p>
           </form>
         </section>
       )}

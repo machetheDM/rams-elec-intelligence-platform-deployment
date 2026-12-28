@@ -144,6 +144,8 @@ class KnowledgeBase:
 
     def __init__(self, data: dict):
         self.facts: dict = data["facts"]
+        #: Which province a place is in: see places.py.
+        self.places: dict[str, list[str]] = data["places"]
         self.chunks: list[Chunk] = [
             Chunk(
                 c["id"],

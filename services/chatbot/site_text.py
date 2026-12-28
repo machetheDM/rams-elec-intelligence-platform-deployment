@@ -26,6 +26,12 @@ WHAT KEEPS IT HONEST
   don't have that". It never picks the least bad match.
 - main.py runs guardrails.check_output on the result, exactly as it does on a
   model's reply.
+
+THE WEBSITE HAS A COPY. The public site has no server, so there the visitor's own
+browser does this (frontend/src/lib/chat/engine.ts). The patterns, word lists and
+ready-made replies are written here only: build_browser_chat.py hands them over as
+data. The steps between them are written twice, and frontend/tests/chat.test.ts fails
+if the two ever answer a question differently. Change a step here, change it there.
 """
 
 from __future__ import annotations
@@ -347,66 +353,97 @@ _BRANCH = _rx(
 )
 
 
-def known_reply(raw: str, kb: KnowledgeBase, places: Places) -> Reply | None:
-    """Rules that answer before retrieval and before any model, in both modes."""
+def small_talk(kb: KnowledgeBase) -> dict[str, Reply]:
     phone = kb.facts["phone"]
-    q = read(raw, kb)
-
-    if not q.text:
-        return Reply(
+    return {
+        "hello": Reply(
             "Hello. You can ask me what work we do, which towns we come to, when we "
             "are open, or how to get a quote. What do you need?",
             reason="greeting",
-        )
-    if _THANKS.search(q.text):
-        return Reply(
+        ),
+        "thanks": Reply(
             f"You're welcome. If you need anything else, ask here or phone us on {phone}.",
             reason="thanks",
-        )
-    if _HELP.search(q.text):
-        return Reply(
+        ),
+        "help": Reply(
             "Yes, ask me about our work: what we install and repair, which towns we "
             "come to, when we are open, or how to get a quote.",
             reason="greeting",
-        )
-    if _IDENTITY.search(q.text):
-        return Reply(
+        ),
+        "identity": Reply(
             "I'm an automated assistant, not a person. I answer from what is "
             f"published on this site. To speak to one of our people, phone {phone}.",
             reason="identity",
-        )
-
-    if _COMPLAINT.search(q.text):
-        return Reply(
+        ),
+        "complaint": Reply(
             "I'm sorry about that. A person should deal with it, not this chat. Please "
             f"phone us on {phone}, or send an enquiry at /inquire.",
             kind="no_answer",
             reason="complaint",
-            needs_safety_net=bool(_topics(q)),
-        )
+        ),
+    }
 
+
+def not_listed(kb: KnowledgeBase) -> list[tuple[re.Pattern, Reply]]:
+    """Work that is not on the site, and what is said about it."""
+    out = []
     for rx, subject, related in _NOT_LISTED:
-        if rx.search(q.text):
-            text = f"{subject} not on the list of services on this site."
-            chunk = kb.by_id(related) if related else None
-            if chunk is not None:
-                text += f" For {_first_lower(chunk.title)}, {_first_lower(_overview(chunk))}"
-            return Reply(
-                f"{text} Phone us on {phone} to ask, or send an enquiry at /inquire.",
-                (chunk.id,) if chunk is not None else (),
-                kind="no_answer",
-                reason="not_listed",
-                needs_safety_net=reads_as_statement(q.text),
+        text = f"{subject} not on the list of services on this site."
+        chunk = kb.by_id(related) if related else None
+        if chunk is not None:
+            text += (
+                f" For {_first_lower(chunk.title)}, {_first_lower(_overview(chunk))}"
             )
-    for rx, topic in _SILENT:
-        if rx.search(q.text):
-            return Reply(
+        reply = Reply(
+            f"{text} Phone us on {kb.facts['phone']} to ask, or send an enquiry at "
+            "/inquire.",
+            (chunk.id,) if chunk is not None else (),
+            kind="no_answer",
+            reason="not_listed",
+        )
+        out.append((rx, reply))
+    return out
+
+
+def silent(kb: KnowledgeBase) -> list[tuple[re.Pattern, Reply]]:
+    """Topics the site is silent about, and what is said about them."""
+    return [
+        (
+            rx,
+            Reply(
                 f"This site doesn't say anything about {topic}, so I'd rather not "
-                f"guess. Please phone us on {phone}, or send an enquiry at /inquire.",
+                f"guess. Please phone us on {kb.facts['phone']}, or send an enquiry at "
+                "/inquire.",
                 kind="no_answer",
                 reason="not_on_site",
-                needs_safety_net=q.may_be_a_fault,
-            )
+            ),
+        )
+        for rx, topic in _SILENT
+    ]
+
+
+def known_reply(raw: str, kb: KnowledgeBase, places: Places) -> Reply | None:
+    """Rules that answer before retrieval and before any model, in both modes."""
+    q = read(raw, kb)
+    talk = small_talk(kb)
+
+    if not q.text:
+        return talk["hello"]
+    if _THANKS.search(q.text):
+        return talk["thanks"]
+    if _HELP.search(q.text):
+        return talk["help"]
+    if _IDENTITY.search(q.text):
+        return talk["identity"]
+    if _COMPLAINT.search(q.text):
+        return replace(talk["complaint"], needs_safety_net=bool(_topics(q)))
+
+    for rx, reply in not_listed(kb):
+        if rx.search(q.text):
+            return replace(reply, needs_safety_net=reads_as_statement(q.text))
+    for rx, reply in silent(kb):
+        if rx.search(q.text):
+            return replace(reply, needs_safety_net=q.may_be_a_fault)
 
     found, rest = places.find(q.text, kb.vocabulary.known)
     # "What areas in Limpopo do you cover?" wants the list of areas, not a yes.
@@ -507,7 +544,7 @@ _DAY = re.compile(rf"\b({'|'.join(_DAYS)})s?\b")
 _WEEKEND = re.compile(r"\bweek ?ends?\b")
 _HOURS = _rx(
     r"\b(open|opens|opening|close|closes|closed|closing|trading)\b",
-    r"(?<!how many )\bhours\b",
+    r"^(?!.*\bhow many hours\b).*\bhours\b",
     r"\b(which|what) days\b",
     r"\bwhat time do you (start|begin|finish|stop|knock off|work)\b",
 )
@@ -617,96 +654,122 @@ def _hours(q: Question, kb: KnowledgeBase) -> Reply | None:
     return Reply(text, ("company.hours",))
 
 
+_HOW_TO_QUOTE = _rx(r"\b(how|where|who)\b.{0,40}\b(quot(e|es|ation|ations)|estimate)\b")
+_HOW_MUCH = _rx(r"\b(much|cost|price|charge|free|long|soon|rate|fee)")
+
+
 def how_to_get_a_quote(raw: str, kb: KnowledgeBase) -> Reply | None:
     """ "How do I get a quote?" is a question about the process, not about a price."""
     q = read(raw, kb)
-    if not re.search(
-        r"\b(how|where|who)\b.{0,40}\b(quot(e|es|ation|ations)|estimate)\b", q.text
-    ) or re.search(r"\b(much|cost|price|charge|free|long|soon|rate|fee)", q.text):
+    if not _HOW_TO_QUOTE.search(q.text) or _HOW_MUCH.search(q.text):
         return None
-    return Reply(
-        f"Use the enquiry form at /inquire, or phone us on {kb.facts['phone']}. "
-        + _sentence(kb, "site.process", "Someone from our team")
-        + " "
-        + _sentence(kb, "company.promises", "You see the quote"),
-        ("site.quote", "site.process"),
-    )
+    return company_replies(kb)["how_to_quote"]
+
+
+def company_replies(kb: KnowledgeBase) -> dict[str, Reply]:
+    """The answers about the company that do not depend on how it was asked."""
+    facts = kb.facts
+    phone, email = facts["phone"], facts["email"]
+    licensed = _sentence(kb, "company.promises", "We are master licensed")
+    qualified = _sentence(kb, "site.process", "Qualified people")
+    written = "service.refrigeration.process"
+    since = Reply(kb.by_id("company.since").lines[0], ("company.since",))
+    steps = kb.by_id("site.process").lines
+    return {
+        "how_to_quote": Reply(
+            f"Use the enquiry form at /inquire, or phone us on {phone}. "
+            + _sentence(kb, "site.process", "Someone from our team")
+            + " "
+            + _sentence(kb, "company.promises", "You see the quote"),
+            ("site.quote", "site.process"),
+        ),
+        "email": Reply(
+            f"Our email address is {email}. You can also phone us on {phone}.",
+            ("company.contact",),
+        ),
+        "whatsapp": Reply(
+            f"This site doesn't list a WhatsApp number. Our phone number is {phone}, "
+            f"and our email address is {email}.",
+            ("company.contact",),
+        ),
+        "address": Reply(
+            f"We are at {facts['address']}. {facts['everywhere']}",
+            ("company.address", "company.areas"),
+        ),
+        "since": since,
+        "who_for": since,
+        "insured": Reply(licensed, ("company.promises",)),
+        "qualified": Reply(
+            f"{qualified} {licensed}", ("site.process", "company.promises")
+        ),
+        "written": Reply(
+            _sentence(kb, written, "You get a written quote")
+            + f" To ask for one, use the enquiry form at /inquire or phone {phone}.",
+            (written,),
+        ),
+        "tested": Reply(qualified, ("site.process",)),
+        "process": Reply(" ".join(steps), ("site.process",)),
+        # "What happens after I send the form?" starts at the second step.
+        "process_sent": Reply(" ".join(steps[1:]), ("site.process",)),
+        "safety": Reply(
+            _sentence(kb, "company.promises", "Every installation"),
+            ("company.promises",),
+        ),
+        "area": Reply(
+            " ".join(kb.by_id("company.areas").lines)
+            + " Tell me your town and I can check it.",
+            ("company.areas",),
+        ),
+        "what_do": Reply(
+            f"We do {_first_lower(facts['what_we_do'])} Ask me about any of them.",
+            ("company.since",),
+        ),
+        "contact": Reply(
+            f"You can phone us on {phone} or email {email}.", ("company.contact",)
+        ),
+    }
 
 
 def _about_the_company(q: Question, kb: KnowledgeBase) -> Reply | None:
-    facts, topics = kb.facts, _topics(q)
-    licensed = _sentence(kb, "company.promises", "We are master licensed")
-    qualified = _sentence(kb, "site.process", "Qualified people")
+    topics, replies = _topics(q), company_replies(kb)
 
     if not topics:
         hours = _hours(q, kb)
         if hours is not None:
             return hours
     if _EMAIL.search(q.text):
-        return Reply(
-            f"Our email address is {facts['email']}. You can also phone us on "
-            f"{facts['phone']}.",
-            ("company.contact",),
-        )
+        return replies["email"]
     if "whatsapp" in q.text:
-        return Reply(
-            f"This site doesn't list a WhatsApp number. Our phone number is "
-            f"{facts['phone']}, and our email address is {facts['email']}.",
-            ("company.contact",),
-        )
+        return replies["whatsapp"]
     if not topics and _ADDRESS.search(q.text):
-        return Reply(
-            f"We are at {facts['address']}. {facts['everywhere']}",
-            ("company.address", "company.areas"),
-        )
+        return replies["address"]
     if _SINCE.search(q.text):
-        return Reply(kb.by_id("company.since").lines[0], ("company.since",))
+        return replies["since"]
     if _INSURED.search(q.text):
-        return Reply(licensed, ("company.promises",))
+        return replies["insured"]
     if _QUALIFIED.search(q.text):
-        return Reply(f"{qualified} {licensed}", ("site.process", "company.promises"))
+        return replies["qualified"]
     if _WRITING.search(q.text):
-        written = "service.refrigeration.process"
-        return Reply(
-            _sentence(kb, written, "You get a written quote")
-            + f" To ask for one, use the enquiry form at /inquire or phone {facts['phone']}.",
-            (written,),
-        )
+        return replies["written"]
     if _TESTED.search(q.text):
-        return Reply(qualified, ("site.process",))
+        return replies["tested"]
     if _PROCESS.search(q.text):
         if topics:
             chunk = kb.by_id(f"{topics[0]}.process")
             return Reply(" ".join(chunk.lines), (chunk.id,))
-        lines = kb.by_id("site.process").lines
-        return Reply(
-            " ".join(lines[1:] if _SENT.search(q.text) else lines), ("site.process",)
-        )
+        return replies["process_sent" if _SENT.search(q.text) else "process"]
     if topics:
         return None
     if _SAFETY.search(q.text):
-        return Reply(
-            _sentence(kb, "company.promises", "Every installation"),
-            ("company.promises",),
-        )
+        return replies["safety"]
     if _WHO_FOR.search(q.text):
-        return Reply(kb.by_id("company.since").lines[0], ("company.since",))
+        return replies["who_for"]
     if _AREA.search(q.text):
-        return Reply(
-            " ".join(kb.by_id("company.areas").lines)
-            + " Tell me your town and I can check it.",
-            ("company.areas",),
-        )
+        return replies["area"]
     if _WHAT_DO.search(q.text):
-        return Reply(
-            f"We do {_first_lower(facts['what_we_do'])} Ask me about any of them.",
-            ("company.since",),
-        )
+        return replies["what_do"]
     if _CONTACT.search(q.text):
-        return Reply(
-            f"You can phone us on {facts['phone']} or email {facts['email']}.",
-            ("company.contact",),
-        )
+        return replies["contact"]
     return None
 
 
@@ -780,6 +843,25 @@ def _topics(q: Question) -> list[str]:
     return [service for service in _ORDER if service in ids]
 
 
+def size_line(chunk: Chunk, kb: KnowledgeBase) -> tuple[str, str] | None:
+    """What the site says about sizing one of these, and where it says it."""
+    if chunk.id == "service.refrigeration":
+        box = "coldroom.an-insulated-box"
+        return _sentence(kb, box, "We size a new room"), box
+    steps = kb.by_id(f"{chunk.id}.process")
+    return next(((ln, steps.id) for ln in steps.lines if "recommend" in ln), None)
+
+
+def front_page_answers(kb: KnowledgeBase) -> dict[str, Chunk]:
+    """Questions the front page already answers, by what they are about."""
+    return {
+        "kitchen": _front_page_answer(kb, "our-oven"),
+        "emergency": _front_page_answer(kb, "the-power"),
+        "certificate": _front_page_answer(kb, "who-can-test"),
+        "loadshedding": _front_page_answer(kb, "what-will-still-run"),
+    }
+
+
 def _said_about(chunk: Chunk, kb: KnowledgeBase) -> set[str]:
     """Every word the site uses about a service, on /services and the front page."""
     said: set[str] = set()
@@ -806,13 +888,9 @@ def _about_a_service(q: Question, kb: KnowledgeBase, lead: bool = True) -> Reply
         return Reply(f"{text} {_if_not(facts)}", tuple(both))
 
     if _SIZE.search(q.text):
-        if chunk.id == "service.refrigeration":
-            box = "coldroom.an-insulated-box"
-            return Reply(f"{_sentence(kb, box, 'We size a new room')} {quote}", (box,))
-        steps = kb.by_id(f"{chunk.id}.process")
-        for line in steps.lines:
-            if "recommend" in line:
-                return Reply(f"{line} {quote}", (steps.id,))
+        size = size_line(chunk, kb)
+        if size is not None:
+            return Reply(f"{size[0]} {quote}", (size[1],))
     # What a part of a cold room does: the page's own explanation, by retrieval.
     if chunk.id == "service.refrigeration" and _PART.search(q.text) and not q.yes_no:
         part = kb.search(q.text, k=1, prefix="coldroom.")
@@ -828,20 +906,28 @@ def _about_a_service(q: Question, kb: KnowledgeBase, lead: bool = True) -> Reply
     return Reply(f"{opening}{body} {quote if covered else _if_not(facts)}", sources)
 
 
+def summary_says(chunk: Chunk) -> set[str]:
+    """The words the one-line description covers, if it is a sentence of its own."""
+    if not chunk.summary.startswith("We "):
+        return set()
+    return expand(tokenize(chunk.summary)) | _EVERYDAY
+
+
 def _service_body(
     q: Question, content: set[str], chunk: Chunk, kb: KnowledgeBase
 ) -> tuple[str, tuple[str, ...]]:
     # Where the front page already answers the question, use its answer.
-    page = None
+    about = None
     if chunk.id == "service.kitchen-equipment":
-        page = _front_page_answer(kb, "our-oven")
+        about = "kitchen"
     elif chunk.id == "service.emergency":
-        page = _front_page_answer(kb, "the-power")
+        about = "emergency"
     elif chunk.id == "service.electrical" and stem("certificate") in content:
-        page = _front_page_answer(kb, "who-can-test")
+        about = "certificate"
     elif stem("loadshedding") in content and stem("generator") not in content:
-        page = _front_page_answer(kb, "what-will-still-run")
-    if page is not None:
+        about = "loadshedding"
+    if about is not None:
+        page = front_page_answers(kb)[about]
         return page.lines[0], (chunk.id, page.id)
 
     # Otherwise quote the entries of the service's list that the question touches.
@@ -850,10 +936,7 @@ def _service_body(
     if re.search(r"\b(broken|broke|problems?|faulty?|stopped)\b", q.text):
         wanted.add(stem("repair"))
     matches = [len(wanted & set(tokenize(line))) for line in chunk.lines]
-    in_one_line = (
-        chunk.summary.startswith("We ")
-        and content <= expand(tokenize(chunk.summary)) | _EVERYDAY
-    )
+    in_one_line = content <= summary_says(chunk)
     if not any(matches) or in_one_line:
         return _overview(chunk), (chunk.id,)
     best = [ln for ln, n in zip(chunk.lines, matches) if n == max(matches)][:2]

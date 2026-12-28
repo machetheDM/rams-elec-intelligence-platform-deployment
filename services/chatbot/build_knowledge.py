@@ -19,6 +19,7 @@ out of the files the site renders from:
   frontend/src/lib/company.ts    contact details, address, hours, SINCE
   frontend/src/lib/services.ts   services, scope, how a job runs
   frontend/src/lib/areas.ts      the towns, by district
+  frontend/src/content/places.json  which province a place is in (geography, not a claim)
   frontend/src/components/home/
     AreaSection.tsx              "every town in Limpopo", "Pretoria only"
     AboutSection.tsx             what the company promises, who it works for
@@ -67,6 +68,7 @@ REPO_ROOT = SERVICE_DIR.parent.parent
 COMPANY_TS = REPO_ROOT / "frontend" / "src" / "lib" / "company.ts"
 SERVICES_TS = REPO_ROOT / "frontend" / "src" / "lib" / "services.ts"
 AREAS_TS = REPO_ROOT / "frontend" / "src" / "lib" / "areas.ts"
+PLACES_JSON = REPO_ROOT / "frontend" / "src" / "content" / "places.json"
 HOME_DIR = REPO_ROOT / "frontend" / "src" / "components" / "home"
 ABOUT_TSX = HOME_DIR / "AboutSection.tsx"
 AREA_TSX = HOME_DIR / "AreaSection.tsx"
@@ -529,6 +531,7 @@ def build() -> dict:
             ),
         },
         "chunks": chunks,
+        "places": json.loads(PLACES_JSON.read_text(encoding="utf-8")),
     }
 
 

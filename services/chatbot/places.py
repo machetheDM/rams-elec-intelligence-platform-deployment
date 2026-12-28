@@ -7,11 +7,17 @@ The company's facts come from the knowledge base (areas.ts, AreaSection.tsx,
 AboutSection.tsx): its teams go to every town and city in Limpopo and, in Gauteng,
 to Pretoria only. The towns the site names are read from there too.
 
-The lists below are plain geography: which province a place is in, and older or
-other names for the same town. They are what lets "every town in Limpopo" cover
-Zebediela, which the site does not name, and lets Sandton get an honest no. They
-are not a list of places anybody has been to. If a place is in neither, the reply
-is the rule itself ("every town in Limpopo, and Pretoria") and the phone number.
+The lists are plain geography: which province a place is in, and older or other
+names for the same town. They are what lets "every town in Limpopo" cover Zebediela,
+which the site does not name, and lets Sandton get an honest no. They are not a list
+of places anybody has been to. If a place is in neither, the reply is the rule itself
+("every town in Limpopo, and Pretoria") and the phone number.
+
+They live in frontend/src/content/places.json, because the website answers the same
+question, and reach this service through site_knowledge.json (build_knowledge.py).
+"pretoria" there means Pretoria under other names, or a part of it people name on its
+own. The site says "Pretoria", not where its edge is, so those get "we work in
+Pretoria, phone to check".
 
 Left out on purpose, because they are ordinary words or names in a question:
 Springs, George, Welkom, Nigel, Alexandra, Nobody, Settlers, Radium.
@@ -24,56 +30,6 @@ from dataclasses import dataclass
 
 from vocabulary import closest
 
-LIMPOPO = """
-    Pietersburg|Turfloop|Sovenga|Boyne|Moria|Dikgale|Ga-Dikgale|Ga-Mothapo|Ga-Mamabolo|
-    Ga-Molepo|Ga-Maja|Ga-Chuene|Mothapo|Mentz|Moletjie|Ga-Moletjie|Ga-Matlala|Westenburg|
-    Bendor|Flora Park|Nirvana|Dalmada|Mogaladi|Mogaladi Park|Mamotintane|Makotopong|
-    Bochum|Dendron|Soekmekaar|Vivo|Blouberg|Molemole|Zebediela|Lebowa Kgomo|Chuniespoort|
-    Mphahlele|Ga-Mphahlele|Mafefe|Lepelle-Nkumpi|
-    Louis Trichardt|Makhado|Messina|Dzanani|Nzhelele|Siloam|Mutale|Tshilwavhusiku|Tshipise|
-    Makwarela|Mukula|Levubu|Tshakhuma|Waterval|Bungeni|Hlanganani|Saselamani|Mhinga|
-    Punda Maria|Mopane|Waterpoort|Buysdorp|Collins Chabane|Thulamela|Venda|
-    Namakgale|Lulekani|Ba-Phalaborwa|Kgapane|Ga-Kgapane|Duiwelskloof|Ga-Modjadji|Bolobedu|
-    Mooketsi|Senwamokgope|Sekgosese|Ga-Sekgopo|Politsi|Magoebaskloof|Lenyenye|Tickeyline|
-    Ofcolaco|Trichardtsdal|The Oaks|Maruleng|Kampersrus|Letaba|Greater Letaba|Mopani|
-    Potgietersrus|Mahwelereng|Mogalakwena|Bakenberg|Rebone|Marken|Baltimore|Tom Burke|
-    Swartwater|Steilloopbrug|Ellisras|Onverwacht|Marapong|Nylstroom|Phagameng|Warmbaths|
-    Warmbad|Bela Bela|Belabela|Naboomspruit|Mookgopong|Roedtan|Rooiberg|Leeupoort|
-    Dwaalboom|Waterberg|
-    Praktiseer|Driekop|Mecklenburg|Penge|Atok|Apel|Ga-Nkoana|Schoonoord|Ga-Masemola|
-    Glen Cowie|Nebo|Monsterlus|Motetema|Tafelkop|Dennilton|Sekhukhune|Ga-Sekhukhune|
-    Fetakgomo|Tubatse|Makhuduthamaga|Capricorn|Vhembe|Seshego Zone
-"""
-
-#: Pretoria under other names, or a part of it people name on its own. The site says
-#: "Pretoria", not where its edge is, so these get "we work in Pretoria, phone to check".
-PRETORIA_PARTS = """
-    Tshwane|Mamelodi|Atteridgeville|Soshanguve|Mabopane|Ga-Rankuwa|Hammanskraal|Hatfield|
-    Menlyn|Silverton|Montana Park|Wonderboom|Sunnyside|Arcadia|Garsfontein|Faerie Glen|
-    Moreleta Park|Waterkloof|Brooklyn|Lynnwood|Akasia|Cullinan|Bronkhorstspruit|Rayton
-"""
-
-GAUTENG = """
-    Johannesburg|Joburg|Jhb|Jozi|Joburg CBD|Sandton|Midrand|Centurion|Soweto|Randburg|
-    Roodepoort|Boksburg|Benoni|Germiston|Kempton Park|Alberton|Edenvale|Ekurhuleni|Krugersdorp|
-    Vereeniging|Vanderbijlpark|Vaal|Tembisa|Thembisa|Brakpan|Lenasia|Heidelberg|Fourways|
-    Rosebank|Katlehong|Vosloorus|Thokoza|Daveyton|Tsakane|Randfontein|Westonaria|
-    Carletonville|Orange Farm|Sebokeng|Diepsloot|Ivory Park|Bryanston|Meyerton|East Rand|
-    West Rand|Honeydew|Bedfordview
-"""
-
-ELSEWHERE = """
-    Durban|KwaZulu-Natal|KwaZulu Natal|KZN|Pietermaritzburg|Richards Bay|Newcastle|Umhlanga|
-    Ladysmith|Cape Town|Western Cape|Stellenbosch|Paarl|Worcester|Bloemfontein|Free State|
-    Bethlehem|Sasolburg|Kroonstad|Mpumalanga|Nelspruit|Mbombela|White River|Hazyview|
-    Bushbuckridge|Acornhoek|Witbank|Emalahleni|Middelburg|Secunda|Ermelo|Standerton|Lydenburg|
-    Mashishing|Sabie|Graskop|Dullstroom|Belfast|Siyabuswa|KwaMhlanga|Barberton|Komatipoort|
-    Rustenburg|Brits|Mahikeng|Mafikeng|Klerksdorp|Potchefstroom|North West|Hartbeespoort|
-    Sun City|Zeerust|Lichtenburg|Vryburg|Kimberley|Upington|Northern Cape|Eastern Cape|
-    Port Elizabeth|Gqeberha|East London|Mthatha|Umtata|Queenstown|Botswana|Gaborone|Zimbabwe|
-    Harare|Bulawayo|Mozambique|Maputo|Lesotho|Swaziland|Eswatini|Namibia
-"""
-
 YES, ASK, NO_GAUTENG, NO = "yes", "ask", "no_gauteng", "no"
 
 
@@ -83,26 +39,20 @@ class Place:
     verdict: str
 
 
-def _names(block: str) -> list[str]:
-    return [
-        " ".join(n.split()) for n in block.replace("\n", " ").split("|") if n.strip()
-    ]
-
-
 def _key(name: str) -> str:
     return " ".join(re.findall(r"[a-z0-9]+", name.lower().replace("'", "")))
 
 
 class Places:
-    def __init__(self, site_towns: list[str]):
+    def __init__(self, site_towns: list[str], names: dict[str, list[str]]):
         table: dict[str, Place] = {}
-        for block, verdict in (
-            (ELSEWHERE, NO),
-            (GAUTENG, NO_GAUTENG),
-            (PRETORIA_PARTS, ASK),
-            (LIMPOPO, YES),
+        for group, verdict in (
+            ("elsewhere", NO),
+            ("gauteng", NO_GAUTENG),
+            ("pretoria", ASK),
+            ("limpopo", YES),
         ):
-            for name in _names(block):
+            for name in names[group]:
                 table[_key(name)] = Place(name, verdict)
         # The site's own towns last: what the site says always wins.
         for town in site_towns:

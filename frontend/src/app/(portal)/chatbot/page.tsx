@@ -2,16 +2,18 @@
 
 import { useRef, useState, useEffect } from "react";
 import { useChatbot } from "@/hooks/useChatbot";
-import { PRIVATE_CHAT_ROUTE } from "@/lib/api/chatbot";
+import { askServer } from "@/lib/api/chatbot";
 import { PHONE_DISPLAY } from "@/lib/company";
 
 /**
- * Private-app chat page. Same service, same contract and same guardrails as the
- * public widget (components/chat/ChatWidget.tsx), reached through the
- * same-origin /api/chatbot route that holds the service key.
+ * Private-app chat page. The chat service itself, reached through the same-origin
+ * /api/chatbot route that holds its key. The public widget has the same rules and answers
+ * without a server (lib/chat/engine.ts).
  */
+const ask = askServer("/api/chatbot");
+
 export default function ChatbotPage() {
-  const { messages, sending, sendMessage } = useChatbot(PRIVATE_CHAT_ROUTE, [
+  const { messages, sending, sendMessage } = useChatbot(ask, [
     {
       role: "assistant",
       kind: "greeting",

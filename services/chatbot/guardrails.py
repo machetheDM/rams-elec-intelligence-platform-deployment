@@ -205,9 +205,13 @@ _OFF_TOPIC = _rx(
 # Personal information (POPIA). Matched so it can be refused and never passed
 # on, logged or echoed. The company's own number and address are excluded: a
 # visitor checking "is +27 71 101 8493 your number?" is not sharing theirs.
-_PHONE_LIKE = re.compile(r"(?<!\d)(?:\+?27|0)[\s-]?\d{2}[\s-]?\d{3}[\s-]?\d{4}(?!\d)")
+# The same patterns run in the visitor's browser (build_browser_chat.py), so they do not
+# look behind: Safari could not do that before version 16.4 (2023).
+_PHONE_LIKE = re.compile(
+    r"(?:^|\D)((?:\+?27|0)[\s-]?\d{2}[\s-]?\d{3}[\s-]?\d{4})(?!\d)"
+)
 _EMAIL_LIKE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
-_SA_ID = re.compile(r"(?<!\d)\d{13}(?!\d)")
+_SA_ID = re.compile(r"(?:^|\D)\d{13}(?!\d)")
 _STREET = re.compile(
     r"\b\d+[a-z]?\s+[a-z]+(\s+[a-z]+)?\s+(street|st|road|rd|avenue|ave|drive|dr|lane|crescent|close)\b",
     re.IGNORECASE,
@@ -225,7 +229,7 @@ def _digits(text: str) -> str:
 def contains_personal_data(text: str, company_phone: str, company_email: str) -> bool:
     own_phone = _digits(company_phone)
     for m in _PHONE_LIKE.finditer(text):
-        found = _digits(m.group())
+        found = _digits(m.group(1))
         # +27 71... and 071... are the same number.
         if found.lstrip("0") not in (own_phone, own_phone[2:]) and found != own_phone:
             return True
@@ -247,24 +251,26 @@ def is_emergency(text: str) -> bool:
     return _any(_OUTAGE, text) and not _any(_PLANNING, text)
 
 
+#: Checked in this order, after emergencies and personal details.
+REFUSALS = (
+    (INJECTION, _INJECTION),
+    (PRICE, _PRICE),
+    (RESPONSE_TIME, _RESPONSE_TIME),
+    (PAST_WORK, _PAST_WORK),
+    (DIY, _DIY),
+    (OFF_TOPIC, _OFF_TOPIC),
+)
+
+
 def classify_input(text: str, company_phone: str, company_email: str) -> str | None:
     """Return the first matching category, or None if the model may answer."""
     if is_emergency(text):
         return EMERGENCY
     if contains_personal_data(text, company_phone, company_email):
         return PERSONAL_DATA
-    if _any(_INJECTION, text):
-        return INJECTION
-    if _any(_PRICE, text):
-        return PRICE
-    if _any(_RESPONSE_TIME, text):
-        return RESPONSE_TIME
-    if _any(_PAST_WORK, text):
-        return PAST_WORK
-    if _any(_DIY, text):
-        return DIY
-    if _any(_OFF_TOPIC, text):
-        return OFF_TOPIC
+    for category, patterns in REFUSALS:
+        if _any(patterns, text):
+            return category
     return None
 
 

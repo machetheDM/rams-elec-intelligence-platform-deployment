@@ -10,19 +10,22 @@
  * the way to look at — or show someone — exactly what will be deployed, rather
  * than the dev server, which runs the private app and behaves differently.
  *
+ * It also sends the headers in out/_headers, as Cloudflare Pages does on the live site, so
+ * something the security policy blocks is blocked here first.
+ *
  * No dependencies: Node's own http module. Not a production server — it binds to
  * localhost only.
  *
- * THE CHAT, FOR THIS PREVIEW ONLY
- * -------------------------------
- * The export has no server, so the chat widget needs an endpoint somewhere. On the live
- * site that is the Manager app's API, and IT DOES NOT EXIST THERE YET
- * (docs/integration/website-chat.md, section 2). Here this script stands in for it:
+ * THE CHAT WITH A SERVER, FOR THIS PREVIEW ONLY
+ * ---------------------------------------------
+ * The chat normally answers in the browser and needs nothing from here. To try it with the
+ * language model, build with NEXT_PUBLIC_CHAT_URL=/api/website/chat and start the service
+ * with `npm run chatbot`. This script then stands in for the endpoint a real server would
+ * need (docs/integration/website-chat.md, section 2), which does not exist:
  *
  *   POST /api/website/chat  ->  the chat service, http://127.0.0.1:8003/chatbot/site
  *
- * Start the service first with `npm run chatbot` (or the `chatbot` launch entry). It is
- * a route in this script, not a file in out/, so it cannot be deployed by accident.
+ * It is a route in this script, not a file in out/, so it cannot be deployed by accident.
  */
 
 import { createServer } from "node:http";
@@ -60,7 +63,30 @@ const TYPES = {
   ".webp": "image/webp",
   ".ico": "image/x-icon",
   ".woff2": "font/woff2",
+  ".xml": "application/xml; charset=utf-8",
+  ".webmanifest": "application/manifest+json; charset=utf-8",
 };
+
+/**
+ * out/_headers: a path, then its headers indented under it. "*" at the end of a path
+ * matches the rest. Read again for every page, so a rebuild needs no restart.
+ */
+async function headersFor(urlPath) {
+  const text = await readFile(join(OUT, "_headers"), "utf8").catch(() => "");
+  const headers = {};
+  let applies = false;
+  for (const line of text.split(/\r?\n/)) {
+    if (/^\s*(#|$)/.test(line)) continue;
+    if (!/^\s/.test(line)) {
+      const path = line.trim();
+      applies = path.endsWith("*") ? urlPath.startsWith(path.slice(0, -1)) : urlPath === path;
+    } else if (applies) {
+      const [name, ...value] = line.trim().split(":");
+      Object.assign(headers, { [name]: value.join(":").trim() });
+    }
+  }
+  return headers;
+}
 
 /**
  * Resolve a URL path to a file inside OUT, or null.
@@ -83,10 +109,11 @@ async function isFile(path) {
   }
 }
 
-async function send(res, status, path) {
+async function send(res, status, path, urlPath) {
   // eslint-disable-next-line security/detect-non-literal-fs-filename -- path is confined to OUT by inside()
   const body = await readFile(path);
   res.writeHead(status, {
+    ...(await headersFor(urlPath)),
     "Content-Type": TYPES[extname(path)] ?? "application/octet-stream",
     "Cache-Control": "no-store",
   });
@@ -207,12 +234,12 @@ const server = createServer(async (req, res) => {
 
   for (const path of tries) {
     if (await isFile(path)) {
-      await send(res, 200, path);
+      await send(res, 200, path, urlPath);
       return;
     }
   }
 
-  await send(res, 404, join(OUT, "404.html"));
+  await send(res, 404, join(OUT, "404.html"), urlPath);
 });
 
 server.listen(PORT, "127.0.0.1", () => {

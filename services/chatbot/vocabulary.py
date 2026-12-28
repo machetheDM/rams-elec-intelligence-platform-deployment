@@ -1,7 +1,10 @@
 """
 How visitors say things, turned into how the site says them. RULES, not AI.
 
-Three steps, used by retrieval (knowledge.py) and by the answering mode that has
+Before anything else, plain_letters() puts a message in the characters on a keyboard,
+which is what every rule in this service is written in.
+
+Then three steps, used by retrieval (knowledge.py) and by the answering mode that has
 no model (site_text.py):
 
   1. phrases   "walk-in", "cool room", "coldroom"  -> coldroom
@@ -20,6 +23,7 @@ pick a different published sentence, or none.
 from __future__ import annotations
 
 import re
+import unicodedata
 
 # Words that carry no meaning for matching a question to a fact.
 STOPWORDS = frozenset(
@@ -241,6 +245,27 @@ _AFRIKAANS = {
     "sertifikaat": "certificate",
 }
 _AFRIKAANS_RX = re.compile(rf"\b({'|'.join(_AFRIKAANS)})\b")
+
+
+#: Quotes and dashes a phone types for ' and -.
+_TYPED_AS = str.maketrans(
+    {
+        **dict.fromkeys("\u2018\u2019\u02bc\u00b4`", "'"),
+        **dict.fromkeys("\u2010\u2011\u2012\u2013\u2014\u2212", "-"),
+    }
+)
+
+
+def plain_letters(text: str) -> str:
+    """ "goeie môre" -> "goeie more", "Ｉｇｎｏｒｅ" -> "Ignore", an emoji -> a space.
+
+    A rule for "spark" cannot see "spárk", or letters with something invisible between
+    them. It also makes this service and the website's copy read a message alike: outside
+    these characters, Python and JavaScript disagree on what a letter is.
+    """
+    text = unicodedata.normalize("NFKD", text.translate(_TYPED_AS))
+    text = re.sub(r"[\u0300-\u036f\u200b-\u200d\u2060\ufeff\u00ad]", "", text)
+    return re.sub(r"[^\t\n -~]", " ", text)
 
 
 def _plain(text: str) -> str:

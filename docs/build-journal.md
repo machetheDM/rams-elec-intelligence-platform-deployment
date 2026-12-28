@@ -874,3 +874,36 @@ everything under it every five seconds on phones, because captions differ in len
 
 An earlier entry in `CLAUDE.md` had put the 0.08 down to the act of taking screenshots. That
 explanation fitted and was wrong. It lasted because warm runs kept agreeing with it.
+
+---
+
+## 2026-12-28 — The chat that was finished and never shipped
+
+The website went live today without the chat the owner had asked for. The chat was finished four days
+earlier and every check passed. It asked a server for its answers; that server had never been built,
+so the public build left the chat out, and CI even checked that it was absent. Three facts, each
+correct and each written down, in two sessions that did not read each other.
+
+**Decision: answer in the visitor's browser.** The chat service already had a mode without a model:
+rules, word lists and sentences from the site. That needs no server.
+
+| Option | Why not, or why |
+|---|---|
+| Add the endpoint to the Manager app | The chat would stop whenever that server does. Needed only for a language model |
+| A small function at the web host | Somewhere new to deploy, watch and secure, for work a browser can do |
+| **Run the same rules in the browser** | chosen: nothing to run or pay for, no key, no question leaves the device |
+
+The price is a second copy of the steps, in TypeScript. Patterns, word lists and replies stay in the
+Python service and are exported as data; only the steps between them are written twice. Two copies
+drift, so a test puts 344 questions to the browser's copy and wants the service's answers word for
+word. A one-off run of 12,000 generated messages found no difference.
+
+### What it turned up
+
+- **Python and JavaScript disagree on what a letter is.** "spárking" was a word to one and two
+  fragments to the other, and neither saw the danger in it. Both copies now reduce a message to plain
+  keyboard letters first, which closed that hole in the service as well.
+- **A pattern that works on this laptop can stop the whole chat on an older iPhone.** Look-behind
+  arrived in Safari in 2023. The exporter now refuses it.
+- **The first version of the new check failed a good build.** It looked for "I don't have that", and
+  the bundler writes the apostrophe as `\'`. A check has to be seen to pass and to fail.

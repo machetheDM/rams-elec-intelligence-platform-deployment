@@ -54,9 +54,12 @@ Nothing the visitor types is logged or stored. Each turn logs one JSON line —
 outcome, mode, rule, prompt version, model, latency, tokens, chunk ids — and no text
 (PRACTICES ML-7; POPIA).
 
-The public website cannot call this service directly: it is API-key gated and
-the site is a static export with no server to hold a key. The Manager app's API
-proxies to it — see docs/integration/website-chat.md for the contract.
+THE PUBLIC WEBSITE DOES NOT CALL THIS SERVICE. It has no server to hold the key, so it
+carries its own copy of everything here except the model and answers in the visitor's
+browser (frontend/src/lib/chat/). build_browser_chat.py writes that copy's data and the
+answers it is tested against: run it after any change here. This service is for the
+private app, and for the website if the owner ever wants the model on it
+(docs/integration/website-chat.md).
 """
 
 from __future__ import annotations
@@ -85,6 +88,7 @@ import guardrails  # noqa: E402
 import site_text  # noqa: E402
 from knowledge import KnowledgeBase  # noqa: E402
 from places import Places  # noqa: E402
+from vocabulary import plain_letters  # noqa: E402
 
 load_dotenv()
 
@@ -140,7 +144,7 @@ MIN_RETRIEVAL_SCORE = 2.0
 TOP_K = 4
 
 kb = KnowledgeBase.load()
-places = Places(kb.facts["towns"])
+places = Places(kb.facts["towns"], kb.places)
 
 # ---------------------------------------------------------------------------
 # The model, behind an interface so tests can supply a scripted stand-in
@@ -309,7 +313,11 @@ def _log_turn(**fields) -> None:
 def _safe_history(history: list[str]) -> list[str]:
     """Earlier questions the model may see: only ones no rule would refuse."""
     phone, email = kb.facts["phone"], kb.facts["email"]
-    return [q for q in history if guardrails.classify_input(q, phone, email) is None]
+    return [
+        q
+        for q in history
+        if guardrails.classify_input(plain_letters(q), phone, email) is None
+    ]
 
 
 def _sources(ids) -> list[Source]:
@@ -349,7 +357,7 @@ def _no_answer(reason: str, mode: str, **log) -> SiteChatResponse:
 
 def _from_the_site(message: str, earlier: list[str], why: str, **log):
     """Step 6: no model, so quote the published lines. `why` is logged."""
-    found = site_text.quoted_reply(message, earlier, kb)
+    found = site_text.quoted_reply(message, [plain_letters(q) for q in earlier], kb)
     if found is None:
         return _no_answer("nothing_retrieved", mode="site_text", no_model=why, **log)
     return _written_by_code(found, mode="site_text", no_model=why, **log)
@@ -362,13 +370,15 @@ def answer(message: str, history: list[str] | None = None) -> SiteChatResponse:
     started = time.perf_counter()
     facts = kb.facts
 
-    category = guardrails.classify_input(message, facts["phone"], facts["email"])
+    # What the rules and the search read. Only the model sees the words as they were typed.
+    asked = plain_letters(message)
+    category = guardrails.classify_input(asked, facts["phone"], facts["email"])
     if category != guardrails.EMERGENCY and guardrails.is_emergency(
-        kb.vocabulary.fix_typos(message)
+        kb.vocabulary.fix_typos(asked)
     ):
         category = guardrails.EMERGENCY  # "my bord is sparkng"
     if category == guardrails.PRICE:
-        how = site_text.how_to_get_a_quote(message, kb)
+        how = site_text.how_to_get_a_quote(asked, kb)
         if how is not None:
             return _written_by_code(how, mode="rules")
     if category is not None:
@@ -377,7 +387,7 @@ def answer(message: str, history: list[str] | None = None) -> SiteChatResponse:
         return SiteChatResponse(
             kind=kind, reason=category, reply=guardrails.fixed_reply(category, facts)
         )
-    known = site_text.known_reply(message, kb, places)
+    known = site_text.known_reply(asked, kb, places)
     if known is not None:
         return _written_by_code(known, mode="rules")
 
@@ -385,16 +395,16 @@ def answer(message: str, history: list[str] | None = None) -> SiteChatResponse:
     llm = get_llm()
     if llm is None:
         why = "not_configured" if CHAT_LLM_ENABLED else "switched_off"
-        return _from_the_site(message, earlier, why)
+        return _from_the_site(asked, earlier, why)
 
-    hits = kb.search(message, k=TOP_K)
+    hits = kb.search(asked, k=TOP_K)
     if (not hits or hits[0].score < MIN_RETRIEVAL_SCORE) and earlier:
         # A short follow-up ("and on Saturdays?") leans on the last question.
-        hits = kb.search(f"{earlier[-1]} {message}", k=TOP_K)
+        hits = kb.search(f"{plain_letters(earlier[-1])} {asked}", k=TOP_K)
     hits = [h for h in hits if h.score >= MIN_RETRIEVAL_SCORE / 2]
     if not hits or hits[0].score < MIN_RETRIEVAL_SCORE:
         # "Where are you?" is all common words: a rule may still know it.
-        return _from_the_site(message, earlier, "nothing_retrieved")
+        return _from_the_site(asked, earlier, "nothing_retrieved")
 
     retrieved_ids = [h.chunk.id for h in hits]
     try:
@@ -403,7 +413,7 @@ def answer(message: str, history: list[str] | None = None) -> SiteChatResponse:
         # Timeout, rate limit, provider outage, bad key: all the same to a visitor,
         # who still gets the site's own words.
         return _from_the_site(
-            message,
+            asked,
             earlier,
             "model_error",
             error=type(exc).__name__,
@@ -456,7 +466,7 @@ def answer(message: str, history: list[str] | None = None) -> SiteChatResponse:
         return _no_answer(reason, **usage)
 
     _log_turn(kind="answer", reason=None, cited=cited, **usage)
-    if guardrails.reads_as_statement(message):
+    if guardrails.reads_as_statement(asked):
         reply = f"{reply} {guardrails.SAFETY_NET}"
     return SiteChatResponse(kind="answer", reply=reply, sources=_sources(cited))
 
