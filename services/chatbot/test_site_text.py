@@ -275,7 +275,60 @@ def test_source_sentences_the_code_relies_on_still_exist():
         "What size aircon do I need?",
     ):
         assert ask(question).kind == "answer", question
-    assert site_text._front_page_answer(KB, "our-oven")
-    assert site_text._front_page_answer(KB, "the-power")
-    assert site_text._front_page_answer(KB, "who-can-test")
-    assert site_text._front_page_answer(KB, "what-will-still-run")
+    assert len(site_text.front_page_answers(KB)) == 4
+    assert len(site_text.asked(KB)) == len(site_text._ASKED)
+
+
+# --- the questions the site itself answers -------------------------------------
+
+
+@pytest.mark.parametrize(
+    "chunk",
+    [c for c in KB.chunks if c.id.startswith("question.")],
+    ids=lambda c: c.id,
+)
+def test_the_sites_own_question_gets_an_answer(chunk):
+    # What the site prints must never come back as "this site doesn't say anything".
+    question = chunk.text[: chunk.text.index(chunk.lines[0])].removesuffix(" Yes. ")
+    response = ask(question.strip())
+    assert response.kind in ("answer", "emergency"), response.reply
+
+
+@pytest.mark.parametrize(
+    "question, answer",
+    [
+        ("Do I need a CoC to sell my house?", "before the property changes hands"),
+        ("must the seller give me a coc if I buy a flat", "before the property"),
+        ("I'm a landlord, do my tenants need a CoC?", "The landlord or the user"),
+        ("we extended the house, does our coc cover it?", "but not the new part"),
+        ("how long is a CoC valid?", "more than two years old"),
+        ("does an electrical certificate expire", "more than two years old"),
+        ("the freezer room runs all day but it is never really cold", "iced-up coil"),
+        ("why does my evaporator ice up", "iced-up coil"),
+        ("What size aircon do I need?", "depends on the space"),
+        ("What do you do when you service an aircon?", "the filters, the coils"),
+        ("does the generator switch over by itself?", "With an automatic changeover"),
+        ("What info do you need from me?", "Have your town ready"),
+        ("What stays on when load shedding hits?", "Tell us what has to stay on"),
+    ],
+)
+def test_the_sites_own_answers_are_found_in_other_words(question, answer):
+    assert answer in ask(question).reply
+
+
+@pytest.mark.parametrize(
+    "question, not_this",
+    [
+        ("Can I rent a generator?", "landlord"),
+        ("can you add plugs and give me a coc?", "old certificate"),
+        ("How long does it take to get a CoC?", "two years"),
+        ("Do you sell second hand fridges?", "changes hands"),
+        ("Do you install automatic changeovers?", "With an automatic changeover"),
+        ("How often should I service my aircon?", "the filters, the coils"),
+        ("When does load shedding start today?", "Tell us what has to stay on"),
+        ("Do you know when load-shedding starts?", "Tell us what has to stay on"),
+        ("Do you service aircons?", "the filters, the coils"),
+    ],
+)
+def test_a_different_question_does_not_get_the_sites_answer(question, not_this):
+    assert not_this not in ask(question).reply

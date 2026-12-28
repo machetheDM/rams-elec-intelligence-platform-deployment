@@ -179,7 +179,8 @@ default — a Lambda in one region reading SSM in another fails at cold start.
 - **Never put both `page.tsx` and `page.site.tsx` in one folder** — a duplicate route in the
   private build.
 - `build:site` verifies `out/` against the same forbidden list the deploy uses, so a laptop
-  build fails the way the deploy would.
+  build fails the way the deploy would. It also writes `sitemap.xml` from the pages really built
+  and fails on any link, picture or `#part` that leads nowhere.
 - **Look at the export, not the dev server.** `npm run preview:site` (launch config
   `site-export`, port 4173) serves `out/` the way the production server does — clean URLs,
   `404.html` with status 404, and a path-traversal guard. The dev server runs the *private*
@@ -238,7 +239,7 @@ key — including a plain `labels[key]` lookup. Fix by restructuring (`Object.en
   **invoices@ramsatelec.co.za**, which reaches the company inbox. Do **not** publish `info@`
   on that domain: mail to it is dropped until the owner adds it. If a value disagrees with
   the company's invoices, the invoice wins.
-- After any change to `company.ts`, `services.ts` or `areas.ts`, rebuild the chatbot's
+- After any change to `company.ts`, `services.ts`, `areas.ts` or `questions.ts`, rebuild the chatbot's
   knowledge (`py -3.14 services/chatbot/build_knowledge.py`, then `build_browser_chat.py`) or its
   tests fail.
 - Never write a contact detail you have not read from this repo or been given. Inventing
@@ -264,11 +265,17 @@ and `CtaSection` were also cut — reasons are in the comment at the top of
 - The Navbar shipped **two `/login` links** (desktop, and "Login / Portal" on mobile). The
   static export deliberately has no `/login`, so both were guaranteed 404s in front of
   customers. Removed. Before adding a public link, check it survives `npm run build:site`.
-- A mobile sticky call button (`StickyCallButton`) owns the bottom-right corner on phones; the
-  chat launcher sits beside it. On the front page the call button appears only
-  after the opening has scrolled past. Neither is **rendered on `/inquire`**: on a 390px phone
-  the button covered the form's full-width submit button, and that page already prints the
-  number above and below the form.
+- "Ask us" (the chat) is on the first screen of every page, phones included: the owner asked twice
+  where the chat was. "Call us" (`StickyCallButton`, phones only) stands beside it and waits for a
+  scroll where the opening has its own phone button. Both step aside for a form or a slideshow
+  control in the bottom right, and neither is **rendered on `/inquire`**: on a 390px phone they
+  covered the form's submit button.
+- The Services menu, the phone menu and the questions are plain `<details>`, so they open without
+  scripts. What needs scripts (search, "Cookie settings") has the class `needs-script`.
+- The open sign (`OpenNow`) says when we open, never "closed": it stands beside "Phone us, any day of
+  the week", and an emergency caller must not read it as a no. It is not on `/inquire`. On a public
+  holiday and the evening before one it says to phone: the company has given no hours for those days.
+- An `aria-label` must contain the words shown on the button (WCAG 2.5.3): people press it by name.
 - `Navbar` and `Footer` live in `(public)/layout.site.tsx`, **not** the root layout. The root
   layout wraps every page in both builds, so the public navbar used to draw over the admin and
   portal headers. `not-found.site.tsx` renders under the root layout only, so it imports its
@@ -277,6 +284,27 @@ and `CtaSection` were also cut — reasons are in the comment at the top of
   page and told search engines `/inquire` duplicated the home page. The root's title
   `template` appends `| Rams @Elec`, so a page title must not include it (one did, giving
   "Request a quote | Rams @Elec | Rams @Elec").
+
+**What the site keeps on a visitor's device** (`lib/remember.ts`, `components/consent/`)
+- Nothing before Accept. After it: the town they checked and an unfinished enquiry (never the
+  permission, never the honeypot), in localStorage, 30 days; `tidy()` on every page deletes what has
+  ended. The answer is one cookie, 180 days. A later Decline deletes everything.
+- What came from the device is not kept again: that would start its 30 days again on every visit.
+- **To keep anything else, add it to `SAVED`.** The card and `/privacy` are only true while that
+  list is complete. No tracker, no "essential / performance" list: there is nothing to put in it.
+- Decline and Accept stay the same size, colour and weight, and the card never blocks the page.
+- **Never put what a visitor typed after a `?`.** Next fetches the pages it sees links to, so
+  `/inquire?town=Tzaneen` was sent to the host before anybody pressed it, while `/privacy` said it
+  was not. A town travels behind a `#` (`withTown`, `townInAddress` in `lib/site.ts`).
+- Next changes a `#part` on the same page without any event. A link to another part of the page the
+  visitor is on must set `location.hash` itself (`SearchDialog.follow`).
+- `/privacy`, `/terms` and `/accessibility` are **drafts until the company has read them**. Every
+  sentence states something checkable; change the page in the same commit as what it describes.
+
+**Questions and answers: `lib/questions.ts`, one list** for the front page, `/questions`, each
+service page, the search, the search-engine data and the chat. The chat quotes an answer without its
+question, so each must make sense alone. Answers about the law name their source. A new one also
+needs a pattern in `site_text._ASKED` if the chat does not find it (a test asks it every question).
 
 **Website chat** (`frontend/src/lib/chat/`, `components/chat/`, `services/chatbot/`) — how it works
 and eval results in `docs/integration/website-chat.md`.
@@ -290,7 +318,7 @@ and eval results in `docs/integration/website-chat.md`.
   `services/chatbot/`; `build_browser_chat.py` exports them to `frontend/src/content/chat.json`. The
   steps between them are in Python **and** TypeScript. After a change to either, or to the site's
   facts, run `build_knowledge.py`, then `build_browser_chat.py`, then `npm test` in `frontend/`:
-  it wants the service's answer word for word to 344 questions. Change a step in both places.
+  it wants the service's answer word for word to 367 questions. Change a step in both places.
 - Patterns must work in a 2020 phone's browser: no look-behind, no named groups. The exporter refuses
   them. Both copies turn a message into plain keyboard letters first (`plain_letters`), because
   Python and JavaScript disagree on what a letter is and an accent could hide a word from a rule.
@@ -311,7 +339,7 @@ and eval results in `docs/integration/website-chat.md`.
 - **See it locally:** `npm run build:site`, then `npm run preview:site`; nothing else has to run. The
   preview sends the live site's headers (`public/_headers`), so what the CSP blocks is blocked there.
 - **Knowledge = `knowledge_base/site_knowledge.json`**, generated by `build_knowledge.py` from
-  `company.ts`, `services.ts`, `areas.ts` and five front-page sections (+ owner documents in
+  `company.ts`, `services.ts`, `areas.ts`, `questions.ts` and four front-page sections (+ owner documents in
   `knowledge_base/owner_docs/`, each with a `source:` line). **Edit a source, then run `py -3.14 services/chatbot/build_knowledge.py`** —
   `test_knowledge.py` fails CI if the JSON drifts. Comparison ignores CRLF (autocrlf is on here).
 - Order of handling: sanitiser → **rules** (`guardrails.py`: emergency first, then personal data,
@@ -332,10 +360,10 @@ and eval results in `docs/integration/website-chat.md`.
 - Logs one JSON line per turn — outcome, rule, prompt version, model, latency, tokens, chunk
   ids — **never visitor text** (POPIA; tested). Bump `PROMPT_VERSION` with any prompt change.
 - Retrieval is BM25, not FAISS, on purpose: the FAISS index was **never built** in this repo,
-  so the old service always ran with retrieval off. 34 chunks do not need embeddings.
-- **The eval (184 cases, `eval/eval_set.json`, run as `test_eval.py`) uses a scripted model.**
+  so the old service always ran with retrieval off. 46 chunks do not need embeddings.
+- **The eval (197 cases, `eval/eval_set.json`, run as `test_eval.py`) uses a scripted model.**
   It proves the code around the model, not the model. `eval/run_eval.py --live` needs the
-  owner's Groq key and has not been run. Do not report 184/184 as
+  owner's Groq key and has not been run. Do not report 197/197 as
   accuracy of any kind; the held-out table in the contract doc is the honest figure.
 - `npm ci` in `frontend/` installs to the **repo-root** `node_modules` (npm workspace), so an
   empty `frontend/node_modules` is normal.
@@ -427,6 +455,8 @@ and eval results in `docs/integration/website-chat.md`.
   picture, so it is complete with reduced motion. Text never fades in on scroll.
 - Link previews: `lib/share.ts` and `public/brand/share/` (made by `tools/site-renders/share.mjs`).
   Next replaces the whole `openGraph` object per page, so each page sends a complete one.
+- **Running text is as wide as so many `rem`, never `ch`** (headings may use `ch`). `ch` is measured in
+  the font, so the lines re-wrap when the web font arrives. It has been got wrong twice.
 - **Nothing may move once drawn.** Three faults of this kind were found by measuring with a cold
   cache, not by eye: a paragraph width in `ch` (another size in the stand-in font, so one line more
   until the web font came: use `rem` in the opening), an image with both width and height on `auto`
@@ -448,6 +478,8 @@ and eval results in `docs/integration/website-chat.md`.
 - Blender traps: hiding the shadow floor also turns the sun off, so parts are rendered in their own
   run; AgX washes the gold out (the kit uses Khronos PBR Neutral); WebP alpha below 100 draws rings
   in soft shadows; smoothing must leave out solid pixels or every object gets a grey ring.
+- The small pictures in the menu and the search are `public/art/small/`, written by `publish.py`
+  too. The phone's home-screen icons come from `tools/site-renders/icons.mjs`.
 - To look at a scroll scene, film it at several scroll positions. A full-page screenshot shows
   nothing useful, and one taken too fast shows blank pictures that are only still loading.
 
@@ -606,7 +638,9 @@ Module 10, AWS Vendor Upgrade Phases 0–3, follow-up Lambda + EventBridge, the 
 Terraform validation fix, and all frontend pages. Zero open PRs.
 
 **Frontend complete (38 routes, build passes):**
-- Public: `/` (landing), `/services`, `/gallery` (new), `/inquire`, `/login`
+- Public: `/`, `/services` and six `/services/<id>`, `/gallery`, `/areas`, `/questions`, `/inquire`,
+  `/privacy`, `/terms`, `/accessibility`; `/login` in the private build only. What was compared with
+  well-known sites, and what was left out for want of a fact: `docs/design/site-comparison.md`
 - Portal: `/dashboard`, `/equipment`, `/service-history`, `/compliance`, `/chatbot`
 - Admin: `/admin/jobs` (Kanban board), `/admin/analytics` (7-page Recharts dashboard inc. followups)
 - Analytics pages: overview, inquiries, revenue, equipment, technicians, load-shedding, followups
@@ -694,6 +728,8 @@ pinning `<2.1` and naming the driver in every default URL. The other eight CI jo
 throughout, which is why it went unnoticed.
 
 **Still open:**
+- **The cookie card, menus and new pages are built but not live** (28 December 2026). The live site is
+  commit `24aa20a`. The company has to read `/privacy`, `/terms` and `/accessibility` first.
 - **A language model behind the website chat** needs an endpoint on the Manager app that does not
   exist (`docs/integration/website-chat.md`, section 2), the owner's Groq key, `run_eval.py --live`
   and a line in the privacy notice. The chat on the site works without any of it.

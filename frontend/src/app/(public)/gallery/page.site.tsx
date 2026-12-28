@@ -1,9 +1,8 @@
 import Image from "next/image";
-import Link from "next/link";
 
+import CallBand from "@/components/layout/CallBand";
 import PageHead from "@/components/layout/PageHead";
 import { shareAs } from "@/lib/share";
-import { PHONE_DISPLAY, PHONE_HREF } from "@/lib/company";
 import { WORK } from "@/lib/work";
 
 /**
@@ -42,7 +41,7 @@ const LARGE = 2;
 export default function WorkPage() {
   return (
     <>
-      <PageHead title="The work we do">
+      <PageHead title="The work we do" trail={[{ name: "The work we do", href: "/gallery" }]}>
         <p>
           Refrigeration, electrical, air conditioning and backup power, for homes, shops, offices and
           industrial sites.
@@ -71,30 +70,13 @@ export default function WorkPage() {
                 />
               </div>
               <h2 className="mt-5 font-display text-title">{item.title}</h2>
-              <p className="mt-1.5 max-w-[52ch] text-body text-soft">{item.description}</p>
+              <p className="mt-1.5 max-w-[35rem] text-body text-soft">{item.description}</p>
             </li>
           ))}
         </ul>
       </section>
 
-      <section className="field-brand" aria-labelledby="job-title">
-        <div className="wrap flex flex-col gap-8 py-16 lg:flex-row lg:items-center lg:justify-between">
-          <div>
-            <h2 id="job-title" className="font-display text-heading">
-              Have a job like one of these?
-            </h2>
-            <p className="mt-3 text-body font-medium">Tell us about it and we will quote it.</p>
-          </div>
-          <div className="flex flex-shrink-0 flex-col gap-3 sm:flex-row">
-            <a href={PHONE_HREF} className="btn-primary">
-              Phone {PHONE_DISPLAY}
-            </a>
-            <Link href="/inquire" className="btn-outline">
-              Ask for a quote
-            </Link>
-          </div>
-        </div>
-      </section>
+      <CallBand title="Have a job like one of these?" words="Tell us about it and we will quote it." />
     </>
   );
 }

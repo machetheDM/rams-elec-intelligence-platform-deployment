@@ -17,6 +17,7 @@
  * light or a dark section without editing it.
  */
 
+import Link from "next/link";
 import Script from "next/script";
 
 import { FALLBACK_PHONE, TURNSTILE_SITE_KEY } from "@/lib/api/enquiries";
@@ -36,6 +37,8 @@ const PHONE_HREF = `tel:${FALLBACK_PHONE.replace(/[^+\d]/g, "")}`;
 export default function EnquiryForm() {
   const {
     draft,
+    restored,
+    startOver,
     setField,
     errors,
     unmappedErrors,
@@ -189,6 +192,24 @@ export default function EnquiryForm() {
         </div>
       )}
 
+      {/* Two lines tall whichever it says, so the fields below never move. */}
+      <p className="mb-5 min-h-[45px] text-small text-soft sm:min-h-0">
+        {restored ? (
+          <>
+            We kept what you typed on{" "}
+            {restored.toLocaleDateString("en-ZA", { day: "numeric", month: "long" })}, on this device only.{" "}
+            <button type="button" onClick={startOver} className="link">
+              Clear it
+            </button>
+          </>
+        ) : (
+          <>
+            We need the fields marked <span className="text-danger">*</span> to answer you. The rest is up
+            to you.
+          </>
+        )}
+      </p>
+
       <div className="grid gap-5 sm:grid-cols-2">
         <div className="sm:col-span-1">
           <label className={LABEL} htmlFor="enq-name">
@@ -288,23 +309,28 @@ export default function EnquiryForm() {
           <label className={LABEL} htmlFor="enq-service">
             What do you need? <span className="text-danger">*</span>
           </label>
-          <select
-            id="enq-service"
-            name="serviceType"
-            required
-            value={draft.serviceType}
-            onChange={(e) => setField("serviceType", e.target.value as typeof draft.serviceType)}
-            aria-invalid={show(errors.serviceType) ? true : undefined}
-            aria-describedby={show(errors.serviceType) ? "enq-service-error" : undefined}
-            className="input"
-          >
-            <option value="">Choose one…</option>
-            {Object.entries(SERVICE_TYPE_LABELS).map(([type, label]) => (
-              <option key={type} value={type}>
-                {label}
-              </option>
-            ))}
-          </select>
+          <div className="relative">
+            <select
+              id="enq-service"
+              name="serviceType"
+              required
+              value={draft.serviceType}
+              onChange={(e) => setField("serviceType", e.target.value as typeof draft.serviceType)}
+              aria-invalid={show(errors.serviceType) ? true : undefined}
+              aria-describedby={show(errors.serviceType) ? "enq-service-error" : undefined}
+              className="input appearance-none pr-12"
+            >
+              <option value="">Choose one…</option>
+              {Object.entries(SERVICE_TYPE_LABELS).map(([type, label]) => (
+                <option key={type} value={type}>
+                  {label}
+                </option>
+              ))}
+            </select>
+            <svg aria-hidden="true" viewBox="0 0 24 24" className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2" fill="none" stroke="currentColor" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round">
+              <path d="M5 9l7 7 7-7" />
+            </svg>
+          </div>
           {show(errors.serviceType) && (
             <p id="enq-service-error" className={ERROR}>
               {errors.serviceType}
@@ -417,6 +443,12 @@ export default function EnquiryForm() {
             {errors.consent}
           </p>
         )}
+        {/* Outside the label: the consent wording is recorded by version (CONSENT_VERSION). */}
+        <p className="mt-3 pl-9 text-small">
+          <Link href="/privacy#enquiry" className="link">
+            What we do with your details
+          </Link>
+        </p>
       </div>
 
       {/*

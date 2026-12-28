@@ -907,3 +907,47 @@ word. A one-off run of 12,000 generated messages found no difference.
   arrived in Safari in 2023. The exporter now refuses it.
 - **The first version of the new check failed a good build.** It looked for "I don't have that", and
   the bundler writes the apostrophe as `\'`. A check has to be seen to pass and to fail.
+
+---
+
+## 2026-12-28 — What well-known sites have, and ours did not
+
+The owner asked for the site to be held against those of world-known companies, and for what is
+missing to be built; their own example was the cookie window. Ten sites were looked through, and the
+full table is in [design/site-comparison.md](design/site-comparison.md). Added: a cookie card with
+two equal buttons, a services menu, a page for each of the six services, a town finder, a site
+search, a page of questions, privacy, terms and accessibility pages, breadcrumbs, an open sign, and
+the data search engines read.
+
+**Decision: leave out whatever needs a fact only the company has.** Reviews, guarantees,
+certificates, client names, offers and social accounts are what makes those sites look established.
+Made up, they would do the opposite the first time a customer asked about one.
+
+**Decision: a cookie card that asks for something.** The site kept nothing on anybody's device, so
+there was nothing to accept. Copying the window without the reason would have been decoration, and
+untrue. So there is now something worth asking: may we remember your town, and an enquiry you have
+not finished?
+
+### What checking turned up
+
+- **The site sent the town a visitor typed to its host, while the privacy page said it did not.**
+  The town travelled in the next page's address (`/inquire?town=…`), and Next fetches the pages it
+  sees links to, before anybody presses them. It now travels behind a `#`, which browsers keep to
+  themselves. Reading the code did not show this; listing every request the browser made did.
+- **The chat said "this site doesn't say anything" to a question printed on the front page.** The
+  site had grown answers the chat could not find. Both now read one list, and a test asks the chat
+  every question on it.
+- **"Closed now" stood beside "Power out? Phone us, any day of the week".** True, and it would have
+  sent an emergency caller to somebody else. The sign now says when we open.
+- **The same trap twice.** A text width in `ch` changes when the web font arrives, so lines re-wrap
+  and the page jumps. This journal and `CLAUDE.md` both said so already, and the new pages did it
+  again. Running text is now in `rem` everywhere.
+- **A hint in the town box had 2.5 to 1 contrast**, where 4.5 is the least allowed. It looked fine
+  to the eye that had chosen it.
+- **The new link checker failed a good build** over an address written as `%5Bservice%5D`. As with
+  the chat check above: a check has to be seen to pass and to fail.
+- **Reading it all again before committing found what the tests had not.** On the evening before a
+  public holiday the open sign said "Closed tomorrow", which the company never told us. A remembered
+  town was kept anew on every visit, so its 30 days never ended, while the privacy page said they
+  did. A button that shows "Call us" was announced as "Phone Rams @Elec on…", so somebody who speaks
+  to their phone could not press it by its name. `/questions#%` broke the page. Each has a test now.

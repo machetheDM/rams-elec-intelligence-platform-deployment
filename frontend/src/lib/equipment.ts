@@ -15,6 +15,8 @@ import oven from "@/content/builds/oven.json";
 export interface ServicePicture {
   art: string;
   alt: string;
+  /** Higher than it is wide, so it is given less width. */
+  tall?: true;
   build?: { data: BuildData; steps: ReadonlyArray<{ parts: readonly string[] }> };
 }
 
@@ -56,6 +58,7 @@ export const SERVICE_PICTURES = new Map<string, ServicePicture>([
     "hvac",
     {
       art: "aircon",
+      tall: true,
       alt: "A split air conditioner on a wall: the indoor unit above, the outdoor unit below, and the pipes between them.",
       build: {
         data: aircon,
@@ -88,6 +91,7 @@ export const SERVICE_PICTURES = new Map<string, ServicePicture>([
     "kitchen-equipment",
     {
       art: "oven",
+      tall: true,
       alt: "A stainless-steel commercial oven on a stand, with bread rolls on its racks.",
       build: {
         data: oven,

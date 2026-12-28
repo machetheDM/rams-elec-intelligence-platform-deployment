@@ -15,17 +15,20 @@
  * API will reject.
  */
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
 import {
   type EnquiryDraft,
   type EnquiryResult,
   type PreferredContact,
   type ServiceType,
+  PREFERRED_CONTACTS,
   SERVICE_TYPES,
   newIdempotencyKey,
   submitEnquiry,
 } from "@/lib/api/enquiries";
+import { answer as permission, forget, keep, kept, subscribe } from "@/lib/remember";
+import { townInAddress } from "@/lib/site";
 
 const EMPTY_DRAFT: EnquiryDraft = {
   name: "",
@@ -100,8 +103,37 @@ export function validateDraft(draft: EnquiryDraft): FieldErrors {
   return errors;
 }
 
+/** /inquire?service=hvac or /inquire#town=Tzaneen: where the visitor came from, already filled in. */
+const FROM_SERVICE_PAGE = new Map<string, ServiceType>([
+  ["refrigeration", "refrigeration"],
+  ["electrical", "electrical"],
+  ["hvac", "hvac"],
+  ["emergency", "emergency"],
+  // The contract has no choice of its own for these two.
+  ["backup-power", "other"],
+  ["kitchen-equipment", "other"],
+]);
+
+/** Kept on the device only if the visitor accepted that. Never the permission, never the honeypot. */
+type SavedDraft = Omit<EnquiryDraft, "consent" | "leaveBlank">;
+const toSave = ({ name, phone, email, area, serviceType, message, preferredContact }: EnquiryDraft): SavedDraft => ({
+  name,
+  phone,
+  email,
+  area,
+  serviceType,
+  message,
+  preferredContact,
+});
+const isEmpty = (saved: SavedDraft) => !Object.values(saved).some((value) => value.trim());
+const text = (value: unknown) => (typeof value === "string" ? value.slice(0, MESSAGE_MAX) : "");
+
 export interface UseEnquiryForm {
   draft: EnquiryDraft;
+  /** The day a kept draft was typed, when one has been put back. */
+  restored: Date | null;
+  /** Empty the form and delete the kept draft. */
+  startOver: () => void;
   setField: <K extends keyof EnquiryDraft>(field: K, value: EnquiryDraft[K]) => void;
   /** Client-side messages, plus any the server returned, per field. */
   errors: FieldErrors;
@@ -125,6 +157,39 @@ export function useEnquiryForm(): UseEnquiryForm {
   const [submitted, setSubmitted] = useState(false);
   const [result, setResult] = useState<EnquiryResult | null>(null);
   const [turnstileToken, setTurnstileToken] = useState("");
+  const [restored, setRestored] = useState<Date | null>(null);
+
+  // In an effect, because the exported page cannot know the address or the device.
+  useEffect(() => {
+    const town = townInAddress();
+    const service = FROM_SERVICE_PAGE.get(new URLSearchParams(window.location.search).get("service") ?? "");
+    const saved = kept<Partial<SavedDraft>>("enquiry");
+    if (saved) setRestored(new Date(saved.at));
+    const old = saved?.value;
+    setDraft((prev) => ({
+      ...prev,
+      name: text(old?.name) || prev.name,
+      phone: text(old?.phone) || prev.phone,
+      email: text(old?.email) || prev.email,
+      message: text(old?.message) || prev.message,
+      preferredContact: PREFERRED_CONTACTS.find((c) => c === old?.preferredContact) ?? prev.preferredContact,
+      area: town ?? (text(old?.area) || text(kept("town")?.value) || prev.area),
+      serviceType: service ?? SERVICE_TYPES.find((s) => s === old?.serviceType) ?? prev.serviceType,
+    }));
+  }, []);
+
+  // Half a second after the last letter, not on every one. Also when the yes comes later.
+  const touched = useRef(false);
+  const said = useSyncExternalStore(subscribe, permission, () => null);
+  useEffect(() => {
+    if (!touched.current || said !== "yes") return;
+    const timer = setTimeout(() => {
+      const saved = toSave(draft);
+      if (isEmpty(saved)) forget("enquiry");
+      else keep("enquiry", saved);
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [draft, said]);
 
   /**
    * One key per opened form, reused on every retry — that is what makes a
@@ -140,6 +205,7 @@ export function useEnquiryForm(): UseEnquiryForm {
 
   const setField = useCallback(
     <K extends keyof EnquiryDraft>(field: K, value: EnquiryDraft[K]) => {
+      touched.current = true;
       setDraft((prev) => ({ ...prev, [field]: value }));
       // A field the visitor is actively correcting should stop showing the
       // server's complaint about its previous value.
@@ -174,7 +240,17 @@ export function useEnquiryForm(): UseEnquiryForm {
     return out;
   }, [serverErrors]);
 
+  const startOver = useCallback(() => {
+    touched.current = false;
+    forget("enquiry");
+    setRestored(null);
+    setDraft(EMPTY_DRAFT);
+    setSubmitted(false);
+  }, []);
+
   const reset = useCallback(() => {
+    touched.current = false;
+    setRestored(null);
     setDraft(EMPTY_DRAFT);
     setServerErrors({});
     setResult(null);
@@ -211,6 +287,8 @@ export function useEnquiryForm(): UseEnquiryForm {
     if (outcome.kind === "sent" || outcome.kind === "discarded") {
       // POPIA: the site keeps no copy of the visitor's details once it has an
       // answer. Their details live in the Manager app from here on.
+      touched.current = false;
+      forget("enquiry");
       setDraft(EMPTY_DRAFT);
       setTurnstileToken("");
     }
@@ -218,6 +296,8 @@ export function useEnquiryForm(): UseEnquiryForm {
 
   return {
     draft,
+    restored,
+    startOver,
     setField,
     errors,
     unmappedErrors,

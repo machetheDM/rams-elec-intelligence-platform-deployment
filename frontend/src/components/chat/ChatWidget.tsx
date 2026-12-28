@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 
-import { STEPPED_ASIDE, useFloating } from "@/components/layout/StickyCallButton";
+import { useFloating } from "@/components/layout/StickyCallButton";
 import { useChatbot, type ChatDisplayMessage } from "@/hooks/useChatbot";
 import { askHere, askServer, CHAT_URL, getReady, MAX_QUESTION_CHARS } from "@/lib/api/chatbot";
 import { PHONE_DISPLAY, PHONE_HREF } from "@/lib/company";
@@ -145,7 +145,7 @@ export default function ChatWidget() {
   const [used, setUsed] = useState(false);
   const [input, setInput] = useState("");
   const { messages, sending, sendMessage } = useChatbot(ask, [GREETING]);
-  const { place, pastOpening, aside } = useFloating(usePathname());
+  const { place, move } = useFloating(usePathname());
 
   const headingId = useId();
   const panelId = useId();
@@ -256,9 +256,9 @@ export default function ChatWidget() {
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-controls={panelId}
-        className={`ask-pill fixed bottom-0 right-4 z-40 mb-[calc(1rem+env(safe-area-inset-bottom))] h-14 items-center gap-2.5 rounded-full pl-1 pr-5 lg:h-16 lg:pr-6 text-body font-semibold duration-200 lg:right-8 lg:mb-8 ${
-          pastOpening || used ? "inline-flex" : "hidden lg:inline-flex"
-        } ${open ? "invisible" : aside ? STEPPED_ASIDE : "transition-transform"}`}
+        className={`ask-pill fixed bottom-0 right-4 z-40 mb-[calc(1rem+env(safe-area-inset-bottom))] inline-flex h-14 items-center gap-2.5 rounded-full pl-1 pr-5 lg:h-16 lg:pr-6 text-body font-semibold duration-200 lg:right-8 lg:mb-8 ${
+          open ? "invisible" : move
+        }`}
       >
         <span className="ask-face">
           <span className="ask-face-cut">

@@ -45,7 +45,7 @@ export default function HeroSection() {
               Ask for a quote
             </Link>
           </div>
-          <p className="mt-6 max-w-[46ch] text-body font-medium text-fg">
+          <p className="mt-6 max-w-[31rem] text-body font-medium text-fg">
             You see the quote before any work starts.
           </p>
           <p className="mt-1 text-small text-soft">{HOURS}</p>

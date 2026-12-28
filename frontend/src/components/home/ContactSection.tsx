@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import OpenNow from "@/components/layout/OpenNow";
 import {
   ADDRESS_LINES,
   EMAIL,
@@ -28,7 +29,7 @@ export default function ContactSection() {
           <h2 id="contact-title" className="max-w-[17ch] font-display text-heading">
             Tell us what has stopped working
           </h2>
-          <p className="mt-5 max-w-[52ch] text-body text-soft">
+          <p className="mt-5 max-w-[35rem] text-body text-soft">
             Phone for anything urgent. For everything else, phone or send an enquiry and we will come
             back to you.
           </p>
@@ -42,12 +43,17 @@ export default function ContactSection() {
             <Link href="/inquire" className="btn-primary">
               Ask for a quote
             </Link>
+            <a href="/rams-elec.vcf" download className="link ml-6 inline-block py-3 text-body">
+              Save our number
+            </a>
           </div>
         </div>
 
         <dl className="surface self-start p-7 text-body sm:p-8">
           <div>
-            <dt className="font-semibold">Hours</dt>
+            <dt className="flex flex-wrap items-baseline justify-between gap-x-4 font-semibold">
+              Hours <OpenNow instead="" className="text-small font-medium text-soft" />
+            </dt>
             <dd className="mt-1">
               <ul className="text-soft">
                 {HOURS_LINES.map((line) => (
@@ -61,7 +67,7 @@ export default function ContactSection() {
           <div className="mt-5 border-t border-line pt-5">
             <dt className="font-semibold">Email</dt>
             <dd className="mt-1">
-              <a href={EMAIL_HREF} className="link inline-block break-all py-2.5">
+              <a href={EMAIL_HREF} className="link inline-block py-2.5">
                 {EMAIL}
               </a>
             </dd>

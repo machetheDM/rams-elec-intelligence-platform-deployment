@@ -42,11 +42,11 @@ export default function AboutSection() {
           <h2 id="about-title" className="max-w-[15ch] font-display text-heading">
             What you can hold us to
           </h2>
-          <p className="mt-6 max-w-[56ch] text-body font-medium">
+          <p className="mt-6 max-w-[37.5rem] text-body font-medium">
             Rams @Elec has installed and repaired refrigeration and electrical systems across {AREAS}{" "}
             since {SINCE}, for shops, warehouses, offices, homes and industrial sites.
           </p>
-          <p className="mt-4 max-w-[56ch] text-body font-medium">
+          <p className="mt-4 max-w-[37.5rem] text-body font-medium">
             We are based in Polokwane Mankweng. Our teams go to every town and city in Limpopo, and to
             Pretoria.
           </p>

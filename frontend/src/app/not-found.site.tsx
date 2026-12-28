@@ -27,7 +27,7 @@ export default function NotFound() {
         <div className="wrap grid items-center gap-12 py-20 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:py-28">
           <div>
             <h1 className="max-w-[14ch] font-display text-display">That page is not here</h1>
-            <p className="mt-6 max-w-[52ch] text-body text-soft">
+            <p className="mt-6 max-w-[35rem] text-body text-soft">
               The link may be out of date, or the address may have a typo in it.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">

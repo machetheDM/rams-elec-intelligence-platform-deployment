@@ -96,12 +96,12 @@ def test_every_town_and_district_in_areas_ts_is_known():
     assert all(t in text for t in towns)
 
 
-def test_front_page_questions_and_cold_room_parts_are_all_known():
+def test_questions_and_cold_room_parts_are_all_known():
     kb = json.loads(KB_JSON.read_text(encoding="utf-8"))
     ids = [c["id"] for c in kb["chunks"]]
-    rows = build_knowledge.QUESTIONS_TSX.read_text(encoding="utf-8")
+    listed = build_knowledge.QUESTIONS_TS.read_text(encoding="utf-8")
     assert sum(i.startswith("question.") for i in ids) == len(
-        re.findall(r"^\s+question:\s*$|^\s+question: \"", rows, re.M)
+        re.findall(r'^\s+question: "', listed, re.M)
     )
     parts = build_knowledge.COLD_ROOM_TSX.read_text(encoding="utf-8")
     assert sum(i.startswith("coldroom.") for i in ids) == len(

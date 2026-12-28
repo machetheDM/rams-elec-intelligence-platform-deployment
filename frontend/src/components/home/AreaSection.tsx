@@ -1,7 +1,8 @@
+import Link from "next/link";
+
 import BuildUp, { type BuildStep } from "@/components/motion/BuildUp";
 import route from "@/content/builds/route.json";
 import { AREAS_SERVED, inWords } from "@/lib/areas";
-import { PHONE_DISPLAY, PHONE_HREF } from "@/lib/company";
 
 /**
  * Where the company works: Limpopo's five districts and Pretoria, each arriving as one
@@ -33,18 +34,18 @@ export default function AreaSection() {
           <h2 id="area-title" className="max-w-[17ch] font-display text-heading">
             Where our teams go
           </h2>
-          <p className="mt-3 max-w-[44ch] text-body font-medium">
+          <p className="mt-3 max-w-[29.5rem] text-body font-medium">
             Every town and city in Limpopo, and Pretoria in Gauteng.
           </p>
         </>
       }
       alt="A model map of Limpopo in five pieces around Polokwane, with roads and town signs, and Pretoria to the south."
       after={
-        <p className="mt-4 max-w-[48ch] text-small text-soft">
+        <p className="mt-4 max-w-[28.5rem] text-small text-soft">
           Is your town in Limpopo but not named here? We still come.{" "}
-          <a href={PHONE_HREF} className="link">
-            Phone {PHONE_DISPLAY}
-          </a>
+          <Link href="/areas" className="link">
+            Check your town
+          </Link>
           . The map is not to scale.
         </p>
       }

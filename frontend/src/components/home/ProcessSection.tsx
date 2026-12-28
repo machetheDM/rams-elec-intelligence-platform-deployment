@@ -54,7 +54,7 @@ export default function ProcessSection() {
           <h2 id="process-title" className="max-w-[17ch] font-display text-heading">
             How a job goes
           </h2>
-          <p className="max-w-[52ch] text-body text-soft">
+          <p className="max-w-[35rem] text-body text-soft">
             The same four steps, whether it is a new cold room or a certificate of compliance.
           </p>
         </div>
@@ -68,7 +68,7 @@ export default function ProcessSection() {
                   <span className="mr-2 tabular-nums text-accent">{index + 1}.</span>
                   {step.title}
                 </h3>
-                <p className="mt-2 max-w-[46ch] text-body text-soft">{step.body}</p>
+                <p className="mt-2 max-w-[31rem] text-body text-soft">{step.body}</p>
               </div>
             </li>
           ))}

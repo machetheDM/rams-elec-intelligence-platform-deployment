@@ -26,17 +26,20 @@ import { PHONE_DISPLAY, PHONE_HREF } from "@/lib/company";
  * the main action and the phone number is already printed above and below it,
  * so the floating button is simply not needed there.
  *
- * On the front page it waits until the opening's own phone button has scrolled
- * away; before that it only covered the picture. The number is in
- * the opening, the menu and the footer for anyone without JavaScript.
+ * Where the opening has a phone button of its own (the front page and each service), it
+ * waits until that has scrolled away. The number is in the opening, the menu and the
+ * footer for anyone without JavaScript. "Ask us" does not wait: it is there from the start.
  *
  * In a build with the chat, "Ask us" has the corner and this stands to its left. The
  * place is fixed at build time, so nothing moves when the chat arrives.
  */
 const HIDDEN_ON = new Set(["/inquire"]);
+const opensWithTheNumber = (path: string) => path === "/" || path.startsWith("/services/");
 
 /** Slid out below the screen, and gone for the keyboard and screen readers too. */
-export const STEPPED_ASIDE = "invisible translate-y-28 transition-[transform,visibility]";
+const ASIDE = "invisible translate-y-28 transition-[transform,visibility]";
+/** Slid out, but still next in line for Tab. */
+const DUCKED = "translate-y-28 transition-transform";
 
 /** Where a button that floats over the page may be. Shared with the chat's launcher. */
 export function useFloating(pathname: string | null) {
@@ -44,6 +47,7 @@ export function useFloating(pathname: string | null) {
   const path = pathname?.replace(/\/+$/, "") || "/";
   const [scrolled, setScrolled] = useState(false);
   const [aside, setAside] = useState(false);
+  const [ducked, setDucked] = useState(false);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 560);
@@ -52,14 +56,15 @@ export function useFloating(pathname: string | null) {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Step out of the way while the slideshow's controls or a form are in the bottom strip
-  // of the screen, where the floating buttons are.
+  // Step out of the way while the slideshow's controls or a form are under the floating
+  // buttons: in the bottom strip of the screen, and in its right-hand 340px.
   useEffect(() => {
     const under = new Set<Element>();
     const watcher = new IntersectionObserver(
       (entries) => {
         for (const e of entries) {
-          if (e.isIntersecting) under.add(e.target);
+          const below = e.isIntersecting && e.boundingClientRect.right > window.innerWidth - 340;
+          if (below) under.add(e.target);
           else under.delete(e.target);
         }
         setAside(under.size > 0);
@@ -73,20 +78,40 @@ export function useFloating(pathname: string | null) {
     };
   }, [path]);
 
-  return { place: !HIDDEN_ON.has(path), pastOpening: path !== "/" || scrolled, aside };
+  // The same for whatever the keyboard is on, so that somebody using Tab sees where they are.
+  // The strip is the one globals.css keeps clear at the bottom of the screen.
+  useEffect(() => {
+    const look = () => {
+      const on = document.activeElement;
+      const strip = parseFloat(getComputedStyle(document.documentElement).scrollPaddingBottom) || 0;
+      const box = on?.matches(":is(main, footer) :focus-visible") ? on.getBoundingClientRect() : null;
+      setDucked(!!box && box.right > window.innerWidth - 340 && box.bottom > window.innerHeight - strip);
+    };
+    const soon = () => requestAnimationFrame(look);
+    const when = ["focusin", "focusout", "scroll"];
+    when.forEach((name) => document.addEventListener(name, soon, { passive: true }));
+    return () => when.forEach((name) => document.removeEventListener(name, soon));
+  }, []);
+
+  return {
+    place: !HIDDEN_ON.has(path),
+    pastOpening: scrolled || !opensWithTheNumber(path),
+    /** Classes. */
+    move: aside ? ASIDE : ducked ? DUCKED : "transition-transform",
+  };
 }
 
 export default function StickyCallButton() {
-  const { place, pastOpening, aside } = useFloating(usePathname());
+  const { place, pastOpening, move } = useFloating(usePathname());
   if (!place || !pastOpening) return null;
 
   return (
     <a
       href={PHONE_HREF}
-      aria-label={`Phone Rams @Elec on ${PHONE_DISPLAY}`}
+      aria-label={`Call us on ${PHONE_DISPLAY}`}
       className={`call-pill fixed bottom-0 z-40 mb-[calc(1rem+env(safe-area-inset-bottom))] inline-flex items-center gap-2 rounded-full px-5 text-body font-semibold duration-200 lg:hidden ${
         process.env.NEXT_PUBLIC_CHAT_ENABLED === "true" ? "right-[168px] h-14" : "right-4 h-[52px]"
-      } ${aside ? STEPPED_ASIDE : "transition-transform"}`}
+      } ${move}`}
     >
       <svg
         aria-hidden="true"

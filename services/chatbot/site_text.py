@@ -5,8 +5,9 @@ Two groups of replies live here.
 
 known_reply()   runs in BOTH modes, before any model. Things a rule answers better
                 than a model does: a greeting, "are you a person?", "do you come to
-                <town>?", and work or topics the site does not list (geysers,
-                guarantees, vacancies), which get a plain "not on this site".
+                <town>?", a question the site itself asks and answers, and work or
+                topics the site does not list (geysers, guarantees, vacancies), which
+                get a plain "not on this site".
 
 quoted_reply()  the whole answering step when there is NO model: none configured,
                 switched off, failed or timed out. It works out what the question is
@@ -110,7 +111,8 @@ _BENIGN = _stems(
     "wiring distributionboard electrical threephase surge oven icemachine install "
     "installation installed fix service servicing repair maintenance replace replacing "
     "upgrade recharge gas seal split send pictures build built buy buying sell selling "
-    "landlord tenant insurance postal code postcode gps coordinates"
+    "landlord tenant insurance postal code postcode gps coordinates add added addition "
+    "extend extension alter alteration renovate rent renting ready automatic changeover"
 )
 
 
@@ -323,7 +325,11 @@ _SILENT: list[tuple[re.Pattern, str]] = [
     (_rx(r"\bhow (often|many times|regularly)\b"), "how often work should be done"),
     (
         _rx(
-            r"\b(when|what time|what stage|which stage|schedule)\b.{0,30}\bload ?shed\w*",
+            # Only as the question itself: "what still runs WHEN load-shedding starts?"
+            # is one the site answers.
+            r"(^|\b(know|tell me|say|and|so) )(when|what time|what stage|which stage)\b"
+            r".{0,30}\bload ?shed\w*",
+            r"\bschedule\b.{0,30}\bload ?shed\w*",
             r"\bload ?shed\w*.{0,20}\b(schedule|stage|times?|today|tonight|tomorrow)\b",
         ),
         "load-shedding times",
@@ -344,6 +350,80 @@ _SILENT: list[tuple[re.Pattern, str]] = [
     ),
 ]
 
+
+_ABOUT_A_CERTIFICATE = r"^(?=.*\b(certificat\w*|compliance)\b).*"
+#: Questions the site answers in so many words (frontend/src/lib/questions.ts), by how
+#: they start, and the other ways people put them. Matched in the site's vocabulary
+#: (Question.norm). The rest of that list needs nothing here: a rule or a service
+#: already leads to its answer. The flag: end with our number, not "for a quote".
+_ASKED: list[tuple[re.Pattern, str, bool]] = [
+    (
+        # "Can you add a plug and give me a certificate?" is a request for work, so
+        # something must also show that a certificate they have, or need, is asked about.
+        _rx(
+            _ABOUT_A_CERTIFICATE + r"(?=.*\b(old|still|existing|previous|covers?|"
+            r"covered|another|new|again|valid|needs?|needed|required?)\b).*"
+            r"\b(add(s|ed|ing|itions?)?|extend\w*|extensions?|alter\w*|renovat\w*)\b"
+        ),
+        "i-had-wiring",
+        False,
+    ),
+    (
+        _rx(
+            _ABOUT_A_CERTIFICATE + r"\b(sell\w*|sold|sale|buy|buying|bought|"
+            r"transfer\w*|(new|change of|changed) owner\w*|expir\w*|validity|"
+            r"(still|how long|valid)\b.{0,30}\b(valid|good|for|last))\b"
+        ),
+        "i-am-selling",
+        False,
+    ),
+    (
+        _rx(
+            _ABOUT_A_CERTIFICATE + r"\b(rent|rents|renting|rented|landlords?|"
+            r"tenants?|leas(e|es|ing)|let(ting)? out)\b"
+        ),
+        "i-rent-my",
+        False,
+    ),
+    (
+        # guardrails.py has already sent anything urgent to the phone.
+        _rx(
+            r"^(?=.*\b(coldroom|fridge|freezer|chiller|evaporator|coil)s?\b).*"
+            r"(\b(not|never|no longer|isn'?t|won'?t|doesn'?t)\b.{0,20}"
+            r"\b(cold|cool\w*|freez\w*|hold\w*)\b|\bwarm\w*\b|"
+            r"\b(iced?|icing|ices) (up|over)\b|\b(block of ice|ice build\w*)\b)"
+        ),
+        "my-cold-room",
+        True,
+    ),
+    (
+        _rx(
+            r"^(?=.*\bairconditioning\b)(?=.*\bservic(e|ed|ing)\b).*"
+            r"\b(what (do|does|is|are|happens)|how do (you|u))\b"
+        ),
+        "what-do-you-do",
+        False,
+    ),
+    (
+        _rx(
+            r"^(?=.*\b(generator|changeover|backup)s?\b).*\b(by (itself|themselves)|"
+            r"on (its|their) own|automatically|takes? over|kicks? in|switch(es)? over)\b"
+        ),
+        "can-the-generator",
+        False,
+    ),
+    (
+        _rx(
+            r"\b(have|get) ready\b|\bready (when|before) (i|we)\b",
+            r"\bwhat (info\w* |details? )?(should|must|do|shall|can) (i|we) "
+            r"(need to )?(have|tell|say|give|send|prepare)\b",
+            r"\bwhat (info\w* |details? )?(do|will|would) (you|u) need"
+            r"( from (me|us)| to know)?[?. ]*$",
+        ),
+        "what-should-i-have-ready",
+        True,
+    ),
+]
 
 _BRANCH = _rx(
     r"\b(you|u|rams( @?elec)?) (have|got|has|open)\b.{0,20}"
@@ -422,6 +502,18 @@ def silent(kb: KnowledgeBase) -> list[tuple[re.Pattern, Reply]]:
     ]
 
 
+def asked(kb: KnowledgeBase) -> list[tuple[re.Pattern, Reply]]:
+    """Questions the site itself asks and answers, and its answers, word for word."""
+    out = []
+    for rx, opening, number in _ASKED:
+        page = _site_question(kb, opening)
+        end = (
+            f"Our number is {kb.facts['phone']}." if number else _for_a_quote(kb.facts)
+        )
+        out.append((rx, Reply(f"{page.lines[0]} {end}", (page.id,))))
+    return out
+
+
 def known_reply(raw: str, kb: KnowledgeBase, places: Places) -> Reply | None:
     """Rules that answer before retrieval and before any model, in both modes."""
     q = read(raw, kb)
@@ -441,6 +533,9 @@ def known_reply(raw: str, kb: KnowledgeBase, places: Places) -> Reply | None:
     for rx, reply in not_listed(kb):
         if rx.search(q.text):
             return replace(reply, needs_safety_net=reads_as_statement(q.text))
+    for rx, reply in asked(kb):
+        if rx.search(q.norm):
+            return replace(reply, needs_safety_net=q.may_be_a_fault)
     for rx, reply in silent(kb):
         if rx.search(q.text):
             return replace(reply, needs_safety_net=q.may_be_a_fault)
@@ -515,8 +610,8 @@ def _sentence(kb: KnowledgeBase, chunk_id: str, opening: str) -> str:
     raise LookupError(f"{chunk_id} no longer says {opening!r}")
 
 
-def _front_page_answer(kb: KnowledgeBase, question: str) -> Chunk:
-    """One of the front page's questions, by the words it starts with."""
+def _site_question(kb: KnowledgeBase, question: str) -> Chunk:
+    """One of the site's own questions (lib/questions.ts), by the words it starts with."""
     return next(c for c in kb.chunks if c.id.startswith(f"question.{question}"))
 
 
@@ -848,6 +943,9 @@ def size_line(chunk: Chunk, kb: KnowledgeBase) -> tuple[str, str] | None:
     if chunk.id == "service.refrigeration":
         box = "coldroom.an-insulated-box"
         return _sentence(kb, box, "We size a new room"), box
+    if chunk.id == "service.hvac":
+        page = _site_question(kb, "what-size")
+        return page.lines[0], page.id
     steps = kb.by_id(f"{chunk.id}.process")
     return next(((ln, steps.id) for ln in steps.lines if "recommend" in ln), None)
 
@@ -855,10 +953,10 @@ def size_line(chunk: Chunk, kb: KnowledgeBase) -> tuple[str, str] | None:
 def front_page_answers(kb: KnowledgeBase) -> dict[str, Chunk]:
     """Questions the front page already answers, by what they are about."""
     return {
-        "kitchen": _front_page_answer(kb, "our-oven"),
-        "emergency": _front_page_answer(kb, "the-power"),
-        "certificate": _front_page_answer(kb, "who-can-test"),
-        "loadshedding": _front_page_answer(kb, "what-will-still-run"),
+        "kitchen": _site_question(kb, "our-oven"),
+        "emergency": _site_question(kb, "the-power"),
+        "certificate": _site_question(kb, "who-can-test"),
+        "loadshedding": _site_question(kb, "what-will-still-run"),
     }
 
 

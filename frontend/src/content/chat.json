@@ -370,6 +370,71 @@
    "reason": "not_listed"
   }
  ],
+ "asked": [
+  {
+   "rule": "(?:^(?=.*\\b(certificat\\w*|compliance)\\b).*(?=.*\\b(old|still|existing|previous|covers?|covered|another|new|again|valid|needs?|needed|required?)\\b).*\\b(add(s|ed|ing|itions?)?|extend\\w*|extensions?|alter\\w*|renovat\\w*)\\b)",
+   "text": "Your old certificate covers the work it was issued for, but not the new part. The law asks for a certificate for at least the addition, and whoever does the work must see that one is issued. For a written quote, use the enquiry form at /inquire or phone +27 71 101 8493.",
+   "sources": [
+    "question.i-had-wiring-added-is-my-old-certificate"
+   ],
+   "kind": "answer",
+   "reason": null
+  },
+  {
+   "rule": "(?:^(?=.*\\b(certificat\\w*|compliance)\\b).*\\b(sell\\w*|sold|sale|buy|buying|bought|transfer\\w*|(new|change of|changed) owner\\w*|expir\\w*|validity|(still|how long|valid)\\b.{0,30}\\b(valid|good|for|last))\\b)",
+   "text": "A valid certificate of compliance has to be handed over before the property changes hands, and the law does not accept one that is more than two years old. For a written quote, use the enquiry form at /inquire or phone +27 71 101 8493.",
+   "sources": [
+    "question.i-am-selling-my-property-do-i-need-a-cer"
+   ],
+   "kind": "answer",
+   "reason": null
+  },
+  {
+   "rule": "(?:^(?=.*\\b(certificat\\w*|compliance)\\b).*\\b(rent|rents|renting|rented|landlords?|tenants?|leas(e|es|ing)|let(ting)? out)\\b)",
+   "text": "The landlord or the user of an installation must have a valid certificate for it. The exception is an installation from before 23 October 1992 that has not changed owner since 1 March 1994 and has not been altered. For a written quote, use the enquiry form at /inquire or phone +27 71 101 8493.",
+   "sources": [
+    "question.i-rent-my-property-out-does-it-need-a-ce"
+   ],
+   "kind": "answer",
+   "reason": null
+  },
+  {
+   "rule": "(?:^(?=.*\\b(coldroom|fridge|freezer|chiller|evaporator|coil)s?\\b).*(\\b(not|never|no longer|isn'?t|won'?t|doesn'?t)\\b.{0,20}\\b(cold|cool\\w*|freez\\w*|hold\\w*)\\b|\\bwarm\\w*\\b|\\b(iced?|icing|ices) (up|over)\\b|\\b(block of ice|ice build\\w*)\\b))",
+   "text": "A cold room that runs but stays warm can have an iced-up coil, a blocked drain, a worn door seal that lets warm air in, or a fault in the compressor or the thermostat. A technician finds the fault before anything is replaced. If your stock is at risk, phone us. Our number is +27 71 101 8493.",
+   "sources": [
+    "question.my-cold-room-is-running-but-it-is-not-co"
+   ],
+   "kind": "answer",
+   "reason": null
+  },
+  {
+   "rule": "(?:^(?=.*\\bairconditioning\\b)(?=.*\\bservic(e|ed|ing)\\b).*\\b(what (do|does|is|are|happens)|how do (you|u))\\b)",
+   "text": "We see to the filters, the coils, the gas and the drainage. If there is a fault, we find it and repair it. For a written quote, use the enquiry form at /inquire or phone +27 71 101 8493.",
+   "sources": [
+    "question.what-do-you-do-when-you-service-an-air-c"
+   ],
+   "kind": "answer",
+   "reason": null
+  },
+  {
+   "rule": "(?:^(?=.*\\b(generator|changeover|backup)s?\\b).*\\b(by (itself|themselves)|on (its|their) own|automatically|takes? over|kicks? in|switch(es)? over)\\b)",
+   "text": "With an automatic changeover, yes. With a manual one, you switch over by hand. We install both, and recommend one once we know what has to keep running. For a written quote, use the enquiry form at /inquire or phone +27 71 101 8493.",
+   "sources": [
+    "question.can-the-generator-take-over-by-itself"
+   ],
+   "kind": "answer",
+   "reason": null
+  },
+  {
+   "rule": "(?:\\b(have|get) ready\\b|\\bready (when|before) (i|we)\\b)|(?:\\bwhat (info\\w* |details? )?(should|must|do|shall|can) (i|we) (need to )?(have|tell|say|give|send|prepare)\\b)|(?:\\bwhat (info\\w* |details? )?(do|will|would) (you|u) need( from (me|us)| to know)?[?. ]*$)",
+   "text": "Have your town ready, what has stopped, what it is doing or not doing, and since when. If it is a machine, read us the name and model from its label. Our number is +27 71 101 8493.",
+   "sources": [
+    "question.what-should-i-have-ready-when-i-phone"
+   ],
+   "kind": "answer",
+   "reason": null
+  }
+ ],
  "silent": [
   {
    "rule": "(?:\\b(guarant\\w+|warrant(y|ies|ee|ees))\\b)",
@@ -407,7 +472,7 @@
    "reason": "not_on_site"
   },
   {
-   "rule": "(?:\\b(when|what time|what stage|which stage|schedule)\\b.{0,30}\\bload ?shed\\w*)|(?:\\bload ?shed\\w*.{0,20}\\b(schedule|stage|times?|today|tonight|tomorrow)\\b)",
+   "rule": "(?:(^|\\b(know|tell me|say|and|so) )(when|what time|what stage|which stage)\\b.{0,30}\\bload ?shed\\w*)|(?:\\bschedule\\b.{0,30}\\bload ?shed\\w*)|(?:\\bload ?shed\\w*.{0,20}\\b(schedule|stage|times?|today|tonight|tomorrow)\\b)",
    "text": "This site doesn't say anything about load-shedding times, so I'd rather not guess. Please phone us on +27 71 101 8493, or send an enquiry at /inquire.",
    "sources": [],
    "kind": "no_answer",
@@ -511,8 +576,8 @@
     "text": "You tell us the space and how it is used. We check the site and recommend a unit size and position. You get a written quote. The unit is installed, commissioned and explained to you."
    },
    "size": {
-    "id": "service.hvac.process",
-    "text": "We check the site and recommend a unit size and position."
+    "id": "question.what-size-of-air-conditioner-do-i-need",
+    "text": "The right size depends on the space and how it is used, so tell us both. We check the site and recommend a unit size and a position for it before we quote."
    }
   },
   {
@@ -626,109 +691,109 @@
    "id": "coldroom.an-insulated-box",
    "text": "An insulated box: Thick panels keep the heat out. We size a new room to what you store.",
    "weights": {
-    "back": 2.595912,
-    "box": 4.894906,
-    "coldroom": 1.870969,
-    "floor": 3.551147,
-    "heat": 2.975247,
-    "insid": 2.875825,
-    "insulat": 4.894906,
-    "keep": 2.595912,
-    "left": 3.551147,
-    "panel": 3.551147,
-    "room": 2.595912,
-    "size": 2.975247,
-    "stor": 2.975247,
-    "thick": 3.551147,
-    "wall": 4.101085
+    "back": 2.889905,
+    "box": 5.304496,
+    "coldroom": 2.039484,
+    "floor": 3.832627,
+    "heat": 3.264272,
+    "insid": 3.303719,
+    "insulat": 5.304496,
+    "keep": 2.387017,
+    "left": 3.832627,
+    "panel": 3.832627,
+    "room": 2.889905,
+    "size": 2.889905,
+    "stor": 2.889905,
+    "thick": 3.832627,
+    "wall": 4.517871
    }
   },
   {
    "id": "coldroom.the-unit-that-does-the-cooling",
    "text": "The unit that does the cooling: Fans pull the room’s air over a cold coil. When that coil ices up or its drain blocks, the room warms. We service it.",
    "weights": {
-    "air": 2.717161,
-    "block": 3.243104,
-    "ceil": 3.243104,
-    "coil": 3.849111,
-    "cold": 2.717161,
-    "coldroom": 1.756015,
-    "cool": 4.594159,
-    "drain": 3.243104,
-    "evaporator": 2.717161,
-    "fan": 3.243104,
-    "ice": 3.243104,
-    "insid": 2.699132,
-    "maintenanc": 1.733371,
-    "pull": 3.243104,
-    "rack": 3.243104,
-    "room": 3.35836,
-    "servic": 1.733371,
-    "unit": 3.35836,
-    "warm": 2.717161
+    "air": 2.634336,
+    "block": 2.975595,
+    "ceil": 3.493688,
+    "coil": 3.385449,
+    "cold": 2.379447,
+    "coldroom": 1.911176,
+    "cool": 4.970778,
+    "drain": 2.975595,
+    "evaporator": 2.975595,
+    "fan": 3.493688,
+    "ice": 3.493688,
+    "insid": 3.095875,
+    "maintenanc": 1.73441,
+    "pull": 3.493688,
+    "rack": 3.493688,
+    "room": 3.748103,
+    "servic": 1.73441,
+    "unit": 3.385449,
+    "warm": 2.634336
    }
   },
   {
    "id": "coldroom.the-unit-that-throws-the-heat-away",
    "text": "The unit that throws the heat away: The heat travels through the pipes and leaves here. We repair the compressor, recharge the refrigerant and service the condenser.",
    "weights": {
-    "away": 4.48396,
-    "coldroom": 1.713894,
-    "compressor": 2.626043,
-    "condens": 3.134349,
-    "condenser": 2.626043,
-    "heat": 4.386352,
-    "insid": 2.634389,
-    "leav": 3.134349,
-    "maintenanc": 1.675243,
-    "pip": 3.134349,
-    "pipework": 3.134349,
-    "recharg": 2.626043,
-    "refrigerant": 2.626043,
-    "repair": 1.024542,
-    "servic": 1.675243,
-    "through": 2.626043,
-    "throw": 4.48396,
-    "travel": 3.134349,
-    "unit": 3.827105
+    "away": 4.129718,
+    "coldroom": 1.864262,
+    "compressor": 2.544333,
+    "condens": 3.374325,
+    "condenser": 2.873933,
+    "heat": 4.833768,
+    "insid": 3.01988,
+    "leav": 3.374325,
+    "maintenanc": 1.675153,
+    "pip": 3.374325,
+    "pipework": 3.374325,
+    "recharg": 2.873933,
+    "refrigerant": 2.873933,
+    "repair": 1.08665,
+    "servic": 1.675153,
+    "through": 2.873933,
+    "throw": 4.84876,
+    "travel": 3.374325,
+    "unit": 3.865342
    }
   },
   {
    "id": "coldroom.the-power-and-the-thermostat",
    "text": "The power and the thermostat: A cold room is also an electrical job. We do that side ourselves.",
    "weights": {
-    "coldroom": 2.277515,
-    "control": 4.007979,
-    "electrical": 2.14218,
-    "insid": 3.120997,
-    "job": 1.659309,
-    "ourselv": 4.007979,
-    "power": 3.120997,
-    "side": 4.007979,
-    "thermostat": 4.450713
+    "coldroom": 2.492406,
+    "control": 4.337599,
+    "electrical": 2.491164,
+    "insid": 3.593198,
+    "job": 1.887278,
+    "ourselv": 4.337599,
+    "power": 3.593198,
+    "side": 4.337599,
+    "thermostat": 4.3502
    }
   },
   {
    "id": "coldroom.the-door",
    "text": "The door: A worn seal lets warm air in all day. We replace it, test the room at temperature, and hand it over.",
    "weights": {
-    "air": 2.919781,
-    "all": 3.484944,
-    "coldroom": 1.84679,
-    "day": 2.26947,
-    "door": 4.646624,
-    "front": 3.484944,
-    "hand": 1.704306,
-    "insid": 2.83866,
-    "replac": 2.919781,
-    "room": 2.547517,
-    "seal": 2.919781,
-    "temperatur": 2.547517,
-    "test": 1.332043,
-    "upgrad": 2.919781,
-    "wall": 2.919781,
-    "warm": 2.919781,
-    "worn": 3.484944
+    "air": 2.8349,
+    "all": 3.759678,
+    "coldroom": 2.012462,
+    "day": 2.560604,
+    "door": 4.540307,
+    "front": 3.759678,
+    "hand": 1.745062,
+    "insid": 3.259947,
+    "replac": 2.8349,
+    "room": 2.8349,
+    "seal": 2.8349,
+    "temperatur": 2.8349,
+    "test": 1.635826,
+    "upgrad": 2.8349,
+    "wall": 3.202141,
+    "warm": 2.8349,
+    "worn": 3.202141
    }
   }
  ],
@@ -913,9 +978,21 @@
   "service.emergency": "Emergency call-outs",
   "service.emergency.process": "Emergency call-outs: how a job runs",
   "question.the-power-is-out-and-it-s-sunday-can-som": "Questions people phone us with",
+  "question.i-smell-burning-or-a-socket-is-sparking": "Questions people phone us with",
   "question.what-will-still-run-when-load-shedding-s": "Questions people phone us with",
+  "question.can-the-generator-take-over-by-itself": "Questions people phone us with",
   "question.our-oven-is-dead-and-the-kitchen-opens-a": "Questions people phone us with",
   "question.who-can-test-my-wiring-and-give-me-a-cer": "Questions people phone us with",
+  "question.i-am-selling-my-property-do-i-need-a-cer": "Questions people phone us with",
+  "question.i-had-wiring-added-is-my-old-certificate": "Questions people phone us with",
+  "question.i-rent-my-property-out-does-it-need-a-ce": "Questions people phone us with",
+  "question.my-cold-room-is-running-but-it-is-not-co": "Questions people phone us with",
+  "question.can-you-build-a-cold-room-for-my-shop": "Questions people phone us with",
+  "question.what-size-of-air-conditioner-do-i-need": "Questions people phone us with",
+  "question.what-do-you-do-when-you-service-an-air-c": "Questions people phone us with",
+  "question.what-should-i-have-ready-when-i-phone": "Questions people phone us with",
+  "question.how-do-i-get-a-quote": "Questions people phone us with",
+  "question.what-happens-after-i-send-an-enquiry": "Questions people phone us with",
   "coldroom.an-insulated-box": "Inside a cold room: an insulated box",
   "coldroom.the-unit-that-does-the-cooling": "Inside a cold room: the unit that does the cooling",
   "coldroom.the-unit-that-throws-the-heat-away": "Inside a cold room: the unit that throws the heat away",
@@ -927,9 +1004,9 @@
  "words": {
   "stop": "a able about actually again also am an and another any anyone anything are as at be been both business but by can come comes coming company could d did do does doesn doesnt don done dont down elec exactly folks for from get give gives go going got guy guys had has hasn hasnt have hello help helps here hey hi how hows i id if ill im in interested into is isn isnt it its ive just kind kinds know let lets like ll looking m made make may maybe me might more most much must my need needed needs new no not now of off offer offers ok okay old on one ones only or other our out over please pls plz rams ramsatelec re really s same see shall should so some somebody someone something sort sorts still such t team tell than thanks that the their them then there these they thing things this to too type types u up ur us use using ve very want was we were what whats when where wheres which who whom whos why will with won wont would y'all ya yall yes you your yours",
   "neutral": "afternoon apartment ask asking attention bakery bedroom best big bit boss bra broken building buildings butcher butcheries butchery cafe church client commercial currently customer details domestic enquire enquiries enquiry equipment everything factories factory family farm farms father first flat flats floor friend full garage good guesthouse home homes hotel house houses husband industrial info information inquire inquiry issue issues job jobs keep kitchen kitchens large live lodge lodges lot lounge machine machines madam main mam medium morning mother needing next nice office offices own people person pizza place places power problem problems project properly property provide question questions residential restaurant restaurants right roof room rooms run running school scratch services shop shops sir site sites small soon spaza stay store stores stuff supermarket system systems tavern time today tomorrow uncle unit units wall wanted warehouse warehouses way wife wonder wondering work working works workshop",
-  "known": "across address addressed addresses africa air aircon all alldays always applies automatic available away b back backup base batteries battery before bela blocks board boarded boarding boards borders box breakdowns breaker breakers breaks bridge bridges broad broker brother burgersfort burning burying call camera cameras capricorn cement certificate certificates certified certify changeover check chiller chillers city cloning close closed closer closes closing clothes clothing co coc coil coils cold commissioned complaint complaints compliance compliant compressor compressors condenser condensers condition conditional conditioner conditioning conditions contact contacted contacts contract contracts cooker cooled cooler cooling coven day dead depends describe design direction directions dishwasher distribution document doing door drain drainage drifts ducted earth east electric electrical electrician electricians electricity electrics electrocuted electronics elim email emailed emails emergencies emergency estimate estimated estimates evaporator every explained explains exploded failures fans fault faults filter filters find finding finds fix fixed fixes form found freezer freezers fri friday fridge fridges fryer fully furse gas gauteng generation generator generators getting geyser geysers giyani goes gravelotte groblersdal guarantee guaranteed haenertsburg hall hand handed handled happened heat hoedspruit hold holding holiday holidays hourly hours ice ices including inside inspections inspects install installation installations installed installer installing installs insulated insurance insured insurer inverted inverter inverters invoices issued jane leakage leaking leaves lebowakgomo lephalale letsitele licence license licensed limpopo list lists load located location locations louis machined maintain maintenance makes makhado malamulele mankweng manual marble master melting microwave modimolle modjadjiskloof mogaladi mogwadi moking mokopane mon monday mookgophong mopani morebeng mounting multi musina named national nkowankowa north northam number numbers ohrigstad online opened opening openings opens operating operation operations operator ourselves outs oven ovens overs panels park phalaborwa phase phone phoned phones pienaarsrivier pipes planned planted plumber plumbing polokwane position pretoria prices protection published pull qualified quiet quite quota quotas quotation quotations quote quoted quotes reads recharge recommend refrigerant refrigeration refrigerator registered regulations repaid repair repaired repairing repairs replace replaced replaces replacing replied replies reply retail roossenekal runs safe safety sans saturday saturdays seal seals sekhukhune send senwabarwana serge service serviced servicing seshego set sharing shedding shouldering show shredding sibasa side since six size sized smells smocking smoking sockets solar south space sparking split spoils standards starts steelpoort stock stone stop stopped stove stoves sunday sundays surge surgery switches talk teams technical technician technicians telephone temperature test tested testing tests thabazimbi thermostat thermostats thick thohoyandou those three through throws thursday town towns travels trichardt tripping tuesday tzaneen under upgrade upgraded upgrades upgrading urge used vaalwater vacancies vacancy vhembe visit visits vuwani wait warm warms warranty washed washing watching waterberg wednesday week weekday weekend weekends west whatsapp whether whole whose wiring worn woven writing written wrong year za",
+  "known": "accept across added addition address addressed addresses africa after air aircon all alldays altered always applies asks automatic automatically available away b back backup base batteries battery before bela blocked blocks board boarded boarding boards borders box breakdowns breaker breakers breaks bridge bridges broad broker brother build burgersfort burning burying call camera cameras capricorn cement certificate certificates certified certify changed changeover changes check chiller chillers city cloning close closed closer closes closing clothes clothing co coc coil coils cold commissioned complaint complaints compliance compliant compressor compressors condenser condensers condition conditional conditioner conditioning conditions contact contacted contacts contract contracts cooker cooled cooler cooling coven covers day dead depends describe design direction directions directly dishwasher distribution document doing door drain drainage drifts ducted earth east electric electrical electrician electricians electricity electrics electrocuted electronics elim email emailed emails emergencies emergency estimate estimated estimates evaporator every exception explained explains exploded failures fans fault faults filter filters find finding finds fire fix fixed fixes form found freezer freezers fri friday fridge fridges fryer fully furse gas gauteng generation generator generators getting geyser geysers giyani goes gravelotte groblersdal guarantee guaranteed haenertsburg hall hand handed handled hands happened happens heat hoedspruit hold holding holiday holidays hourly hours hurt ice iced ices including inside inspections inspects install installation installations installed installer installing installs insulated insurance insured insurer inverted inverter inverters invoices issued itself jane label landlord law leakage leaking least leaves lebowakgomo lephalale letsitele licence license licensed limpopo list lists load located location locations louis machined maintain maintenance makes makhado malamulele mankweng manual marble march master melting message microwave model modimolle modjadjiskloof mogaladi mogwadi moking mokopane mon monday mookgophong mopani morebeng mounting multi musina name named national nkowankowa north northam nothing number numbers october ohrigstad once online opened opening openings opens operating operation operations operator ourselves outs oven ovens overs owner panels park part phalaborwa phase phone phoned phones pienaarsrivier pipes planned planted plumber plumbing polokwane position pretoria prices protection publish published pull qualified quiet quite quota quotas quotation quotations quote quoted quotes read reads ready recharge recommend refrigerant refrigeration refrigerator registered regulations rent repaid repair repaired repairing repairs replace replaced replaces replacing replied replies reply retail risk roossenekal runs safe safety sans saturday saturdays scheduled seal seals sekhukhune selling send senwabarwana serge service serviced servicing seshego set sharing shedding shouldering show shredding sibasa side since six size sized smell smells smocking smoking socket sockets solar south space sparking split spoils stand standards starts stays steelpoort stock stone stop stopped stove stoves sunday sundays surge surgery switch switches take talk teams technical technician technicians telephone temperature test tested testing tests thabazimbi thermostat thermostats thick thohoyandou those three through throws thursday town towns travels trichardt tripping try tuesday two tzaneen under upgrade upgraded upgrades upgrading urge used user vaalwater vacancies vacancy valid vhembe visit visits vuwani wait warm warms warranty washed washing watching waterberg wednesday week weekday weekend weekends west whatsapp whether whoever whole whose wiring worn woven writing written wrong year years yourself za",
   "targets": "address aircon backup batteries battery board breaker burning camera cameras certificate certificates changeover chiller chillers closed closing compliance compressor condenser conditioner conditioning contact cooler directions dishwasher distribution electrical electrician electricians electricity electrocuted email emergencies emergency estimate evaporator exploded freezer freezers friday fridge fridges fryer generator generators geyser geysers guarantee holiday holidays hours install installation installations installed installing installs insurance insured inverter inverters leakage licensed located location machine machines maintain maintenance melting microwave monday number opening operating ovens phone plumber plumbing qualified quotation quotations quote quotes refrigeration refrigerator registered repair repairing repairs replace replacing saturday saturdays service services servicing shedding smoking sparking stove stoves sunday sundays surge technician technicians telephone thermostat thursday tripping tuesday upgrade upgrading vacancies vacancy warranty washing wednesday weekday weekend weekends whatsapp wiring",
-  "benign": "address aircondition area bas build built buy certificat city clos code coldroom complianc contact coordinat cover direction distributionboard electrical email enquiry far fix form freezer friday fridg gas generator gps holiday hour icemachin install insuranc landlord loadshed loc locat mail maintenanc monday number open oven phon pictur pin postal postcod process quot recharg refriger repair replac saturday seal sell send servic split step sunday surg tenant threephas thursday town travel tuesday upgrad wednesday weekday weekend whatsapp wir",
+  "benign": "add addition address aircondition alter area automatic bas build built buy certificat changeover city clos code coldroom complianc contact coordinat cover direction distributionboard electrical email enquiry extend extension far fix form freezer friday fridg gas generator gps holiday hour icemachin install insuranc landlord loadshed loc locat mail maintenanc monday number open oven phon pictur pin postal postcod process quot ready recharg refriger renovat rent repair replac saturday seal sell send servic split step sunday surg tenant threephas thursday town travel tuesday upgrad wednesday weekday weekend whatsapp wir",
   "everyday": "backup broken build built cert certificat chiller complianc electric electrician electricity fault fit fix freezer fridg loadshed maintain maintenanc refrigerat replac servic upgrad wire",
   "certificateReasons": "buy insuranc landlord sale sell sold tenant transfer",
   "phrases": [

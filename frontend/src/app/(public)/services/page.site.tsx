@@ -1,146 +1,91 @@
 import Link from "next/link";
 
 import Art from "@/components/art/Art";
+import CallBand from "@/components/layout/CallBand";
 import PageHead from "@/components/layout/PageHead";
-import { shareAs } from "@/lib/share";
-import BuildInline from "@/components/motion/BuildInline";
-import { PHONE_DISPLAY, PHONE_HREF } from "@/lib/company";
+import { CUSTOMERS } from "@/lib/customers";
 import { SERVICE_PICTURES } from "@/lib/equipment";
 import { SERVICE_GROUPS } from "@/lib/services";
+import { shareAs } from "@/lib/share";
 
 /**
- * Services — rendered from lib/services.ts, the same source as the home page.
+ * Services: all six side by side, then the same work sorted by who asks for it. Each
+ * service has its own page with the detail (./[service]).
  *
- * WHAT WAS REMOVED, AND WHY
- *
- *  - Twelve price ranges ("R3,500 – R15,000") and response times ("1 hour",
- *    "Same day"). No source note, no rate card anywhere in the repository.
- *    Published prices on a commercial site are a representation to consumers;
- *    they are not restored without a source. See lib/services.ts.
- *  - "All pricing is indicative — get an exact quote via our AI-powered inquiry
- *    form." The public form is not AI-powered; it sends the enquiry to a person.
- *  - A four-step "Smart Inquiry → Rapid Deployment" process describing AI
- *    triage and technician matching the public build does not run.
- *  - Three feature cards in blue and amber. ui-direction.md allows one accent,
- *    the company's gold; blue and amber were a second and third.
- *  - A hot-linked 1920px stock photograph behind the heading, served at full
- *    size to every screen.
- *
- * Each service has a picture of the equipment itself, which puts itself together as it
- * scrolls into view (lib/equipment.ts). Photographs of the kinds of work are on /gallery.
+ * REMOVED ON PURPOSE, and not to be restored without a source: twelve price ranges and
+ * response times ("1 hour", "Same day") with no rate card behind them, and a process that
+ * described AI quoting the public site does not do.
  */
-
 export const metadata = {
   title: "Services",
   description:
-    "Cold rooms and refrigeration, electrical installations and certificates of compliance, air conditioning, backup power and emergency call-outs.",
+    "Cold rooms and refrigeration, electrical installations and certificates of compliance, air conditioning, backup power, commercial kitchen equipment and emergency call-outs.",
   alternates: { canonical: "/services" },
-  ...shareAs("services", "What Rams @Elec does, and how each job runs"),
+  ...shareAs("services", "What Rams @Elec does, and who for"),
 };
 
 export default function ServicesPage() {
   return (
     <>
-      <PageHead title="What we do, and how each job runs">
-        <p>Every job is quoted before work starts. Ask for a quote, or phone us.</p>
-        <nav aria-label="Services on this page" className="mt-5">
-          <ul className="flex flex-wrap gap-x-7 gap-y-1">
-            {SERVICE_GROUPS.map((group) => (
-              <li key={group.id}>
-                <a href={`#${group.id}`} className="link inline-block py-2.5">
-                  {group.title}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
+      <PageHead title="What we do, and who we do it for" trail={[{ name: "Services", href: "/services" }]}>
+        <p>
+          Refrigeration and electrical work under one roof, from a home’s distribution board to an
+          industrial chiller. Every job is quoted in writing before work starts.
+        </p>
       </PageHead>
 
-      {SERVICE_GROUPS.map((group, n) => {
-        const picture = SERVICE_PICTURES.get(group.id);
-        const flipped = n % 2 === 1;
-        return (
-          <section
-            key={group.id}
-            id={group.id}
-            aria-labelledby={`${group.id}-title`}
-            className={`scroll-mt-16 ${flipped ? "field-dark" : "field-light"} ${n % 4 > 1 ? "field-turn" : ""}`}
-          >
-            <div className="wrap sect grid gap-10 lg:grid-cols-12 lg:gap-16">
-              <div className={`lg:col-span-5 ${flipped ? "lg:order-2" : ""}`}>
-                <h2 id={`${group.id}-title`} className="font-display text-heading">
-                  {group.title}
-                </h2>
-                <p className="mt-5 max-w-[56ch] text-body text-soft">{group.summary}</p>
-                <div className="mt-7">
-                  {group.id === "emergency" ? (
-                    <a href={PHONE_HREF} className="btn-primary">
-                      Phone {PHONE_DISPLAY}
-                    </a>
-                  ) : (
-                    <Link href="/inquire" className="btn-outline">
-                      Ask for a quote
-                    </Link>
-                  )}
-                </div>
-                {picture && (
-                  <div className="mt-10">
-                    {picture.build ? (
-                      <BuildInline art={picture.art} alt={picture.alt} {...picture.build} />
-                    ) : (
-                      <Art name={picture.art} alt={picture.alt} className="h-auto w-full" />
-                    )}
-                  </div>
-                )}
-              </div>
+      <section className="field-light" aria-label="Our services">
+        <ul className="wrap grid gap-6 py-16 sm:grid-cols-2 lg:grid-cols-3 lg:py-24">
+          {SERVICE_GROUPS.map((group) => (
+            <li key={group.id} className="flex">
+              <Link href={`/services/${group.id}`} className="surface card-link flex w-full flex-col">
+                <span className="pane m-3 grid h-[220px] place-items-center p-5">
+                  <Art name={SERVICE_PICTURES.get(group.id)?.art ?? "bakkie"} className="h-[180px] w-auto max-w-full object-contain" />
+                </span>
+                <span className="flex flex-1 flex-col px-7 pb-7 pt-3">
+                  <strong className="font-display text-title">{group.title}</strong>
+                  <span className="mt-2 text-body text-soft">{group.summary}</span>
+                  <span className="link mt-auto self-start pt-5">What it includes</span>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
 
-              <div className="lg:col-span-7">
-                <h3 className="font-display text-title">What it includes</h3>
-                <ul className="mt-3 border-b border-line">
-                  {group.includes.map((item) => (
-                    <li key={item} className="border-t border-line py-3.5 text-body">
-                      {item}
+      <section className="field-dark field-turn" aria-labelledby="who-title">
+        <div className="wrap sect">
+          <div className="opening">
+            <h2 id="who-title" className="max-w-[17ch] font-display text-heading">
+              Start from what you look after
+            </h2>
+            <p className="max-w-[35rem] text-body text-soft">
+              The same six services, put in the order each kind of customer asks for them.
+            </p>
+          </div>
+          <ul className="mt-12 grid gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+            {CUSTOMERS.map((customer) => (
+              <li key={customer.id} className="border-t-2 border-accent pt-5">
+                <h3 className="font-display text-title">{customer.title}</h3>
+                <ul className="mt-3">
+                  {customer.needs.map((need) => (
+                    <li key={need.what} className="border-b border-line">
+                      <Link
+                        href={`/services/${need.service}`}
+                        className="block py-3 text-body text-soft underline-offset-4 hover:text-fg hover:underline"
+                      >
+                        {need.what}
+                      </Link>
                     </li>
                   ))}
                 </ul>
-
-                <div className="surface mt-10 p-7 sm:p-8">
-                  <h3 className="font-display text-title">How it runs</h3>
-                  <ol className="mt-4 space-y-4">
-                    {group.howItRuns.map((step, index) => (
-                      <li key={step} className="grid grid-cols-[28px_minmax(0,1fr)] text-body">
-                        <span className="font-display font-[680] tabular-nums text-accent">{index + 1}</span>
-                        <span className="text-soft">{step}</span>
-                      </li>
-                    ))}
-                  </ol>
-                </div>
-              </div>
-            </div>
-          </section>
-        );
-      })}
-
-      <section className="field-brand" aria-labelledby="unsure-title">
-        <div className="wrap flex flex-col gap-8 py-16 lg:flex-row lg:items-center lg:justify-between">
-          <div>
-            <h2 id="unsure-title" className="font-display text-heading">
-              Not sure which one you need?
-            </h2>
-            <p className="mt-3 text-body font-medium">
-              Describe the problem and we will tell you what it needs.
-            </p>
-          </div>
-          <div className="flex flex-shrink-0 flex-col gap-3 sm:flex-row">
-            <a href={PHONE_HREF} className="btn-primary">
-              Phone {PHONE_DISPLAY}
-            </a>
-            <Link href="/inquire" className="btn-outline">
-              Send an enquiry
-            </Link>
-          </div>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
+
+      <CallBand title="Not sure which one you need?" words="Describe the problem and we will tell you what it needs." />
     </>
   );
 }

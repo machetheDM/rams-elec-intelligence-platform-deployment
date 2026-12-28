@@ -19,11 +19,11 @@ out of the files the site renders from:
   frontend/src/lib/company.ts    contact details, address, hours, SINCE
   frontend/src/lib/services.ts   services, scope, how a job runs
   frontend/src/lib/areas.ts      the towns, by district
+  frontend/src/lib/questions.ts  the questions and answers
   frontend/src/content/places.json  which province a place is in (geography, not a claim)
   frontend/src/components/home/
     AreaSection.tsx              "every town in Limpopo", "Pretoria only"
     AboutSection.tsx             what the company promises, who it works for
-    QuestionsSection.tsx         the questions and answers on the front page
     ColdRoomSection.tsx          what each part of a cold room does
     ProcessSection.tsx           how a job goes, step by step
 
@@ -68,11 +68,11 @@ REPO_ROOT = SERVICE_DIR.parent.parent
 COMPANY_TS = REPO_ROOT / "frontend" / "src" / "lib" / "company.ts"
 SERVICES_TS = REPO_ROOT / "frontend" / "src" / "lib" / "services.ts"
 AREAS_TS = REPO_ROOT / "frontend" / "src" / "lib" / "areas.ts"
+QUESTIONS_TS = REPO_ROOT / "frontend" / "src" / "lib" / "questions.ts"
 PLACES_JSON = REPO_ROOT / "frontend" / "src" / "content" / "places.json"
 HOME_DIR = REPO_ROOT / "frontend" / "src" / "components" / "home"
 ABOUT_TSX = HOME_DIR / "AboutSection.tsx"
 AREA_TSX = HOME_DIR / "AreaSection.tsx"
-QUESTIONS_TSX = HOME_DIR / "QuestionsSection.tsx"
 COLD_ROOM_TSX = HOME_DIR / "ColdRoomSection.tsx"
 PROCESS_TSX = HOME_DIR / "ProcessSection.tsx"
 INQUIRE_PAGE = (
@@ -84,6 +84,7 @@ OUTPUT = SERVICE_DIR / "knowledge_base" / "site_knowledge.json"
 COMPANY_REF = "frontend/src/lib/company.ts"
 SERVICES_REF = "frontend/src/lib/services.ts"
 AREAS_REF = "frontend/src/lib/areas.ts"
+QUESTIONS_REF = "frontend/src/lib/questions.ts"
 HOME_REF = "frontend/src/components/home"
 INQUIRE_REF = "frontend/src/app/(public)/inquire/page.site.tsx"
 
@@ -373,7 +374,7 @@ def service_chunks(groups: list[dict]) -> list[dict]:
 
 
 def home_chunks(questions: list[dict], cold_room: list[dict], process: list[dict]):
-    """The explanations on the front page: Q&A, the cold room, how a job goes."""
+    """The site's explanations: questions, the cold room, how a job goes."""
     chunks = []
     for q in questions:
         chunks.append(
@@ -381,7 +382,7 @@ def home_chunks(questions: list[dict], cold_room: list[dict], process: list[dict
                 f"question.{_slug(q['question'])[:40].strip('-')}",
                 "Questions people phone us with",
                 f"{q['question']} {q['answer']}",
-                f"{HOME_REF}/QuestionsSection.tsx (ROWS)",
+                f"{QUESTIONS_REF} (QUESTIONS id={q['id']})",
                 # "Yes." answers the site's question, not necessarily the visitor's.
                 lines=[re.sub(r"^Yes\.\s+", "", q["answer"])],
             )
@@ -505,7 +506,7 @@ def build() -> dict:
         + area_chunks(areas, sentences)
         + service_chunks(services)
         + home_chunks(
-            read_string_fields(QUESTIONS_TSX, "ROWS", ("question", "answer")),
+            read_constants(QUESTIONS_TS, ["QUESTIONS"])["QUESTIONS"],
             read_constants(COLD_ROOM_TSX, ["STEPS"])["STEPS"],
             read_string_fields(PROCESS_TSX, "STEPS", ("title", "body")),
         )

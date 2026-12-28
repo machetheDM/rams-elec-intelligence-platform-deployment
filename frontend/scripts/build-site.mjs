@@ -19,9 +19,9 @@
  */
 
 import { spawnSync } from "node:child_process";
-import { readdirSync, readFileSync } from "node:fs";
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { join } from "node:path";
+import { join, relative } from "node:path";
 
 const OUT = join(process.cwd(), "out");
 
@@ -36,6 +36,8 @@ const FORBIDDEN = [
   "login",
   "api",
 ];
+
+const SITE_URL = "https://ramsatelec.co.za";
 
 /** The server needs both: 404.html is served for every unknown path. */
 const REQUIRED = ["index.html", "404.html"];
@@ -139,14 +141,54 @@ for (const [what, expected, text] of chatParts) {
   }
 }
 
+// ---------------------------------------------------------------------------
+// The site map for search engines, and a check that no link on the site is broken.
+// ---------------------------------------------------------------------------
+const files = readdirSync(OUT, { recursive: true, withFileTypes: true })
+  .filter((entry) => entry.isFile())
+  .map((entry) => relative(OUT, join(entry.parentPath ?? entry.path, entry.name)).replaceAll("\\", "/"));
+const exists = new Set(files);
+/** "/services/hvac" -> what the page says, for every page. */
+const pages = new Map(
+  files
+    .filter((name) => name.endsWith(".html"))
+    // eslint-disable-next-line security/detect-non-literal-fs-filename -- files this build just wrote
+    .map((name) => [`/${name.replace(/\.html$/, "").replace(/^index$/, "")}`, readFileSync(join(OUT, name), "utf8")]),
+);
+const visible = [...pages.keys()].filter((path) => path !== "/404").sort();
+writeFileSync(
+  join(OUT, "sitemap.xml"),
+  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${visible
+    .map((path) => `  <url><loc>${SITE_URL}${path}</loc></url>`)
+    .join("\n")}\n</urlset>\n`,
+);
+
+let links = 0;
+for (const [page, html] of pages) {
+  for (const [, raw] of html.matchAll(/\s(?:href|src)="([/#][^"]*)"/g)) {
+    const [address, anchor] = raw.replaceAll("&amp;", "&").split("#");
+    // "[service]" in a file's name is %5Bservice%5D in its address.
+    const path = decodeURIComponent(address.split("?")[0]).replace(/(.)\/$/, "$1") || page;
+    links += 1;
+    if (!pages.has(path) && !exists.has(path.slice(1))) {
+      console.error(`  FAIL  ${page} links to ${raw}, which is not in the export`);
+      failed = true;
+    } else if (anchor && anchor !== "top" && !pages.get(path)?.includes(`id="${decodeURIComponent(anchor)}"`)) {
+      console.error(`  FAIL  ${page} links to ${raw}, and nothing there has that id`);
+      failed = true;
+    }
+  }
+}
+
 if (failed) {
   console.error(
-    "\nA public route is probably named page.tsx instead of page.site.tsx,\n" +
+    "\nIf a private path is in the list above: a public route is probably named page.tsx instead of page.site.tsx,\n" +
       "or a private route was renamed into the site build. See next.config.ts.",
   );
   process.exit(1);
 }
 
 console.log(
-  `\n  out/ verified: none of ${FORBIDDEN.length} private paths present, ${REQUIRED.join(" and ")} present, chat widget ${chatIs}.`,
+  `\n  out/ verified: none of ${FORBIDDEN.length} private paths present, ${REQUIRED.join(" and ")} present, chat widget ${chatIs},\n` +
+    `  ${visible.length} pages in sitemap.xml, ${links} links and pictures checked.`,
 );

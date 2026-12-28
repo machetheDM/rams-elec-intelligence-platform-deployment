@@ -76,7 +76,7 @@ export default function WorkCarousel() {
           <h2 id="work-carousel-title" className="max-w-[17ch] font-display text-heading">
             What the work looks like
           </h2>
-          <p className="max-w-[52ch] text-body text-soft">
+          <p className="max-w-[35rem] text-body text-soft">
             Inside the units, the boards and the plant rooms: the kinds of work we do.{" "}
             <Link href="/gallery" className="link">
               See them all
@@ -146,7 +146,7 @@ export default function WorkCarousel() {
                     <p className="mt-1 font-display text-title sm:text-[30px]">
                       {item.title}
                     </p>
-                    <p className="mt-1 max-w-[56ch] text-body text-soft">
+                    <p className="mt-1 max-w-[37.5rem] text-body text-soft">
                       {item.description}
                     </p>
                   </div>

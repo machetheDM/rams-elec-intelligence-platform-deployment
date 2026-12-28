@@ -64,6 +64,7 @@ const TYPES = {
   ".ico": "image/x-icon",
   ".woff2": "font/woff2",
   ".xml": "application/xml; charset=utf-8",
+  ".vcf": "text/vcard",
   ".webmanifest": "application/manifest+json; charset=utf-8",
 };
 

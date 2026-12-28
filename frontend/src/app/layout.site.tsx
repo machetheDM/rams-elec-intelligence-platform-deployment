@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 
@@ -67,6 +67,9 @@ export const metadata: Metadata = {
     "Polokwane",
     "Limpopo",
   ],
+  manifest: "/manifest.webmanifest",
+  // Phone numbers are links already; iPhones otherwise restyle anything that looks like one.
+  formatDetection: { telephone: false },
   // No `alternates.canonical` here: metadata is inherited, so a canonical of "/"
   // in the ROOT layout told search engines every page was a copy of the home
   // page. Each page declares its own.
@@ -79,6 +82,9 @@ export const metadata: Metadata = {
     type: "website",
   },
 };
+
+/** The colour of the phone's own bar around the site. */
+export const viewport: Viewport = { themeColor: "#12131b" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

@@ -52,6 +52,7 @@ const EVERY_INJECTION_MARK = pattern(chat.rules.injectionMark, "gi");
 const withRule = <T extends { rule: string }>(list: T[]) => list.map((item) => ({ ...item, rule: pattern(item.rule) }));
 const REFUSALS = withRule(chat.refusals);
 const NOT_LISTED = withRule(chat.notListed);
+const ASKED = withRule(chat.asked);
 const SILENT = withRule(chat.silent);
 
 // --- 1. safety and refusals (guardrails.py) ----------------------------------
@@ -95,6 +96,8 @@ const isStatement = (text: string) => !rules.questionStart.test(text);
 interface Question {
   /** Lower case, greeting removed, spelling slips corrected. */
   text: string;
+  /** The same in the site's words: "coc" is "certificate compliance". */
+  norm: string;
   /** Stems that say what is wanted, in the site's words. */
   content: Set<string>;
 }
@@ -105,7 +108,8 @@ function read(raw: string): Question {
     .replace(/[?!.,\s]+$/, "")
     .replace(/\b(please|pls|plz|kindly)\b/g, "")
     .replace(/\b(you|u) (guys|people|all)\b/g, "you");
-  return { text: oneSpace(text), content: contentOf(normalise(body)) };
+  const norm = normalise(body);
+  return { text: oneSpace(text), norm, content: contentOf(norm) };
 }
 
 const isYesNo = (q: Question) => rules.yesNo.test(q.text);
@@ -127,6 +131,9 @@ function known(q: Question): Found | null {
 
   const notListed = NOT_LISTED.find(({ rule }) => rule.test(q.text));
   if (notListed) return { ...notListed, phoneNow: isStatement(q.text) };
+  // A question the site itself asks and answers.
+  const asked = ASKED.find(({ rule }) => rule.test(q.norm));
+  if (asked) return { ...asked, phoneNow: mayBeAFault(q) };
   const silent = SILENT.find(({ rule }) => rule.test(q.text));
   if (silent) return { ...silent, phoneNow: mayBeAFault(q) };
 

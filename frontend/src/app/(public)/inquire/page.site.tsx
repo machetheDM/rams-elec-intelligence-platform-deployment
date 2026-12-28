@@ -1,5 +1,6 @@
 import Art from "@/components/art/Art";
 import EnquiryForm from "@/components/inquiry/EnquiryForm";
+import Breadcrumbs from "@/components/layout/Breadcrumbs";
 import { shareAs } from "@/lib/share";
 import { AREAS, HOURS_LINES, PHONE_DISPLAY, PHONE_HREF } from "@/lib/company";
 
@@ -30,31 +31,34 @@ export const metadata = {
 export default function InquirePage() {
   return (
     <div className="field-light">
-      <div className="wrap grid gap-10 pb-20 pt-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16 lg:pb-28 lg:pt-20">
-        <div>
-          <h1 className="max-w-[12ch] font-display text-display">Ask us for a quote</h1>
-          <p className="mt-6 max-w-[48ch] text-body text-soft">
-            Tell us what needs fixing and where you are. One of our team reads every enquiry and comes
-            back to you directly. We work across {AREAS}.
-          </p>
-          <div className="pane mt-8 grid grid-cols-[72px_minmax(0,1fr)] items-center gap-5 p-6 lg:max-w-[440px]">
-            <Art name="phone" className="h-auto w-full" />
-            <div>
-              <h2 className="font-display text-title">If it cannot wait, phone</h2>
-              <a href={PHONE_HREF} className="link inline-block py-2.5 text-[20px]">
-                {PHONE_DISPLAY}
-              </a>
-              <ul className="mt-1 text-small text-soft">
-                {HOURS_LINES.map((line) => (
-                  <li key={line.days}>
-                    {line.days}: {line.time}
-                  </li>
-                ))}
-              </ul>
+      <div className="wrap pb-20 pt-8 lg:pb-28 lg:pt-12">
+        <Breadcrumbs trail={[{ name: "Ask for a quote", href: "/inquire" }]} />
+        <div className="grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
+          <div>
+            <h1 className="max-w-[12ch] font-display text-display">Ask us for a quote</h1>
+            <p className="mt-6 max-w-[32rem] text-body text-soft">
+              Tell us what needs fixing and where you are. One of our team reads every enquiry and comes
+              back to you directly. We work across {AREAS}.
+            </p>
+            <div className="pane mt-8 grid grid-cols-[72px_minmax(0,1fr)] items-center gap-5 p-6 lg:max-w-[440px]">
+              <Art name="phone" className="h-auto w-full" />
+              <div>
+                <h2 className="font-display text-title">If it cannot wait, phone</h2>
+                <a href={PHONE_HREF} className="link inline-block py-2.5 text-[20px]">
+                  {PHONE_DISPLAY}
+                </a>
+                <ul className="mt-1 text-small text-soft">
+                  {HOURS_LINES.map((line) => (
+                    <li key={line.days}>
+                      {line.days}: {line.time}
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </div>
           </div>
+          <EnquiryForm />
         </div>
-        <EnquiryForm />
       </div>
     </div>
   );

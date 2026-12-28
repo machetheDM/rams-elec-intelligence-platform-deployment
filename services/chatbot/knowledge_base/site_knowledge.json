@@ -333,25 +333,43 @@
       "id": "question.the-power-is-out-and-it-s-sunday-can-som",
       "title": "Questions people phone us with",
       "text": "The power is out and it’s Sunday. Can somebody come? Yes. We come out for power failures, tripping boards and cold room breakdowns any day of the week. Phone us: emergencies are handled by phone, not by the online form.",
-      "ref": "frontend/src/components/home/QuestionsSection.tsx (ROWS)",
+      "ref": "frontend/src/lib/questions.ts (QUESTIONS id=sunday)",
       "lines": [
         "We come out for power failures, tripping boards and cold room breakdowns any day of the week. Phone us: emergencies are handled by phone, not by the online form."
+      ]
+    },
+    {
+      "id": "question.i-smell-burning-or-a-socket-is-sparking",
+      "title": "Questions people phone us with",
+      "text": "I smell burning, or a socket is sparking. What now? If there is a fire or anyone is hurt, call the emergency services first. Then keep people away from it and phone us. Do not try to repair it yourself.",
+      "ref": "frontend/src/lib/questions.ts (QUESTIONS id=burning)",
+      "lines": [
+        "If there is a fire or anyone is hurt, call the emergency services first. Then keep people away from it and phone us. Do not try to repair it yourself."
       ]
     },
     {
       "id": "question.what-will-still-run-when-load-shedding-s",
       "title": "Questions people phone us with",
       "text": "What will still run when load-shedding starts? Tell us what has to stay on. We work out the load, recommend a set-up, and install a generator with manual or automatic changeover. We test it under load before we hand it over.",
-      "ref": "frontend/src/components/home/QuestionsSection.tsx (ROWS)",
+      "ref": "frontend/src/lib/questions.ts (QUESTIONS id=load-shedding)",
       "lines": [
         "Tell us what has to stay on. We work out the load, recommend a set-up, and install a generator with manual or automatic changeover. We test it under load before we hand it over."
+      ]
+    },
+    {
+      "id": "question.can-the-generator-take-over-by-itself",
+      "title": "Questions people phone us with",
+      "text": "Can the generator take over by itself? With an automatic changeover, yes. With a manual one, you switch over by hand. We install both, and recommend one once we know what has to keep running.",
+      "ref": "frontend/src/lib/questions.ts (QUESTIONS id=changeover)",
+      "lines": [
+        "With an automatic changeover, yes. With a manual one, you switch over by hand. We install both, and recommend one once we know what has to keep running."
       ]
     },
     {
       "id": "question.our-oven-is-dead-and-the-kitchen-opens-a",
       "title": "Questions people phone us with",
       "text": "Our oven is dead and the kitchen opens at six. Do you fix those? Yes. We repair commercial kitchen equipment, such as ovens and ice machines. Tell us which machine has stopped and what it is doing.",
-      "ref": "frontend/src/components/home/QuestionsSection.tsx (ROWS)",
+      "ref": "frontend/src/lib/questions.ts (QUESTIONS id=kitchen)",
       "lines": [
         "We repair commercial kitchen equipment, such as ovens and ice machines. Tell us which machine has stopped and what it is doing."
       ]
@@ -360,9 +378,99 @@
       "id": "question.who-can-test-my-wiring-and-give-me-a-cer",
       "title": "Questions people phone us with",
       "text": "Who can test my wiring and give me a certificate? A qualified electrician inspects and tests the installation to SANS 10142, lists any faults found and quotes for the repairs. We issue the certificate of compliance where it applies.",
-      "ref": "frontend/src/components/home/QuestionsSection.tsx (ROWS)",
+      "ref": "frontend/src/lib/questions.ts (QUESTIONS id=certificate)",
       "lines": [
         "A qualified electrician inspects and tests the installation to SANS 10142, lists any faults found and quotes for the repairs. We issue the certificate of compliance where it applies."
+      ]
+    },
+    {
+      "id": "question.i-am-selling-my-property-do-i-need-a-cer",
+      "title": "Questions people phone us with",
+      "text": "I am selling my property. Do I need a certificate? Yes. A valid certificate of compliance has to be handed over before the property changes hands, and the law does not accept one that is more than two years old.",
+      "ref": "frontend/src/lib/questions.ts (QUESTIONS id=selling)",
+      "lines": [
+        "A valid certificate of compliance has to be handed over before the property changes hands, and the law does not accept one that is more than two years old."
+      ]
+    },
+    {
+      "id": "question.i-had-wiring-added-is-my-old-certificate",
+      "title": "Questions people phone us with",
+      "text": "I had wiring added. Is my old certificate still good? Your old certificate covers the work it was issued for, but not the new part. The law asks for a certificate for at least the addition, and whoever does the work must see that one is issued.",
+      "ref": "frontend/src/lib/questions.ts (QUESTIONS id=alterations)",
+      "lines": [
+        "Your old certificate covers the work it was issued for, but not the new part. The law asks for a certificate for at least the addition, and whoever does the work must see that one is issued."
+      ]
+    },
+    {
+      "id": "question.i-rent-my-property-out-does-it-need-a-ce",
+      "title": "Questions people phone us with",
+      "text": "I rent my property out. Does it need a certificate? Yes. The landlord or the user of an installation must have a valid certificate for it. The exception is an installation from before 23 October 1992 that has not changed owner since 1 March 1994 and has not been altered.",
+      "ref": "frontend/src/lib/questions.ts (QUESTIONS id=renting)",
+      "lines": [
+        "The landlord or the user of an installation must have a valid certificate for it. The exception is an installation from before 23 October 1992 that has not changed owner since 1 March 1994 and has not been altered."
+      ]
+    },
+    {
+      "id": "question.my-cold-room-is-running-but-it-is-not-co",
+      "title": "Questions people phone us with",
+      "text": "My cold room is running but it is not cold. What could it be? A cold room that runs but stays warm can have an iced-up coil, a blocked drain, a worn door seal that lets warm air in, or a fault in the compressor or the thermostat. A technician finds the fault before anything is replaced. If your stock is at risk, phone us.",
+      "ref": "frontend/src/lib/questions.ts (QUESTIONS id=warm-room)",
+      "lines": [
+        "A cold room that runs but stays warm can have an iced-up coil, a blocked drain, a worn door seal that lets warm air in, or a fault in the compressor or the thermostat. A technician finds the fault before anything is replaced. If your stock is at risk, phone us."
+      ]
+    },
+    {
+      "id": "question.can-you-build-a-cold-room-for-my-shop",
+      "title": "Questions people phone us with",
+      "text": "Can you build a cold room for my shop? Yes. We install new cold rooms sized to what you store. Tell us what has to stay cold and where it will stand. A technician inspects the site, and you get a written quote before any work starts.",
+      "ref": "frontend/src/lib/questions.ts (QUESTIONS id=new-room)",
+      "lines": [
+        "We install new cold rooms sized to what you store. Tell us what has to stay cold and where it will stand. A technician inspects the site, and you get a written quote before any work starts."
+      ]
+    },
+    {
+      "id": "question.what-size-of-air-conditioner-do-i-need",
+      "title": "Questions people phone us with",
+      "text": "What size of air conditioner do I need? The right size depends on the space and how it is used, so tell us both. We check the site and recommend a unit size and a position for it before we quote.",
+      "ref": "frontend/src/lib/questions.ts (QUESTIONS id=aircon-size)",
+      "lines": [
+        "The right size depends on the space and how it is used, so tell us both. We check the site and recommend a unit size and a position for it before we quote."
+      ]
+    },
+    {
+      "id": "question.what-do-you-do-when-you-service-an-air-c",
+      "title": "Questions people phone us with",
+      "text": "What do you do when you service an air conditioner? We see to the filters, the coils, the gas and the drainage. If there is a fault, we find it and repair it.",
+      "ref": "frontend/src/lib/questions.ts (QUESTIONS id=aircon-service)",
+      "lines": [
+        "We see to the filters, the coils, the gas and the drainage. If there is a fault, we find it and repair it."
+      ]
+    },
+    {
+      "id": "question.what-should-i-have-ready-when-i-phone",
+      "title": "Questions people phone us with",
+      "text": "What should I have ready when I phone? Have your town ready, what has stopped, what it is doing or not doing, and since when. If it is a machine, read us the name and model from its label.",
+      "ref": "frontend/src/lib/questions.ts (QUESTIONS id=ready)",
+      "lines": [
+        "Have your town ready, what has stopped, what it is doing or not doing, and since when. If it is a machine, read us the name and model from its label."
+      ]
+    },
+    {
+      "id": "question.how-do-i-get-a-quote",
+      "title": "Questions people phone us with",
+      "text": "How do I get a quote? Phone us, or send an enquiry from this site. We do not publish prices: you get a written quote for your job, and you see it before any work starts.",
+      "ref": "frontend/src/lib/questions.ts (QUESTIONS id=quote)",
+      "lines": [
+        "Phone us, or send an enquiry from this site. We do not publish prices: you get a written quote for your job, and you see it before any work starts."
+      ]
+    },
+    {
+      "id": "question.what-happens-after-i-send-an-enquiry",
+      "title": "Questions people phone us with",
+      "text": "What happens after I send an enquiry? One of our team reads your enquiry and contacts you directly. You can tell us whether you want a phone call, a WhatsApp message or an email. Nothing is scheduled automatically.",
+      "ref": "frontend/src/lib/questions.ts (QUESTIONS id=after)",
+      "lines": [
+        "One of our team reads your enquiry and contacts you directly. You can tell us whether you want a phone call, a WhatsApp message or an email. Nothing is scheduled automatically."
       ]
     },
     {

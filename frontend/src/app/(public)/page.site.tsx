@@ -9,6 +9,8 @@ import ProcessSection from "@/components/home/ProcessSection";
 import QuestionsSection from "@/components/home/QuestionsSection";
 import ServicesOverview from "@/components/home/ServicesOverview";
 import WorkCarousel from "@/components/home/WorkCarousel";
+import JsonLd from "@/components/layout/JsonLd";
+import { business } from "@/lib/schema";
 import { shareAs } from "@/lib/share";
 
 export const metadata = {
@@ -59,6 +61,7 @@ export const metadata = {
 export default function HomePage() {
   return (
     <>
+      <JsonLd data={business} />
       <HeroSection />
       <CoverStrip />
       <ServicesOverview />

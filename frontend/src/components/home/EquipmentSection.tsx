@@ -23,7 +23,7 @@ export default function EquipmentSection() {
           <h2 id="equipment-title" className="max-w-[17ch] font-display text-heading">
             The machines a business stands on
           </h2>
-          <p className="max-w-[52ch] text-body text-soft">
+          <p className="max-w-[35rem] text-body text-soft">
             Shops, kitchens and industrial sites phone us when one of these stops. These are models of
             the kinds of equipment we work on, not of a make.
           </p>

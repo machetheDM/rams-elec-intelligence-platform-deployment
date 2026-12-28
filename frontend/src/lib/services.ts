@@ -1,5 +1,5 @@
 /**
- * What the company does — one source for the home page and /services.
+ * What the company does — one source for the menus, the home page and each service's page.
  *
  * NO PRICES AND NO RESPONSE-TIME PROMISES, deliberately.
  *
@@ -20,9 +20,11 @@
  */
 
 export interface ServiceGroup {
-  /** Anchor on /services, e.g. /services#refrigeration. */
+  /** Its page: /services/refrigeration. */
   id: string;
   title: string;
+  /** A few words, for the menu. */
+  short: string;
   /** One sentence, for the home page. */
   summary: string;
   /** What a customer can ask for. */
@@ -35,6 +37,7 @@ export const SERVICE_GROUPS: ServiceGroup[] = [
   {
     id: "refrigeration",
     title: "Cold rooms and refrigeration",
+    short: "Cold rooms, chillers and condensers.",
     summary:
       "Cold rooms, chillers and condensers for shops, warehouses and anyone whose stock spoils when the temperature drifts.",
     includes: [
@@ -53,6 +56,7 @@ export const SERVICE_GROUPS: ServiceGroup[] = [
   {
     id: "electrical",
     title: "Electrical installations and CoC",
+    short: "Boards, wiring and certificates.",
     summary:
       "Distribution boards, wiring and certificates of compliance to SANS 10142, for homes, shops and industrial sites.",
     includes: [
@@ -71,6 +75,7 @@ export const SERVICE_GROUPS: ServiceGroup[] = [
   {
     id: "hvac",
     title: "Air conditioning",
+    short: "Split, multi-split and ducted units.",
     summary:
       "We install, service and repair split, multi-split and ducted air conditioning.",
     includes: [
@@ -89,6 +94,7 @@ export const SERVICE_GROUPS: ServiceGroup[] = [
   {
     id: "backup-power",
     title: "Backup power",
+    short: "Generators and changeover switches.",
     summary:
       "Generators, changeover switches and surge protection so load-shedding does not stop your work.",
     includes: [
@@ -109,6 +115,7 @@ export const SERVICE_GROUPS: ServiceGroup[] = [
   {
     id: "kitchen-equipment",
     title: "Commercial kitchen equipment",
+    short: "Ovens, ice machines and the rest.",
     summary:
       "Repairs to the equipment a commercial kitchen depends on, such as ovens and ice machines.",
     includes: [
@@ -126,6 +133,7 @@ export const SERVICE_GROUPS: ServiceGroup[] = [
   {
     id: "emergency",
     title: "Emergency call-outs",
+    short: "Power failures and breakdowns, any day.",
     summary:
       "Power failures, tripping boards and cold room breakdowns, any day of the week, including Sundays.",
     includes: [

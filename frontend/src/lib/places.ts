@@ -82,7 +82,7 @@ export function find(text: string): Place | null {
 /** The answer in words. The same rule the chatbot gives. */
 export function reply(place: Place | null): string {
   if (!place) {
-    return "We do not know that name. We come to every town in Limpopo, and to Pretoria, so if it is there the answer is yes. Phone us to check.";
+    return "We do not know that name. If it is in Limpopo or in Pretoria, we come there. Phone us to check.";
   }
   const { name, verdict } = place;
   if (verdict === "check") return `We work in Pretoria. Please phone us to check that we come to ${name}.`;
