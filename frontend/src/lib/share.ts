@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 /**
  * The picture and title shown when a page's link is sent on WhatsApp, Facebook
  * and the like. One picture per page, in public/brand/share/, made from the
- * site's own drawings (components/art) at 1200 x 630.
+ * site's own rendered pictures at 1200 x 630 by tools/site-renders/share.mjs.
  *
  * Next replaces the whole openGraph object when a page sets its own, so this
  * returns a complete one rather than only the parts that differ.

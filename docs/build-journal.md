@@ -846,3 +846,31 @@ does not quietly weaken the gate.
 
 Nothing is deployed. The command that produces the folder is `npm run build:site` in
 `frontend/`, and shipping it remains the owner's step.
+
+---
+
+## 2026-12-28 — The website gets its own pictures
+
+The brief was a site that could only belong to this company, never plain, and realistic. Stock
+photographs fail the first test (any electrician could have them) and flat drawings fail the last.
+
+**Decision: model the equipment ourselves in 3D and render it.** Seventeen objects, one camera, one
+light. Because each model is built from named parts, the same work also gives the scroll scenes: a
+cold room, a map of Limpopo and five machines that assemble as the visitor scrolls. The page loads
+pictures and moves them with CSS; there is no 3D engine in the browser and no new dependency.
+
+| Option | Why not, or why |
+|---|---|
+| Stock 3D models | Licences, and they show real makes |
+| WebGL in the page | Hundreds of kilobytes of script, poor on cheap phones, nothing without JavaScript |
+| **Pre-rendered parts moved by CSS** | chosen: works without scripts, still under reduced motion |
+
+### What measuring found that looking did not
+
+The page scored zero for layout shift on every warm run. A cold run, a first visit, showed 0.08: the
+opening paragraph's width was set in `ch`, which is a different length in the stand-in font, so the
+text took one line more until the web font arrived. The same check then found the slideshow moving
+everything under it every five seconds on phones, because captions differ in length. Both are gone.
+
+An earlier entry in `CLAUDE.md` had put the 0.08 down to the act of taking screenshots. That
+explanation fitted and was wrong. It lasted because warm runs kept agreeing with it.

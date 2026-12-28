@@ -396,16 +396,36 @@ results in `docs/integration/website-chat.md`.
   browsers without `color-mix()`; the `@supports` block under it is the recipe. Change both.
 - `body` keeps a plain `bg-industrial-950` on purpose: it is shared with the private app and never
   shows on the public pages.
-- **The one idea is the house in the company's logo, opened** (`components/art/OpenHouse.tsx`). Its
-  roofline is traced from `re-logo.svg`. The roof is the only place the mark's red appears outside
-  the logo and the danger states, because it is the logo's roof.
+- **The one idea is the house in the company's logo, opened** (`components/home/HousePicture.tsx`).
+  The roof is the only place the mark's red appears outside the logo and the danger states,
+  because it is the logo's roof.
 - The opening movement runs once, in under two seconds, and its resting state is the finished
   picture, so it is complete with reduced motion. Text never fades in on scroll.
-- Link previews: `lib/share.ts` and `public/brand/share/`. Next replaces the whole `openGraph`
-  object per page, so each page sends a complete one.
-- **When measuring layout shift, check the server is up first, and do not take screenshots during
-  the load.** One run scored a perfect 0 on Chrome's own error page; another scored 0.086 that
-  only the screenshots had caused.
+- Link previews: `lib/share.ts` and `public/brand/share/` (made by `tools/site-renders/share.mjs`).
+  Next replaces the whole `openGraph` object per page, so each page sends a complete one.
+- **Nothing may move once drawn.** Three faults of this kind were found by measuring with a cold
+  cache, not by eye: a paragraph width in `ch` (another size in the stand-in font, so one line more
+  until the web font came: use `rem` in the opening), an image with both width and height on `auto`
+  (no room kept until it loads), and slideshow captions of different heights (all share one grid
+  cell). An earlier note here blamed the first on screenshots; that was wrong.
+
+**Rendered pictures and scroll scenes** (`tools/site-renders/`, `components/motion/`)
+- Every object on the public site is a 3D model of ours, rendered in Blender. `BRIEF.md` is the
+  modelling brief, `objects/*.py` one model each, `shoot.py` renders (it queues: one at a time),
+  `publish.py` writes `public/art/*.webp`, `content/art-sizes.json` and `content/builds/*.json`.
+  Never edit those by hand; change the model and publish again. Blender is not in the repo: set
+  `BLENDER` to a 5.2 LTS `blender.exe`.
+- They are pictures of **kinds** of equipment. No make, model number, reading or price in them.
+- `BuildUp` (pinned while it builds) and `BuildInline` (in the flow) write one number, `--p`, and CSS
+  does the rest with transform and opacity. No motion without scripting or with reduced motion:
+  then the finished picture and every step's words show. Do not animate from React state.
+- Part names in a `*.json` build and in the section that uses it must match. A wrong name raises no
+  error, the part just never appears.
+- Blender traps: hiding the shadow floor also turns the sun off, so parts are rendered in their own
+  run; AgX washes the gold out (the kit uses Khronos PBR Neutral); WebP alpha below 100 draws rings
+  in soft shadows; smoothing must leave out solid pixels or every object gets a grey ring.
+- To look at a scroll scene, film it at several scroll positions. A full-page screenshot shows
+  nothing useful, and one taken too fast shows blank pictures that are only still loading.
 
 **Frontend** — strict separation so UI can be redesigned (v0.dev) without touching logic.
 - `src/lib/api/*.ts` = data fetching, no React. `src/hooks/*.ts` = headless state, zero markup.
