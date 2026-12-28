@@ -121,8 +121,8 @@ def ground(kit, root, kind):
     y0, y1 = min(p.y for p in pts), max(p.y for p in pts)
     cx, cy, w, d = (x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) / 2, (y1 - y0) / 2
     size = max(w, d)
-    room = 0.42 * size
-    hw, hd = w * 1.22 + room, d * 1.22 + room
+    room = 0.42 * size if size < 4 else 0.24 * size
+    hw, hd = w * 1.14 + room, d * 1.14 + room
     rnd = random.Random(7)
     p = kit.part(root, "ground")
     p["part"] = -1  # under everything
@@ -131,7 +131,7 @@ def ground(kit, root, kind):
     else:
         m = worn("yard", kit.rgb("#B3AA9A"), kit.rgb("#857B6B"), 1.1, 0.55)
     # outdoors the ground breaks off unevenly under the grass; a floor just fades
-    _fade(m, hw, hd, (cx, cy), *((0.85, 0.04) if kind == "floor" else (0.5, 0.42)))
+    _fade(m, hw, hd, (cx, cy), *((0.85, 0.04) if kind == "floor" else (0.6, 0.26)))
     patch = kit.box((hw * 3, hd * 3, 0.004), (cx, cy, -0.0045), m, p, bevel=0, name="ground")
     patch["reach"] = (cx, cy, hw * 1.04, hd * 1.04)
     if kind == "floor":
@@ -148,10 +148,11 @@ def ground(kit, root, kind):
 
     greens = [kit.colour_mat(f"grass{i}", c, 0.75) for i, c in enumerate(("#6F8240", "#87914F", "#55703A", "#A89F62", "#7A8047"))]
     unit = min(1.0, 0.35 + size * 0.28)
-    blades(kit, "grass", [(*rim(0.6, 0.98), unit * rnd.uniform(0.4, 1)) for _ in range(330)], 0.17, greens, p, rnd)
-    blades(kit, "stubble", [(*rim(0.45, 1.0), unit * rnd.uniform(0.3, 0.6)) for _ in range(420)], 0.06, greens[2:], p, rnd, per=14, lean=1.0)
+    thick = max(1.0, size / 1.6)  # a longer edge needs more grass
+    blades(kit, "grass", [(*rim(0.6, 0.98), unit * rnd.uniform(0.4, 1)) for _ in range(round(330 * thick))], 0.17, greens, p, rnd)
+    blades(kit, "stubble", [(*rim(0.45, 1.0), unit * rnd.uniform(0.3, 0.6)) for _ in range(round(420 * thick))], 0.06, greens[2:], p, rnd, per=14, lean=1.0)
     leaf = kit.colour_mat("weed", "#5C7440", 0.6)
-    for _ in range(16):
+    for _ in range(round(16 * thick)):
         _weed(kit, *rim(0.6, 0.92), 0.13 * unit * rnd.uniform(0.7, 1.4), p, rnd, leaf)
     stone = [kit.colour_mat(f"stone{i}", c, 0.95) for i, c in enumerate(("#9B9183", "#7F766A", "#B1A797"))]
     for _ in range(70):

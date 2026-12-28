@@ -1,20 +1,20 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 
-import { AirScene, BoardScene, ColdRoomScene } from "@/components/art/Scenes";
+import Art from "@/components/art/Art";
 import { SERVICE_GROUPS } from "@/lib/services";
 
 /**
- * Home page services: three get a drawing and a paragraph, the rest one sentence.
+ * Home page services: three get a picture and a paragraph, the rest one sentence.
  *
  * Not three equal cards: cold rooms lead the headline, so that card is the large one.
  *
  * Titles and summaries come from lib/services.ts, the same source /services uses.
  */
 const DRAWN: ReadonlyArray<{ id: string; art: ReactNode }> = [
-  { id: "refrigeration", art: <ColdRoomScene className="mx-auto h-auto w-full max-w-[460px]" /> },
-  { id: "electrical", art: <BoardScene className="mx-auto h-auto w-full max-w-[280px]" /> },
-  { id: "hvac", art: <AirScene className="mx-auto h-auto w-full max-w-[280px]" /> },
+  { id: "refrigeration", art: <Art name="chiller" className="mx-auto h-auto w-full max-w-[620px]" /> },
+  { id: "electrical", art: <Art name="board" className="mx-auto h-auto w-full max-w-[280px]" /> },
+  { id: "hvac", art: <Art name="aircon" className="mx-auto h-auto w-full max-w-[280px]" /> },
 ];
 
 export default function ServicesOverview() {
@@ -60,7 +60,7 @@ export default function ServicesOverview() {
         </div>
 
         <p className="mt-10 max-w-[66ch] text-body text-soft">
-          We also install generators and changeover switches, and come out for breakdowns.{" "}
+          We also install generators, repair commercial kitchen equipment, and come out for breakdowns.{" "}
           <Link href="/services" className="link">
             See every service in full
           </Link>

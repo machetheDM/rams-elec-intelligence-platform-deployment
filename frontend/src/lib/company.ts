@@ -34,8 +34,11 @@ export const PHONE_HREF = `tel:${PHONE_DISPLAY.replace(/[^+\d]/g, "")}`;
 export const EMAIL = "ramsatelec@gmail.com";
 export const EMAIL_HREF = `mailto:${EMAIL}`;
 
-/** Where the company works, in its own words. */
-export const AREAS = "Gauteng and Limpopo";
+/**
+ * Where the company works. Every town in Limpopo and, in Gauteng, Pretoria only: the
+ * owner, 28 December 2026. The towns themselves are in lib/areas.ts.
+ */
+export const AREAS = "Limpopo and Pretoria";
 
 /** Base of operations, short form. */
 export const BASE = "Polokwane, Limpopo";

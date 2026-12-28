@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { BoardScene } from "@/components/art/Scenes";
+import Art from "@/components/art/Art";
 import Footer from "@/components/layout/Footer";
 import Navbar from "@/components/layout/Navbar";
 import { PHONE_DISPLAY, PHONE_HREF } from "@/lib/company";
@@ -45,7 +45,7 @@ export default function NotFound() {
               </a>
             </p>
           </div>
-          <BoardScene className="mx-auto hidden h-auto w-full max-w-[380px] sm:block" />
+          <Art name="board" className="mx-auto hidden h-auto w-full max-w-[420px] sm:block" />
         </div>
       </main>
       <Footer />

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { BakkieScene, LightOnScene, PhoneScene, QuoteScene } from "@/components/art/Scenes";
+import Art from "@/components/art/Art";
 import { PHONE_DISPLAY, PHONE_HREF } from "@/lib/company";
 
 /**
@@ -16,7 +16,7 @@ import { PHONE_DISPLAY, PHONE_HREF } from "@/lib/company";
  *     alerts", "predictive maintenance" — none of it is in the public build,
  *     and none of it is deployed.
  *
- * Drawn as one line of work rather than four boxes: the drawings stand on a single
+ * Shown as one line of work rather than four boxes: the pictures stand on a single
  * gold cable, the same one that runs through the house at the top of the page.
  *
  * These steps describe what actually happens. They are drafted copy and are
@@ -27,28 +27,28 @@ const STEPS: ReadonlyArray<{ title: string; body: string; art: ReactNode }> = [
   {
     title: "Tell us what you need",
     body: "Phone us, or send an enquiry from this site. For emergencies, always phone.",
-    art: <PhoneScene className="h-full w-auto" />,
+    art: <Art name="phone" className="h-full w-auto" />,
   },
   {
     title: "We talk it through",
     body: "Someone from our team reads every enquiry and comes back to you. Where a site visit is needed, a technician inspects first.",
-    art: <BakkieScene className="h-full w-auto" />,
+    art: <Art name="bakkie" className="h-full w-auto" />,
   },
   {
     title: "You get a quote",
     body: "It is in writing, and you see it before any work starts.",
-    art: <QuoteScene className="h-full w-auto" />,
+    art: <Art name="quote" className="h-full w-auto" />,
   },
   {
     title: "We do the work and hand it over",
     body: "Qualified people do the work to SANS standards, test it, and show you what was done. A certificate of compliance is issued where it applies.",
-    art: <LightOnScene className="h-full w-auto" />,
+    art: <Art name="light_on" className="h-full w-auto" />,
   },
 ];
 
 export default function ProcessSection() {
   return (
-    <section id="how-it-works" className="field-light" aria-labelledby="process-title">
+    <section id="how-it-works" className="field-dark field-turn" aria-labelledby="process-title">
       <div className="wrap sect">
         <div className="opening">
           <h2 id="process-title" className="max-w-[17ch] font-display text-heading">

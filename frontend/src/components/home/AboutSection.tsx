@@ -22,19 +22,9 @@ import { AREAS, SINCE } from "@/lib/company";
  * this file's own pillars, ProcessSection, or lib/services.ts. The three-box
  * "facts" panel repeated the same words and is gone.
  *
- * The area list and "Master licensed" are the company's own claims from its
- * live site and are kept as they were stated.
+ * "Master licensed" is the company's own claim from its live site and is kept as it was
+ * stated. The area list from that site was wrong and is gone: see lib/areas.ts.
  */
-
-const SERVICE_AREAS = [
-  "Sandton",
-  "Midrand",
-  "Centurion",
-  "Pretoria East",
-  "Soweto",
-  "Mokopane",
-  "Bela-Bela",
-];
 
 const PROMISES = [
   "You see the quote before any work starts.",
@@ -57,8 +47,8 @@ export default function AboutSection() {
             since {SINCE}, for shops, warehouses, offices, homes and industrial sites.
           </p>
           <p className="mt-4 max-w-[56ch] text-body font-medium">
-            We are based in Polokwane Mankweng and send teams to {SERVICE_AREAS.slice(0, -1).join(", ")}{" "}
-            and {SERVICE_AREAS[SERVICE_AREAS.length - 1]}.
+            We are based in Polokwane Mankweng. Our teams go to every town and city in Limpopo, and to
+            Pretoria.
           </p>
           <Link href="/gallery" className="btn-outline mt-8">
             See the work we do

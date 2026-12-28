@@ -3,6 +3,7 @@ import AreaSection from "@/components/home/AreaSection";
 import ColdRoomSection from "@/components/home/ColdRoomSection";
 import ContactSection from "@/components/home/ContactSection";
 import CoverStrip from "@/components/home/CoverStrip";
+import EquipmentSection from "@/components/home/EquipmentSection";
 import HeroSection from "@/components/home/HeroSection";
 import ProcessSection from "@/components/home/ProcessSection";
 import QuestionsSection from "@/components/home/QuestionsSection";
@@ -12,7 +13,7 @@ import { shareAs } from "@/lib/share";
 
 export const metadata = {
   alternates: { canonical: "/" },
-  ...shareAs("home", "Rams @Elec: electrical and refrigeration, Gauteng and Limpopo"),
+  ...shareAs("home", "Rams @Elec: electrical and refrigeration, Limpopo and Pretoria"),
 };
 
 /**
@@ -62,8 +63,9 @@ export default function HomePage() {
       <CoverStrip />
       <ServicesOverview />
       <ColdRoomSection />
-      <WorkCarousel />
+      <EquipmentSection />
       <QuestionsSection />
+      <WorkCarousel />
       <ProcessSection />
       <AboutSection />
       <AreaSection />

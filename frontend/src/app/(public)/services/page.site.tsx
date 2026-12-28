@@ -1,10 +1,11 @@
-import Image from "next/image";
 import Link from "next/link";
 
+import Art from "@/components/art/Art";
 import PageHead from "@/components/layout/PageHead";
 import { shareAs } from "@/lib/share";
+import BuildInline from "@/components/motion/BuildInline";
 import { PHONE_DISPLAY, PHONE_HREF } from "@/lib/company";
-import { SERVICE_PHOTOS } from "@/lib/photos";
+import { SERVICE_PICTURES } from "@/lib/equipment";
 import { SERVICE_GROUPS } from "@/lib/services";
 
 /**
@@ -25,8 +26,8 @@ import { SERVICE_GROUPS } from "@/lib/services";
  *  - A hot-linked 1920px stock photograph behind the heading, served at full
  *    size to every screen.
  *
- * Each service now has a photograph again — representative stock from
- * lib/photos.ts, viewed by eye, sized per screen by src/lib/image-loader.ts.
+ * Each service has a picture of the equipment itself, which puts itself together as it
+ * scrolls into view (lib/equipment.ts). Photographs of the kinds of work are on /gallery.
  */
 
 export const metadata = {
@@ -56,7 +57,7 @@ export default function ServicesPage() {
       </PageHead>
 
       {SERVICE_GROUPS.map((group, n) => {
-        const photo = SERVICE_PHOTOS.get(group.id);
+        const picture = SERVICE_PICTURES.get(group.id);
         const flipped = n % 2 === 1;
         return (
           <section
@@ -82,15 +83,13 @@ export default function ServicesPage() {
                     </Link>
                   )}
                 </div>
-                {photo && (
-                  <div className="surface relative mt-10 aspect-[4/3] overflow-hidden">
-                    <Image
-                      src={photo.src}
-                      alt={photo.alt}
-                      fill
-                      sizes="(min-width: 1024px) 40vw, 100vw"
-                      className="object-cover"
-                    />
+                {picture && (
+                  <div className="mt-10">
+                    {picture.build ? (
+                      <BuildInline art={picture.art} alt={picture.alt} {...picture.build} />
+                    ) : (
+                      <Art name={picture.art} alt={picture.alt} className="h-auto w-full" />
+                    )}
                   </div>
                 )}
               </div>

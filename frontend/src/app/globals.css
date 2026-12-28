@@ -527,21 +527,34 @@
   }
 }
 
-/* The opening movement: the front wall lifts away, then the cable runs. Once,
+/* The opening movement: the front wall lifts away, then the lights come on. Once,
    under two seconds. The base state is the finished picture. */
-.house-front {
+.house-front,
+.house-dark {
   opacity: 0;
+  pointer-events: none;
 }
 @media (prefers-reduced-motion: no-preference) {
   .house-open .house-front {
-    animation: house-front 0.75s cubic-bezier(0.5, 0, 0.8, 0.4) 0.35s backwards;
+    animation: house-front 0.8s cubic-bezier(0.5, 0, 0.8, 0.4) 0.35s backwards;
   }
-  .house-open .cable-run {
-    stroke-dasharray: 1;
-    animation: cable-run 0.7s ease-out 1s backwards;
+  .house-open .house-dark {
+    animation: house-dark 0.45s steps(1, end) 1.15s backwards;
   }
-  .house-open .lamp-glow {
-    animation: lamp-on 0.25s ease-out 1.6s backwards;
+}
+/* Fluorescent lights: on, off, on. Three changes, well under the flashing limit. */
+@keyframes house-dark {
+  0% {
+    opacity: 1;
+  }
+  35% {
+    opacity: 0.25;
+  }
+  55% {
+    opacity: 0.8;
+  }
+  100% {
+    opacity: 0;
   }
 }
 @keyframes house-front {
@@ -554,20 +567,7 @@
   }
   100% {
     opacity: 0;
-    transform: translate(-70px, 40px);
-  }
-}
-@keyframes cable-run {
-  from {
-    stroke-dashoffset: 1;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-@keyframes lamp-on {
-  from {
-    opacity: 0;
+    transform: translate(-9%, 9%);
   }
 }
 

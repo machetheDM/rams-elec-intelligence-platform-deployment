@@ -1,11 +1,11 @@
 import Link from "next/link";
 
-import OpenHouse from "@/components/art/OpenHouse";
+import HousePicture from "@/components/home/HousePicture";
 import { AREAS, HOURS, PHONE_DISPLAY, PHONE_HREF, SINCE } from "@/lib/company";
 
 /**
  * The opening: what the company does, for whom, and the house from its logo with
- * the front wall off (see components/art/OpenHouse.tsx for the idea).
+ * the front wall off (HousePicture.tsx).
  *
  * The stock photograph that used to sit behind the headline is gone. It could
  * have belonged to any electrician; the picture here cannot. Photographs of the
@@ -49,8 +49,8 @@ export default function HeroSection() {
           <p className="mt-1 text-small text-soft">{HOURS}</p>
         </div>
 
-        <div className="house-open -mx-3 sm:mx-0 lg:-mr-8">
-          <OpenHouse className="h-auto w-full" />
+        <div className="-mx-5 sm:mx-0 lg:-ml-10 lg:-mr-16">
+          <HousePicture />
         </div>
       </div>
     </section>

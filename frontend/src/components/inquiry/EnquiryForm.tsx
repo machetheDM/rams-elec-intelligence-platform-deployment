@@ -270,7 +270,7 @@ export default function EnquiryForm() {
             type="text"
             autoComplete="address-level2"
             required
-            placeholder="Centurion"
+            placeholder="Polokwane"
             value={draft.area}
             onChange={(e) => setField("area", e.target.value)}
             aria-invalid={show(errors.area) ? true : undefined}

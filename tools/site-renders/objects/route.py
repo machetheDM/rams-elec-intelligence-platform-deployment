@@ -1,43 +1,87 @@
-"""Where the company works: the road south from its base, one stretch per part.
+"""Where the company works: Limpopo's five districts and Pretoria, one piece of land each.
 
-The places and their order from north to south are the ones on the website
-(frontend AboutSection.tsx). Distances are NOT to scale, and the page says so.
+Every town in Limpopo and, in Gauteng, Pretoria only (the owner, 28 December 2026; see
+frontend/src/lib/areas.ts). The pieces lie roughly as the districts do, north at the far
+side. It is a model, NOT to scale, and the page says so. Signs name the larger towns; the
+page lists the rest.
 """
 import math
 import random
 
 import nature
 
-STRETCHES = (
-    ("base", ("Polokwane", "Mankweng")),
-    ("north", ("Mokopane", "Bela-Bela")),
-    ("middle", ("Pretoria East", "Centurion")),
-    ("south", ("Midrand", "Sandton", "Soweto")),
-)
-WIDE, LONG, THICK = 5.8, 2.9, 0.4
-UP = THICK + 0.03  # the slabs stand on the floor, so their cut edge shows
+TW, TD, THICK = 6.2, 5.0, 0.5  # a piece of land
+UP = THICK + 0.03  # the land stands on the floor, so its cut edge shows
+
+# id: middle of the piece, how far it stands off when apart, its roads, its signs.
+# In painting order, furthest from the camera first. Roads meet at the shared edges.
+LAND = {
+    "vhembe": ((0, TD), (0, 1.6, 2.6), [
+        [(0.2, 2.5), (-0.5, 4.2), (0.1, 5.6), (-0.4, 7.5)],
+        [(-0.35, 4.6), (1.2, 5.3), (2.2, 5.1)],
+    ], [("Musina", -1.7, 6.6), ("Louis Trichardt", -1.55, 4.0), ("Thohoyandou", 1.75, 5.9)]),
+    "waterberg": ((-TW, 0), (-2.4, 0, 2.6), [
+        [(-3.1, -0.4), (-4.6, -1.3), (-4.4, -2.5)],
+        [(-4.5, -1.2), (-6.0, -0.2), (-8.6, 0.8)],
+    ], [("Lephalale", -8.2, -0.55), ("Modimolle", -6.2, 1.6), ("Mokopane", -4.1, 1.15), ("Bela-Bela", -6.4, -1.7)]),
+    "capricorn": ((0, 0), (0, 0, 3.4), [
+        [(-3.1, -0.4), (-1.4, 0.1), (0, 0), (1.6, 0.5), (3.1, 0.3)],
+        [(0, 0), (0.6, 1.3), (0.2, 2.5)],
+        [(0, 0), (0.5, -1.2), (1.4, -2.5)],
+    ], [("Polokwane", -1.15, 1.15), ("Mankweng", 1.95, 1.45), ("Lebowakgomo", -0.95, -1.3)]),
+    "mopani": ((TW, 0), (2.4, 0, 2.6), [
+        [(3.1, 0.3), (4.8, -0.3), (6.6, 0.3), (9.2, 0.1)],
+        [(5.0, -0.28), (5.4, 1.2), (6.2, 2.4)],
+    ], [("Tzaneen", 4.3, 1.0), ("Giyani", 7.3, 1.7), ("Phalaborwa", 7.7, -0.95)]),
+    "pretoria": ((-TW / 2 - 0.4, -TD), (-1.2, -2.0, 2.4), [
+        [(-4.4, -2.5), (-4.1, -4.0), (-3.2, -5.4), (-3.4, -7.4)],
+    ], [("Pretoria", -5.0, -5.2)]),
+    "sekhukhune": ((TW / 2 + 0.4, -TD), (1.2, -2.0, 2.4), [
+        [(1.4, -2.5), (2.0, -4.0), (3.8, -4.9), (6.6, -4.4)],
+        [(2.3, -4.2), (1.6, -5.8), (0.9, -7.0)],
+    ], [("Burgersfort", 4.6, -3.55), ("Groblersdal", 3.2, -6.4)]),
+}
 
 
-def bend(y):
-    return 0.85 * math.sin(y * 0.72 + 0.5)
+def smooth(pts, n=9):
+    """A curve through the points, straight at both ends."""
+    p = [pts[0], *pts, pts[-1]]
+    out = []
+    for i in range(1, len(p) - 2):
+        a, b, c, d = p[i - 1 : i + 3]
+        for k in range(n):
+            t = k / n
+            out.append(tuple(
+                0.5 * (2 * b[j] + (c[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t * t + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * t ** 3)
+                for j in (0, 1)))
+    return [*out, tuple(pts[-1])]
 
 
-def ribbon(kit, half, y0, y1, z, m, parent, shift=0.0, steps=26):
-    v, f = [], []
-    for i in range(steps + 1):
-        y = y0 + (y1 - y0) * i / steps
-        s = 0.85 * 0.72 * math.cos(y * 0.72 + 0.5)
-        n = math.hypot(1, s)
-        nx, ny = 1 / n, -s / n
-        c = bend(y)
-        v += [(c + nx * (shift - half), min(max(y + ny * (shift - half), y0), y1), z), (c + nx * (shift + half), min(max(y + ny * (shift + half), y0), y1), z)]
-    f = [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(steps)]
-    return kit.add(kit.mesh("ribbon", v, f), "ribbon", m, parent)
+def away(x, y, roads):
+    """Distance from the nearest road."""
+    return min(math.hypot(x - a, y - b) for r in roads for a, b in r)
 
 
-def sign(kit, name, x, y, parent, first=False):
+def ribbon(kit, line, half, z, m, parent, inside, shift=0.0):
+    """A strip along a line, kept within its own piece of land."""
+    x0, x1, y0, y1 = inside
+    v = []
+    for i, (x, y) in enumerate(line):
+        a, b = line[max(i - 1, 0)], line[min(i + 1, len(line) - 1)]
+        n = math.hypot(b[0] - a[0], b[1] - a[1]) or 1
+        nx, ny = -(b[1] - a[1]) / n, (b[0] - a[0]) / n
+        for s in (shift - half, shift + half):
+            v.append((min(max(x + nx * s, x0), x1), min(max(y + ny * s, y0), y1), z))
+    f = [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(len(line) - 1)]
+    o = kit.add(kit.mesh("ribbon", v, f), "ribbon", m, parent)
+    o.data.flip_normals() if o.data.polygons[0].normal.z < 0 else None
+    return o
+
+
+def sign(kit, name, x, y, parent, first=False, big=1.45):
     """A two-post road sign turned to face the reader."""
     g = kit.group("sign", (x, y, 0), (0, 0, 33), parent)
+    g.scale = (big,) * 3
     w = 0.34 + 0.155 * len(name)
     for s in (-1, 1):
         kit.cylinder(0.026, 1.0, (s * w * 0.32, 0.03, 0.5), "galvanised", g)
@@ -88,56 +132,50 @@ def thorn_tree(kit, x, y, size, seed, parent):
 def build(kit):
     root = kit.group("route")
     earth = nature.worn("earth", kit.rgb("#A8714A"), kit.rgb("#6E4630"), 2.6, 1.6)
-    veld = nature.worn("veld", kit.rgb("#A48E62"), kit.rgb("#7D6A45"), 1.3, 1.0)
-    dry = [kit.colour_mat(f"dry{i}", c, 0.8) for i, c in enumerate(("#B9A668", "#A39A58", "#8A8B4C", "#C9B87E", "#75803F"))]
+    veld = nature.worn("veld", kit.rgb("#A48E62"), kit.rgb("#7D6A45"), 0.9, 1.0)
+    verge = nature.worn("verge", kit.rgb("#9C8B6C"), kit.rgb("#7A6A50"), 6, 1.2)
     tar = nature.worn("tar", kit.rgb("#474A51"), kit.rgb("#34363D"), 3, 0.7)
+    dry = [kit.colour_mat(f"dry{i}", c, 0.8) for i, c in enumerate(("#B9A668", "#A39A58", "#8A8B4C", "#C9B87E", "#75803F"))]
     rnd = random.Random(4)
-    # Every sign's place first, so that no tree hides a sign on a later stretch.
-    stops, plan = [], []
-    for i, (_, places) in enumerate(STRETCHES):
-        for k, name in enumerate(places):
-            y = (2 - i) * LONG - LONG * (k + 0.55) / len(places)
-            side = 1 if len(stops) % 2 else -1
-            stops.append((bend(y) + side * (0.68 + (0.34 + 0.155 * len(name)) * 0.42), y))
-            plan.append((i, name))
-    for i, (key, _) in enumerate(STRETCHES):
-        y1 = 2 * LONG - i * LONG
-        y0 = y1 - LONG + 0.03
-        piece = kit.part(root, key, (0.5 * (-1) ** i, -1.4, 3.2))
+    signs = [(x, y) for _, _, _, s in LAND.values() for _, x, y in s]
+    for key, ((cx, cy), apart, lines, names) in LAND.items():
+        piece = kit.part(root, key, apart)
         p = kit.group(key + "_top", (0, 0, UP), parent=piece)
-        mid = (y0 + y1) / 2
-        kit.box((WIDE, y1 - y0, THICK), (0, mid, -THICK - 0.03), earth, p, bevel=0.035)
-        kit.box((WIDE, y1 - y0, 0.05), (0, mid, -0.05), veld, p, bevel=0.018)
+        x0, x1, y0, y1 = cx - TW / 2 + 0.02, cx + TW / 2 - 0.02, cy - TD / 2 + 0.02, cy + TD / 2 - 0.02
+        inside = (x0, x1, y0, y1)
+        kit.box((x1 - x0, y1 - y0, THICK), (cx, cy, -THICK - 0.03), earth, p, bevel=0.04)
+        kit.box((x1 - x0, y1 - y0, 0.05), (cx, cy, -0.05), veld, p, bevel=0.018)
+        roads = [smooth(line) for line in lines]
+        for k, r in enumerate(roads):
+            ribbon(kit, r, 0.5, 0.004 + 0.001 * k, verge, p, inside)
+        for k, r in enumerate(roads):
+            ribbon(kit, r, 0.4, 0.009 + 0.001 * k, tar, p, inside)
+            for s in (-1, 1):
+                ribbon(kit, r, 0.014, 0.014, "paint_white", p, inside, shift=s * 0.345)
+        for k, r in enumerate(roads[1:]):  # clear the painted edge lines out of the junction
+            ribbon(kit, r[:4], 0.36, 0.0155, tar, p, inside)
+        for r in roads:  # the company's gold cable runs down the middle of every road
+            kit.tube([(x, y, 0.06) for x, y in r], 0.05, parent=p, bend=0.05)
+        for name, x, y in names:
+            sign(kit, name, x, y, p, first=name == "Polokwane")
         tufts = []
-        while len(tufts) < 1500:
-            x, y = rnd.uniform(-WIDE / 2 + 0.03, WIDE / 2 - 0.03), rnd.uniform(y0 + 0.02, y1 - 0.02)
-            # grass grows in patches, and thins out towards the tar
-            if abs(x - bend(y)) > 0.5 + rnd.random() * 0.3 and nature.patchy(x, y) > rnd.uniform(-0.5, 0.35):
-                tufts.append((x, y, rnd.uniform(0.5, 1.1)))
-        nature.blades(kit, "veld", tufts, 0.085, dry, p, rnd, per=11, lean=0.9)
-        ribbon(kit, 0.5, y0, y1, 0.006, nature.worn("verge", kit.rgb("#9C8B6C"), kit.rgb("#7A6A50"), 6, 1.2), p)
-        ribbon(kit, 0.42, y0, y1, 0.012, tar, p)
-        for s in (-1, 1):
-            ribbon(kit, 0.012, y0, y1, 0.016, "paint_white", p, shift=s * 0.37)
-        # the company's gold cable runs down the middle of the road
-        n = 14
-        kit.tube([(bend(y0 + (y1 - y0) * k / n), y0 + (y1 - y0) * k / n, 0.05) for k in range(n + 1)], 0.04, parent=p, bend=0.05)
-        for n_sign, ((stretch, name), (x, y)) in enumerate(zip(plan, stops)):
-            if stretch == i:
-                sign(kit, name, x, y, p, first=n_sign == 0)
-        for _tree in range(34):
-            x, y = rnd.uniform(-WIDE / 2 + 0.4, WIDE / 2 - 0.4), rnd.uniform(y0 + 0.4, y1 - 0.2)
-            # never between a sign and the camera, which stands 40 degrees to the right
-            clear = True
-            for sx, sy in stops:
-                dx, dy = x - sx, y - sy
-                nearer, across = 0.64 * dx - 0.77 * dy, 0.77 * dx + 0.64 * dy
-                clear = clear and not (nearer > -1.0 and abs(across) < 1.25)
-            if abs(x - bend(y)) > 1.4 and clear:
-                thorn_tree(kit, x, y, rnd.uniform(0.85, 1.25), rnd.randrange(99), p)
-        for _stone in range(26):
-            x, y = rnd.uniform(-WIDE / 2 + 0.1, WIDE / 2 - 0.1), rnd.uniform(y0 + 0.1, y1 - 0.1)
-            if abs(x - bend(y)) > 0.62:
-                s = rnd.uniform(0.02, 0.05)
+        while len(tufts) < 2300:
+            x, y = rnd.uniform(x0, x1), rnd.uniform(y0, y1)
+            if away(x, y, roads) > 0.5 + rnd.random() * 0.3 and nature.patchy(x, y, 0.7) > rnd.uniform(-0.5, 0.35):
+                tufts.append((x, y, rnd.uniform(0.6, 1.3)))
+        nature.blades(kit, "veld", tufts, 0.11, dry, p, rnd, per=11, lean=0.9)
+        for _tree in range(26):
+            x, y = rnd.uniform(x0 + 0.5, x1 - 0.5), rnd.uniform(y0 + 0.5, y1 - 0.5)
+            # never on a road, nor between a sign and the camera (40 degrees to the right)
+            clear = away(x, y, roads) > 1.0
+            for sx, sy in signs:
+                nearer, across = 0.64 * (x - sx) - 0.77 * (y - sy), 0.77 * (x - sx) + 0.64 * (y - sy)
+                clear = clear and not (-2.2 < nearer < 6 and abs(across) < 2.1)
+            if clear:
+                thorn_tree(kit, x, y, rnd.uniform(1.2, 1.8), rnd.randrange(99), p)
+        for _stone in range(40):
+            x, y = rnd.uniform(x0 + 0.1, x1 - 0.1), rnd.uniform(y0 + 0.1, y1 - 0.1)
+            if away(x, y, roads) > 0.6:
+                s = rnd.uniform(0.02, 0.06)
                 kit.cylinder(s, s, (x, y, 0.01), "concrete", p, sides=7, radius2=s * 0.5)
     return root

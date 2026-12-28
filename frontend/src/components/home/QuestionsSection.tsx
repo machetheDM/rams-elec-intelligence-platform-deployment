@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 
-import { BakkieScene, CertificateScene, GeneratorScene } from "@/components/art/Scenes";
+import Art from "@/components/art/Art";
 import { PHONE_DISPLAY, PHONE_HREF } from "@/lib/company";
 
 /**
@@ -15,7 +15,7 @@ const ROWS: ReadonlyArray<{ question: string; answer: string; art: ReactNode; li
     question: "The power is out and it’s Sunday. Can somebody come?",
     answer:
       "Yes. We come out for power failures, tripping boards and cold room breakdowns any day of the week. Phone us: emergencies are handled by phone, not by the online form.",
-    art: <BakkieScene className="h-auto w-full" />,
+    art: <Art name="bakkie" className="h-auto w-full" />,
     link: (
       <a href={PHONE_HREF} className="link">
         Phone {PHONE_DISPLAY}
@@ -26,7 +26,7 @@ const ROWS: ReadonlyArray<{ question: string; answer: string; art: ReactNode; li
     question: "What will still run when load-shedding starts?",
     answer:
       "Tell us what has to stay on. We work out the load, recommend a set-up, and install a generator with manual or automatic changeover. We test it under load before we hand it over.",
-    art: <GeneratorScene className="h-auto w-full" />,
+    art: <Art name="generator" className="h-auto w-full" />,
     link: (
       <Link href="/services#backup-power" className="link">
         Backup power
@@ -34,10 +34,21 @@ const ROWS: ReadonlyArray<{ question: string; answer: string; art: ReactNode; li
     ),
   },
   {
+    question: "Our oven is dead and the kitchen opens at six. Do you fix those?",
+    answer:
+      "Yes. We repair commercial kitchen equipment, such as ovens and ice machines. Tell us which machine has stopped and what it is doing.",
+    art: <Art name="oven" className="mx-auto h-auto max-h-[190px] w-auto max-w-full" />,
+    link: (
+      <Link href="/services#kitchen-equipment" className="link">
+        Commercial kitchen equipment
+      </Link>
+    ),
+  },
+  {
     question: "Who can test my wiring and give me a certificate?",
     answer:
       "A qualified electrician inspects and tests the installation to SANS 10142, lists any faults found and quotes for the repairs. We issue the certificate of compliance where it applies.",
-    art: <CertificateScene className="h-auto w-full" />,
+    art: <Art name="certificate" className="h-auto w-full" />,
     link: (
       <Link href="/services#electrical" className="link">
         Electrical work and CoC

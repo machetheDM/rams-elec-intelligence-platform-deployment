@@ -23,6 +23,7 @@ plain = [a for a in args if "=" not in a]
 name, out = plain[0], os.path.abspath(plain[1])
 width = int(plain[2]) if len(plain) > 2 else 480
 samples = int(plain[3]) if len(plain) > 3 else 24
+key, fill = float(opts.pop("key", 1)), float(opts.pop("fill", 1))  # less of both is evening
 setting = opts.pop("ground", "")
 layers = opts.pop("layers", "") == "1"
 room = float(opts.pop("shadow_room", 0.0))
@@ -36,8 +37,13 @@ if setting:
     nature.ground(kit, root, setting)
 # The parts get a scene that never had the shadow floor: hiding the floor turns the sun
 # off (Blender 5.2), and every part then comes out darker than the finished picture.
-kit.studio(shadow=not layers)
+kit.studio(shadow=not layers, key=key, fill=fill)
 kit.frame(root, width, shadow_room=room)
+if "only" in root:  # one piece of a scene, seen exactly where it stands in the whole
+    for child in root.children:
+        if child.name != root["only"]:
+            for o in kit.descendants(child):
+                o.hide_render = True
 
 if not layers:
     kit.shoot(out, samples)

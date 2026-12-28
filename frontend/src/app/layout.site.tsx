@@ -50,11 +50,11 @@ export const metadata: Metadata = {
   // against it (contract section 3).
   metadataBase: new URL("https://ramsatelec.co.za"),
   title: {
-    default: "Rams @Elec — electrical and refrigeration, Gauteng and Limpopo",
+    default: "Rams @Elec — electrical and refrigeration, Limpopo and Pretoria",
     template: "%s | Rams @Elec",
   },
   description:
-    "Cold rooms, refrigeration, electrical installations and CoC, HVAC and emergency call-outs across Gauteng and Limpopo. Phone us, or send an enquiry and we will come back to you.",
+    "Cold rooms, refrigeration, electrical installations and CoC, HVAC and emergency call-outs across Limpopo and in Pretoria. Phone us, or send an enquiry and we will come back to you.",
   keywords: [
     "electrical",
     "refrigeration",
@@ -63,14 +63,15 @@ export const metadata: Metadata = {
     "certificate of compliance",
     "CoC",
     "SANS 10142",
-    "Gauteng",
+    "Pretoria",
+    "Polokwane",
     "Limpopo",
   ],
   // No `alternates.canonical` here: metadata is inherited, so a canonical of "/"
   // in the ROOT layout told search engines every page was a copy of the home
   // page. Each page declares its own.
   openGraph: {
-    title: "Rams @Elec — electrical and refrigeration, Gauteng and Limpopo",
+    title: "Rams @Elec — electrical and refrigeration, Limpopo and Pretoria",
     description:
       "Cold rooms, refrigeration, electrical installations and CoC, HVAC and emergency call-outs.",
     siteName: "Rams @Elec",

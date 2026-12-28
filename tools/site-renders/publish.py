@@ -2,7 +2,8 @@
 
     py -3.14 tools/site-renders/publish.py RENDER.png NAME [QUALITY]
 
-Writes frontend/public/art/NAME.webp. If RENDER.parts.json exists (layers=1), also writes
+Writes frontend/public/art/NAME.webp and notes its size in src/content/art-sizes.json, so
+the page can keep its place while it loads. If RENDER.parts.json exists (layers=1), also writes
 one WebP per part and frontend/src/content/builds/NAME.json, which BuildUp.tsx reads.
 """
 import json
@@ -51,4 +52,10 @@ if os.path.exists(listing):
     with open(os.path.join(data, f"{name}.json"), "w", encoding="utf-8", newline="\n") as f:
         json.dump(info, f, indent=1)
         f.write("\n")
+sizes = os.path.join(web, "src", "content", "art-sizes.json")
+known = json.load(open(sizes, encoding="utf-8")) if os.path.exists(sizes) else {}
+known[name] = [whole.width, whole.height]
+with open(sizes, "w", encoding="utf-8", newline="\n") as f:
+    json.dump(dict(sorted(known.items())), f, indent=1)
+    f.write("\n")
 print(f"{name}: {whole.width}x{whole.height}, {total // 1024} KB in all")

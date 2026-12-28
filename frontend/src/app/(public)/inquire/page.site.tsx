@@ -1,4 +1,4 @@
-import { PhoneScene } from "@/components/art/Scenes";
+import Art from "@/components/art/Art";
 import EnquiryForm from "@/components/inquiry/EnquiryForm";
 import { shareAs } from "@/lib/share";
 import { AREAS, HOURS_LINES, PHONE_DISPLAY, PHONE_HREF } from "@/lib/company";
@@ -24,7 +24,7 @@ export const metadata = {
   alternates: { canonical: "/inquire" },
   ...shareAs("inquire", "Ask Rams @Elec for a quote"),
   description:
-    "Tell us what needs fixing and we will come back to you with a quote. Electrical and refrigeration work across Gauteng and Limpopo.",
+    "Tell us what needs fixing and we will come back to you with a quote. Electrical and refrigeration work across Limpopo and in Pretoria.",
 };
 
 export default function InquirePage() {
@@ -38,7 +38,7 @@ export default function InquirePage() {
             back to you directly. We work across {AREAS}.
           </p>
           <div className="pane mt-8 grid grid-cols-[72px_minmax(0,1fr)] items-center gap-5 p-6 lg:max-w-[440px]">
-            <PhoneScene className="h-auto w-full" />
+            <Art name="phone" className="h-auto w-full" />
             <div>
               <h2 className="font-display text-title">If it cannot wait, phone</h2>
               <a href={PHONE_HREF} className="link inline-block py-2.5 text-[20px]">

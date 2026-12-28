@@ -13,6 +13,9 @@ Uses the other objects in this folder, so finish those first.
 import importlib
 import math
 
+import bpy
+from mathutils import Vector
+
 W, D = 9.4, 3.7
 EAVE = 2.95
 # Outer roofline, left to right, as (x, z). Traced from the logo.
@@ -51,8 +54,7 @@ def tile_mesh(kit):
 
 def slope(kit, tile, a, b, parent):
     """Cover one slope with tiles. Rows run from the gutter up to the ridge."""
-    import bpy
-    from mathutils import Matrix, Vector
+    from mathutils import Matrix
 
     z0, z1 = a[1], b[1]
     low, high = (a, b) if z0 < z1 else (b, a)
@@ -87,8 +89,6 @@ def logo_sign(kit, parent, width, x, z, y):
     """The company's real logo, from its own file, as thin raised shapes."""
     import os
 
-    import bpy
-
     here = os.path.dirname(os.path.abspath(__file__))
     svg = os.path.join(here, "..", "..", "..", "frontend", "public", "brand", "re-logo.svg")
     before = set(bpy.data.objects)
@@ -104,25 +104,31 @@ def logo_sign(kit, parent, width, x, z, y):
     for i, o in enumerate(new):
         o.parent = holder
         o.data.extrude = 0.018 / k
+        o.location.z += i * 0.01 / k  # the white R stands proud of the red behind it
         o.data.materials.clear()
         o.data.materials.append(kit.mat("paint_red" if i == 0 else "paint_white"))
 
 
-def place(kit, module, loc, parent, turn=0, scale=1, **options):
+def place(kit, module, loc, parent, turn=0, scale=1, without=(), **options):
+    """Stand another object in the scene, leaving out the parts that make no sense here."""
     obj = importlib.import_module(f"objects.{module}").build(kit, **options)
     obj.location, obj.parent = loc, parent
     obj.rotation_euler[2] = math.radians(turn)
     obj.scale = (scale,) * 3
+    for child in obj.children:
+        if child.name.split(".")[0] in without:
+            for o in kit.descendants(child):
+                o.hide_render = True
+    if without:  # what is left may have been standing on something that is gone
+        bpy.context.view_layer.update()
+        low = [(o.matrix_world @ Vector(c)).z for o in kit.descendants(obj) if o.type == "MESH" and not o.hide_render for c in o.bound_box]
+        if module == "aircon":
+            obj.location.z -= min(low)
     return obj
 
 
 def build(kit, power="1", front="0", bare="0"):
     root = kit.group("house")
-    if front == "1":
-        kit.prism(outline(0.2), WALL, (0, -0.02, 0), "plaster", root, bevel=0.004)
-        logo_sign(kit, root, 4.0, 4.35, 0.75, -0.03)
-        return root
-
     # ground slab and floor
     kit.box((W + 1.1, D + 1.2, 0.16), (W / 2, D / 2 - 0.15, -0.16), "concrete", root, bevel=0.02)
     kit.box((W - 3.75, D, 0.012), (3.75 + (W - 3.75) / 2, D / 2, 0), "wood", root, bevel=0)
@@ -168,9 +174,7 @@ def build(kit, power="1", front="0", bare="0"):
     bulb = kit.glow("bulb", "#FFD9A0", 60) if power == "1" else kit.mat("glass_dark")
     kit.lathe([(0, -0.03), (0.035, -0.02), (0.05, 0.02), (0.04, 0.06), (0.02, 0.1)], (0, 0, 0), bulb, lamp)
     if power == "1":
-        import bpy
-
-        for name, loc, watts, size in (("shop", (6.35, 1.3, 2.3), 130, 0.25), ("cold", (1.8, 1.2, 2.55), 55, 0.5)):
+        for name, loc, watts, size in (("shop", (6.35, 1.3, 2.3), 260, 0.25), ("cold", (1.8, 1.2, 2.3), 120, 0.5)):
             light = bpy.data.lights.new(name, "POINT")
             light.energy, light.shadow_soft_size = watts, size
             light.color = (1, 0.8, 0.52) if name == "shop" else (0.86, 0.94, 1)
@@ -188,19 +192,22 @@ def build(kit, power="1", front="0", bare="0"):
     kit.box((0.34, 0.03, 0.24), (0, 0.02, 0.12), "plastic_black", till, rot=(-14, 0, 0), bevel=0.01)
 
     if bare != "1":
-        place(kit, "cold_room", (1.95, 1.85, 0.02), root, scale=0.98)
-        place(kit, "board", (3.98, 2.2, 0.75), root, turn=90)
-        place(kit, "display_fridge", (8.2, 3.2, 0.012), root)
-        place(kit, "generator", (11.0, -0.2, 0), root)
-        place(kit, "aircon", (10.1, 2.9, 0), root)
-        place(kit, "bakkie", (2.2, -3.4, 0), root)
+        place(kit, "cold_room", (1.9, 1.75, 0.02), root, scale=0.98, without=("condensing_unit", "pipework", "controls"))
+        place(kit, "board", (3.86, 1.35, 0.55), root, turn=90, scale=1.25, without=("wall", "supply_cable"))
+        place(kit, "display_fridge", (5.15, 3.2, 0.012), root)
+        place(kit, "generator", (11.2, 0.3, 0), root)
+        place(kit, "aircon", (10.4, 2.9, 0), root, scale=1.25, without=("wall", "indoor_body", "indoor_front", "trunking"))
+        place(kit, "bakkie", (2.4, -2.75, 0), root)
+    if front == "1":  # the same scene and camera, with only this wall photographed (stage.py)
+        wall = kit.group("front_wall_logo", parent=root)
+        kit.prism(outline(0.2), WALL, (0, -0.02, 0), "plaster", wall, bevel=0.004)
+        logo_sign(kit, wall, 4.0, 4.35, 0.75, -0.03)
+        root["only"] = "front_wall_logo"
     return root
 
 
 def brick(kit):
     """Red face brick, in the colour of the roof."""
-    import bpy
-
     m = bpy.data.materials.new("brick")
     m.use_nodes = True
     nt = m.node_tree
