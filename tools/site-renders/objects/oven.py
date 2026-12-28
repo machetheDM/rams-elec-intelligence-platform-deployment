@@ -51,8 +51,8 @@ def build(kit):
     root = kit.group("oven")
     rng = random.Random(11)
     steel = k.brushed(kit)
-    satin = k.brushed(kit, "satin", "#CBC9C6", 0.34, 0.0, 0.05)  # tube and angle, no sheet grain
-    bright = k.brushed(kit, "bright", "#D3D2CF", 0.24, 0.03, 0.06)
+    satin = k.brushed(kit, "satin", "#C8CBCF", 0.34, 0.0, 0.05)  # tube and angle, no sheet grain
+    bright = k.brushed(kit, "bright", "#D1D3D6", 0.24, 0.03, 0.06)
 
     # ------------------------------------------------ stand
     s = kit.part(root, "stand", (0, 0, -0.55))
@@ -161,7 +161,7 @@ def build(kit):
     # ------------------------------------------------ control strip and the board behind it
     q = kit.part(root, "controls", (0, -0.9, 0))
     x = 0.3645
-    kit.box((0.156, 0.012, 0.742), (x, -0.366, 0.802), steel, q, bevel=0.0025)
+    kit.box((0.161, 0.012, 0.742), (x + 0.001, -0.366, 0.802), steel, q, bevel=0.0025)
     kit.prism(fit.rrect(0.122, 0.2, 0.006), 0.003, (x, -0.375, 1.405), kit.colour_mat("dark_glass", "#0B0C10", 0.16, coat=1.0), q, bevel=0.001)
     k.knob(kit, q, (x, -0.372, 1.225), 0.027)
     for i in range(3):
@@ -205,7 +205,6 @@ def build(kit):
     # ------------------------------------------------ glass door
     d = kit.part(root, "door", (-0.2, -1.35, 0))
     door(kit, d, steel)
-    k.reflector(kit, 1.2)
     return root
 
 

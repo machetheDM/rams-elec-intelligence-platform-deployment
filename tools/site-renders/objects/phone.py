@@ -21,18 +21,22 @@ def _handset(kit, parent, loc, size, m, turn):
         kit.prism(rounded(size * 0.36, size * 0.29, size * 0.07, 0, size * 0.03), 0.0002, (0, 0, 0), m, end, bevel=0, name="handset")
 
 
+def _matt(m, reflect):
+    """Keep the bright sky and ground out of the glass, which would turn a dark screen grey."""
+    m.node_tree.nodes["Principled BSDF"].inputs["Specular IOR Level"].default_value = reflect
+    return m
+
+
 def _wallpaper(kit):
-    """A lit screen under polished glass, lighter towards the top."""
-    m = kit.glow("screen", "#1B2133", 0.9)
+    """A lit screen, lighter towards the top. All its colour is its own light."""
+    m = _matt(kit.glow("screen", "#020203", 1.0), 0.04)
     nt = m.node_tree
     b = nt.nodes["Principled BSDF"]
-    b.inputs["Roughness"].default_value, b.inputs["Coat Weight"].default_value, b.inputs["Coat Roughness"].default_value = 0.6, 1.0, 0.03
     where, split, ramp = nt.nodes.new("ShaderNodeTexCoord"), nt.nodes.new("ShaderNodeSeparateXYZ"), nt.nodes.new("ShaderNodeValToRGB")
     ramp.color_ramp.elements[0].color, ramp.color_ramp.elements[1].color = kit.rgb("#0E111B"), kit.rgb("#323D5E")
     nt.links.new(where.outputs["Generated"], split.inputs[0])
     nt.links.new(split.outputs["Z"], ramp.inputs[0])
     nt.links.new(ramp.outputs[0], b.inputs["Emission Color"])
-    nt.links.new(ramp.outputs[0], b.inputs["Base Color"])
     return m
 
 
@@ -49,12 +53,13 @@ def build(kit):
         kit.box((0.0003, D * 0.62, 0.0009), (W / 2, 0, z), "plastic_black", g, 0, base=False, name="joint")
     kit.prism(rounded(0.0024, 0.013, 0.0011, 0, 0.103), 0.0008, (W / 2 - 0.0002, 0, 0), "steel_dark", g, "YZ", 0.0003, name="key")
 
+    bezel = _matt(kit.colour_mat("bezel", "#07080B", 0.12), 0.12)
     g = part("screen", (0, -0.08, 0))
     y = -D / 2
-    kit.prism(rounded(W - 0.0024, H - 0.0024, 0.0104, 0, H / 2, 14), 0.0009, (0, y - 0.0009, 0), kit.colour_mat("bezel", "#07080B", 0.06, coat=1.0), g, bevel=0.0004, name="glass")
+    kit.prism(rounded(W - 0.0024, H - 0.0024, 0.0104, 0, H / 2, 14), 0.0009, (0, y - 0.0009, 0), bezel, g, bevel=0.0004, name="glass")
     y -= 0.0011
     kit.prism(rounded(W - 0.0062, H - 0.0062, 0.0086, 0, H / 2, 14), 0.0002, (0, y, 0), _wallpaper(kit), g, bevel=0, name="picture")
-    kit.prism(rounded(0.0155, 0.0043, 0.0021, 0, H - 0.0085), 0.0002, (0, y - 0.0002, 0), kit.colour_mat("bezel", "#07080B", 0.06), g, bevel=0, name="camera")
+    kit.prism(rounded(0.0155, 0.0043, 0.0021, 0, H - 0.0085), 0.0002, (0, y - 0.0002, 0), bezel, g, bevel=0, name="camera")
     white, soft, dim = kit.glow("lit_white", "#F2F4F8", 0.75), kit.glow("lit_soft", "#8D97AB", 0.7), kit.glow("lit_dim", "#333D58", 0.9)
     for r, m in ((0.0205, kit.glow("lit_ring", "#252D44", 0.9)), (0.0165, dim)):
         y -= 0.0002

@@ -26,12 +26,12 @@ def ice(kit):
     cube throws a solid black shadow on the ones below."""
     if "ice" in kit._mats:
         return kit._mats["ice"]
-    m = kit.colour_mat("ice", "#EAF5FF", 0.05)
+    m = kit.colour_mat("ice", "#F4F9FF", 0.05)
     nt = m.node_tree
     n, link, b = nt.nodes, nt.links.new, nt.nodes["Principled BSDF"]
     b.inputs["IOR"].default_value = 1.31
     # Light that has crossed more cubes than the renderer follows would otherwise end as black.
-    b.inputs["Emission Color"].default_value, b.inputs["Emission Strength"].default_value = kit.rgb("#DCEBFA"), 0.09
+    b.inputs["Emission Color"].default_value, b.inputs["Emission Strength"].default_value = kit.rgb("#EEF4FA"), 0.06
     at, who, off = n.new("ShaderNodeTexCoord"), n.new("ShaderNodeObjectInfo"), n.new("ShaderNodeVectorMath")
     cloud, level = n.new("ShaderNodeTexNoise"), n.new("ShaderNodeMapRange")
     cloud.inputs["Scale"].default_value, cloud.inputs["Detail"].default_value = 70, 4
@@ -128,10 +128,14 @@ def build(kit):
     i_ = kit.part(root, "ice", (0, -1.0, 0.1))
     nx, ny = 30, 30
     v = [(-0.325 + 0.65 * i / nx, -0.34 + 0.68 * j / ny, 0) for j in range(ny + 1) for i in range(nx + 1)]
-    v = [(x, y, heap(x, y) - 0.034) for x, y, _ in v]
+    v = [(x * 0.94, y * 0.94, heap(x, y) - 0.034) for x, y, _ in v]
     f = [(j * (nx + 1) + i, j * (nx + 1) + i + 1, (j + 1) * (nx + 1) + i + 1, (j + 1) * (nx + 1) + i) for j in range(ny) for i in range(nx)]
-    kit.add(kit.mesh("bed", v, f), "bed", kit.colour_mat("bed", "#EAF3F9", 0.35), i_)
-    kit.box((0.65, 0.68, 0.1), (0, 0, 0.45), kit.colour_mat("bed", "#EAF3F9", 0.35), i_, bevel=0.004)
+    # The front and right sides go down as well: they show while the parts are coming together.
+    rim = [i for i in range(nx + 1)] + [(j + 1) * (nx + 1) - 1 for j in range(1, ny + 1)]
+    base = len(v)
+    v += [(v[i][0], v[i][1], 0.51) for i in rim]
+    f += [(base + n, base + n + 1, rim[n + 1], rim[n]) for n in range(len(rim) - 1)]
+    kit.add(kit.mesh("bed", v, f), "bed", kit.colour_mat("bed", "#EEF3F6", 0.35), i_)
     protos = [cube(kit, i_, s) for s in range(6)]
     spots = []
     for layer in range(3):
@@ -147,6 +151,14 @@ def build(kit):
             z = heap(x, y) - 0.022 + layer * 0.0195 + rng.uniform(-0.004, 0.004)
             if layer < 2 or rng.random() < 0.55:
                 spots.append((rng.randrange(6), (x, y, z), tuple(rng.uniform(0, 360) for _ in range(3)), rng.uniform(0.92, 1.08)))
+    for face in range(2):
+        for n in range(21):
+            u = (n - 10) * 0.0315 + rng.uniform(-0.004, 0.004)
+            x, y = (u, -0.325) if face == 0 else (0.31, u * 1.02)
+            z = 0.515 + rng.uniform(-0.008, 0.008)
+            while z < heap(x, y) - 0.01:
+                spots.append((rng.randrange(6), (x + rng.uniform(-0.006, 0.006), y + rng.uniform(-0.006, 0.006), z), tuple(rng.uniform(0, 360) for _ in range(3)), rng.uniform(0.95, 1.1)))
+                z += rng.uniform(0.028, 0.034)
     k.copies(kit, protos, spots, i_)
     scoop(kit, i_, (0.13, -0.225, heap(0.13, -0.225) + 0.035), (14, 9, 158), kit.colour_mat("cast", "#D9DADB", 0.38, 0.8))
 
@@ -186,7 +198,7 @@ def build(kit):
     kit.box((0.2, 0.05, 0.16), (-0.24, 0.355, 1.46), "plastic_grey", c, bevel=0.004)
 
     # ------------------------------------------------ evaporator: grid, water curtain, trough
-    evaporator(kit, kit.part(root, "evaporator", (0.15, -0.2, 0.95)), liner)
+    evaporator(kit, kit.part(root, "evaporator", (-0.75, 0.3, 0.75)), liner)
 
     # ------------------------------------------------ head: right side and top
     a = kit.part(root, "casing", (0.9, 0.0, 0.35))
@@ -221,7 +233,7 @@ def build(kit):
     fit.screws(kit, q, [(x * 0.35, y - 0.006, z) for x in (-1, 1) for z in (1.33, 1.71)], r=0.0045, out=0.002)
 
     # ------------------------------------------------ bin door, lifted
-    d = kit.part(root, "bin_door", (0, -0.9, 0.55))
+    d = kit.part(root, "bin_door", (-0.9, -0.3, 0.75))
     g = kit.group("door", (0, -0.178, 1.005), (-LEAN - SWING, 0, 0), d)
     long = SLOPE - 0.012
     kit.box((0.744, 0.024, long - 0.02), (0, -0.012, -long + 0.021), "panel_white", g, bevel=0.007)
@@ -232,7 +244,6 @@ def build(kit):
         kit.cylinder(0.007, 0.07, (x, 0.004, 0.0), "steel", g, "X", 0.001, 24)
         kit.box((0.06, 0.004, 0.034), (x, -0.0262, -0.045), "steel", g, bevel=0.001)
         fit.screws(kit, g, [(x + t, -0.0282, -0.028) for t in (-0.018, 0.018)], r=0.004, out=0.002)
-    k.reflector(kit, 1.3)
     return root
 
 

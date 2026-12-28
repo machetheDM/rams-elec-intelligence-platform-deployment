@@ -19,7 +19,7 @@ def _wall(kit, root):
     kit.box((1.94, 0.86, FOOT), (0, -0.19, 0), "concrete", p, bevel=0.01)
     height = 2.10
     paint = kit.mat("plaster").copy()  # a shade down, so that white units stand out from it
-    paint.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = kit.rgb("#AEB1B3")
+    paint.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = kit.rgb("#9C958A")
     kit.box((1.796, 0.118, height - 0.004), (-0.002, 0.075, FOOT), "concrete", p, bevel=0.001)
     for y in (0.0075, 0.1425):
         kit.box((1.8, 0.015, height), (0, y, FOOT), paint, p, bevel=0.003)

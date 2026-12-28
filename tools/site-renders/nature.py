@@ -43,8 +43,13 @@ def _fade(material, half_w, half_d, middle, soft, ragged):
     nt.links.new(mix.outputs[0], out.inputs["Surface"])
 
 
-def _ground(name, light, dark, scale, bump):
-    """Worn stone: big stains, fine grain and a few cracks."""
+def patchy(x, y, scale=0.9):
+    """Between about -1 and 1: where things grow thickly and where they do not."""
+    return noise.noise(Vector((x * scale, y * scale, 5))) * 1.6
+
+
+def worn(name, light, dark, scale, bump):
+    """Worn stone, soil or tar: big stains, fine grain and a few cracks."""
     m = bpy.data.materials.new(name)
     m.use_nodes = True
     nt = m.node_tree
@@ -67,7 +72,7 @@ def _ground(name, light, dark, scale, bump):
     return m
 
 
-def _blades(kit, name, spots, height, colours, parent, rnd, per=26, lean=0.5):
+def blades(kit, name, spots, height, colours, parent, rnd, per=26, lean=0.5):
     """Tufts of grass as one mesh: thin blades, each bent, in several dry greens."""
     v, f, slot = [], [], []
     for x, y, size in spots:
@@ -122,9 +127,9 @@ def ground(kit, root, kind):
     p = kit.part(root, "ground")
     p["part"] = -1  # under everything
     if kind == "floor":
-        m = _ground("screed", kit.rgb("#A3A3A1"), kit.rgb("#969694"), 0.7, 0.1)
+        m = worn("screed", kit.rgb("#A3A3A1"), kit.rgb("#969694"), 0.7, 0.1)
     else:
-        m = _ground("yard", kit.rgb("#B3AA9A"), kit.rgb("#857B6B"), 1.1, 0.55)
+        m = worn("yard", kit.rgb("#B3AA9A"), kit.rgb("#857B6B"), 1.1, 0.55)
     # outdoors the ground breaks off unevenly under the grass; a floor just fades
     _fade(m, hw, hd, (cx, cy), *((0.85, 0.04) if kind == "floor" else (0.5, 0.42)))
     patch = kit.box((hw * 3, hd * 3, 0.004), (cx, cy, -0.0045), m, p, bevel=0, name="ground")
@@ -143,8 +148,8 @@ def ground(kit, root, kind):
 
     greens = [kit.colour_mat(f"grass{i}", c, 0.75) for i, c in enumerate(("#6F8240", "#87914F", "#55703A", "#A89F62", "#7A8047"))]
     unit = min(1.0, 0.35 + size * 0.28)
-    _blades(kit, "grass", [(*rim(0.6, 0.98), unit * rnd.uniform(0.4, 1)) for _ in range(330)], 0.17, greens, p, rnd)
-    _blades(kit, "stubble", [(*rim(0.45, 1.0), unit * rnd.uniform(0.3, 0.6)) for _ in range(420)], 0.06, greens[2:], p, rnd, per=14, lean=1.0)
+    blades(kit, "grass", [(*rim(0.6, 0.98), unit * rnd.uniform(0.4, 1)) for _ in range(330)], 0.17, greens, p, rnd)
+    blades(kit, "stubble", [(*rim(0.45, 1.0), unit * rnd.uniform(0.3, 0.6)) for _ in range(420)], 0.06, greens[2:], p, rnd, per=14, lean=1.0)
     leaf = kit.colour_mat("weed", "#5C7440", 0.6)
     for _ in range(16):
         _weed(kit, *rim(0.6, 0.92), 0.13 * unit * rnd.uniform(0.7, 1.4), p, rnd, leaf)

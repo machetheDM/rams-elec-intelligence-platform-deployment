@@ -4,12 +4,11 @@ lofted sheet-metal shapes and baking trays.
 import math
 
 import bpy
-from mathutils import Vector
 
 from objects import _fittings as fit
 
 
-def brushed(kit, name="brushed", colour="#CFCDC9", rough=0.3, streak=0.015, wave=0.05):
+def brushed(kit, name="brushed", colour="#CCCFD3", rough=0.3, streak=0.015, wave=0.05):
     """Stainless sheet with a level grain. The reflection is drawn out along the grain, the
     sheet is never quite flat, and hands have left it duller in some places than others."""
     if name in kit._mats:
@@ -176,27 +175,6 @@ def wool(kit):
     link(fibre.outputs["Fac"], bump.inputs["Height"])
     link(bump.outputs["Normal"], b.inputs["Normal"])
     return m
-
-
-def reflector(kit, height):
-    """A photographer's white card behind and above the object, seen only in reflections.
-    The sky picture is brown in that direction, and turned level steel tops to brass."""
-    # One is what a level top reflects, the other what the sloping side louvres reflect.
-    for away, wide, hi, lo in ((Vector((-0.567, 0.676, 0.469)), 4, 0.78, 0.22), (Vector((0.61, 0.676, 0.41)), 1.6, 0.4, 0.25)):
-        m = kit.glow(f"card_{wide}", "#EEF1F4", hi)
-        n, link = m.node_tree.nodes, m.node_tree.links.new
-        at, xyz, fade = n.new("ShaderNodeTexCoord"), n.new("ShaderNodeSeparateXYZ"), n.new("ShaderNodeMapRange")
-        fade.inputs["To Min"].default_value, fade.inputs["To Max"].default_value = hi, lo
-        link(at.outputs["Generated"], xyz.inputs[0])
-        link(xyz.outputs["X"], fade.inputs["Value"])
-        link(fade.outputs["Result"], n["Principled BSDF"].inputs["Emission Strength"])
-        v = [(x * wide, y, 0) for x, y in ((-1, -2.6), (1, -2.6), (1, 3), (-1, 3))]
-        o = kit.add(kit.mesh("card", v, [(0, 1, 2, 3)]), "card", m, None, Vector((0, 0, height)) + away * 5)
-        o.rotation_euler = away.to_track_quat("Z", "Y").to_euler()
-        o.visible_camera = o.visible_diffuse = o.visible_shadow = o.visible_transmission = False
-    # The shaded floor beside the object is warm, and looked like rust in the side panel.
-    low = kit.add(kit.mesh("card", [(0.5, -0.35, 0), (4, -0.35, 0), (4, 5, 0), (0.5, 5, 0)], [(0, 1, 2, 3)]), "card", kit.glow("card_low", "#DDE1E8", 0.24), None, (0, 0, 0.001))
-    low.visible_camera = low.visible_diffuse = low.visible_shadow = low.visible_transmission = False
 
 
 def tint(kit):
