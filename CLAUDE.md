@@ -306,7 +306,7 @@ results in `docs/integration/website-chat.md`.
   injection, price, response time, past work, DIY, off-topic → fixed reply, no model call) →
   BM25 retrieval (nothing relevant → "I don't have that", no model call) → model returns JSON
   citing fact ids → **output check** (uncited, or any price, time promise, link, past-work claim,
-  non-company contact detail → discarded). Model down/slow/off → 503, widget shows the phone.
+  non-company contact detail → discarded). Model down/slow/off → the facts are quoted instead.
 - The rules are **rules, not AI** (PRACTICES ML-6). They over-trigger on purpose — and still
   **caught only 5 of 18 emergencies on wording they had not seen** (`eval/run_heldout.py`).
   Safety therefore rests on `SAFETY_NET`: every non-answer, and every reply to a message that is
