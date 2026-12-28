@@ -190,6 +190,10 @@ default — a Lambda in one region reading SSM in another fails at cold start.
   it as a site bug.
 - **Never `next dev` on a `.next` left by `build:site`** (or the reverse): the two targets use
   different `pageExtensions`, and a shared cache produces manifest errors. `rm -rf .next`.
+- **Live since 2026-12-28 on Cloudflare Pages** (free; project `ramsatelec`), at `ramsatelec.co.za`
+  and `www`. Deploys are by hand: `build:site`, zip `out/`, upload. `public/_headers` sends the
+  CSP and the other headers there: a copy of contract section 3, so change that first. DNS is in
+  Cloudflare, not at the HostAfrica registrar. Never touch the `api` tunnel or the mail records.
 - The site build has **no `headers()`**, deliberately: Next only *warns* under export, so
   leaving it would ship a site with no CSP while the config still listed one. The server sends
   them (contract section 3).
