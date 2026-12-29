@@ -753,8 +753,9 @@ pinning `<2.1` and naming the driver in every default URL. The other eight CI jo
 throughout, which is why it went unnoticed.
 
 **Still open:**
-- **The cookie card, menus and new pages are built but not live** (28 December 2026). The live site is
-  commit `24aa20a`. The company has to read `/privacy`, `/terms` and `/accessibility` first.
+- **The cookie card, menus and new pages are built but not live.** They are on a test address since
+  29 December 2026 (Cloudflare Pages, "Preview"), for the company to read `/privacy`, `/terms` and
+  `/accessibility` first. The live site is still commit `24aa20a`. Publish the files that were read.
 - **A language model behind the website chat** needs an endpoint on the Manager app that does not
   exist (`docs/integration/website-chat.md`, section 2), the owner's Groq key, `run_eval.py --live`
   and a line in the privacy notice. The chat on the site works without any of it.
