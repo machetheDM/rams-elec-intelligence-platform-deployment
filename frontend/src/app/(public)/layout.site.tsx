@@ -1,3 +1,5 @@
+import { Fragment } from "react";
+
 import ChatSlot from "@/components/chat/ChatSlot";
 import Footer from "@/components/layout/Footer";
 import Navbar from "@/components/layout/Navbar";
@@ -20,7 +22,13 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
       <Navbar />
       {/* Clipped sideways: a scroll scene's parts start outside the screen, and on a phone a
           page wider than the screen carries the floating buttons off its edge. */}
-      <main id="content" className="field-light flex-1 overflow-x-clip">{children}</main>
+      <main id="content" className="field-light flex-1 overflow-x-clip">
+        {/* Not {children} alone: the page waits for error.site.tsx, a file of its own. When that arrives
+            just as React reaches <main>, React compares <main> with its own first child and draws the
+            whole page again (react issue 37584, fixed in 19.3; Next 15 brings its own 19.2). A Fragment
+            with a key does the waiting instead, and is not compared with anything. */}
+        <Fragment key="page">{children}</Fragment>
+      </main>
       <Footer />
       <StickyCallButton />
       <ChatSlot />

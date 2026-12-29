@@ -84,8 +84,10 @@ const config: Config = {
         // Both self-hosted by next/font (see app/layout.site.tsx). The served
         // CSP allows font-src 'self' only, which works precisely because
         // next/font downloads at build time and serves from /_next/static.
-        sans: ["var(--font-inter)", "Inter", "system-ui", "-apple-system", "sans-serif"],
-        display: ["var(--font-archivo)", "Archivo", "Inter", "system-ui", "sans-serif"],
+        // The second name inside var() is for the last-resort page (global-error.site.tsx),
+        // which has no next/font: without it the whole line is void, and the page is in Times.
+        sans: ["var(--font-inter, system-ui)", "Inter", "system-ui", "-apple-system", "sans-serif"],
+        display: ["var(--font-archivo, system-ui)", "Archivo", "Inter", "system-ui", "sans-serif"],
       },
       // Deliberately minimal. The previous config carried a `pulse-glow`
       // keyframe that put an amber halo behind the emergency button — one of

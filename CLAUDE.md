@@ -470,6 +470,16 @@ and eval results in `docs/integration/website-chat.md`.
   of text (Next adds it for lists only), a `vh` line before every `dvh` one, and a way out where
   `<dialog>` is missing. The scroll scenes need `@media (scripting)`, so those phones get the
   finished picture. This was imitated in Chrome; the site has never been opened in Safari.
+- **A part a page can do without may never take the page with it.** One file that does not arrive (a weak
+  phone connection) makes React give up on the whole page: a black screen, no phone number. So `dynamic()`
+  never gets a bare `import()`: wrap it in `orWithout` (`lib/without.ts`; a test looks for this). What
+  still breaks shows `Broken.tsx` with the phone number, through `(public)/error.site.tsx` or
+  `global-error.site.tsx`. `src/instrumentation-client.ts`, which Next runs before anything else, repairs
+  `address//page`, which Next cannot open.
+- **`<main>` holds the page in a `<Fragment key="page">`. Leave it there.** `error.site.tsx` is a file of its
+  own, and the page waits for it. Without the Fragment `<main>` itself does the waiting, and React 19.2
+  then sometimes compares it with its own first child (error 418) and draws the whole page again (react
+  issue 37584; fixed in 19.3, but Next brings its own React). Nothing fails, it is only slower and it shows.
 - **A visitor's browser may translate the page.** It swaps every piece of text for elements of its own,
   so words React changes in place would stop changing. A number that counts, and the logo ("Rams" are
   sheep), carry `translate="no"`.

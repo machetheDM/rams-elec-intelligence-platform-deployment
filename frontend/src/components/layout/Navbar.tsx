@@ -3,11 +3,12 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { type ComponentType, useEffect, useRef, useState } from "react";
 
 import CookieChoice from "@/components/consent/CookieChoice";
 import { EMAIL, EMAIL_HREF, PHONE_DISPLAY, PHONE_HREF } from "@/lib/company";
 import { SERVICE_GROUPS } from "@/lib/services";
+import { orWithout } from "@/lib/without";
 
 import Logo from "./Logo";
 import OpenNow from "./OpenNow";
@@ -27,7 +28,24 @@ import OpenNow from "./OpenNow";
  * The cookie question is drawn here because every public page has this header, the 404 page
  * included, and it should be the first thing a keyboard reaches.
  */
-const SearchDialog = dynamic(() => import("@/components/search/SearchDialog"), { ssr: false });
+const SearchDialog = dynamic(
+  () =>
+    orWithout<{ default: ComponentType<{ onClose: () => void }> }>(
+      () => import("@/components/search/SearchDialog"),
+      { default: QuestionsInstead },
+      [1_000],
+    ),
+  { ssr: false },
+);
+
+/** The search's own file did not arrive. The page of questions is the next best. */
+function QuestionsInstead({ onClose }: { onClose: () => void }) {
+  useEffect(() => {
+    onClose();
+    window.location.assign("/questions");
+  }, [onClose]);
+  return null;
+}
 
 const NAV_LINKS = [
   { href: "/gallery", label: "Work we do" },

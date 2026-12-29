@@ -991,6 +991,24 @@ missing. It was seen to pass, and to fail for each of three planted faults.
 - **The first contrast check of those words said 1.2 to 1.** It was reading the colour wrongly: the browser
   gave it as `oklab()`, and the check took the three numbers for red, green and blue. A number that bad on
   text one can plainly read is a fault in the measuring.
+- **One file that did not arrive turned the whole page black, phone number and all.** The chat's code is
+  fetched a moment after the page opens. When it was lost, React gave up on everything, and Next's own
+  error screen says "Application error" and nothing else. An optional extra had been given the power to
+  take down the page it decorates, on the kind of phone connection this company's customers have. It
+  went live with the chat on 28 December. Found by luck: a script of ours asked for `//privacy`, the page
+  came up black, and the question "what else does that?" led to blocking one file at a time. Now an optional part that does not
+  arrive is asked for again and then done without, a test refuses the old way of writing it, and
+  anything else that breaks shows a page with the phone number on it.
+- **`ramsatelec.co.za//services` was black too.** Two slashes are a common slip in a link. The host serves
+  the page, and Next takes `//services` for another website. One line now straightens the address first.
+- **The safety net itself drew a page twice.** With the new error page in place, about one load in twenty
+  of the privacy page (8 of 174, on one laptop) was drawn, thrown away and drawn again. The first suspect
+  was a small script added the same day, and the first count agreed: none in 56 loads without it. That
+  was luck. A note planted in React, at the place where it complains, gave the real answer: React had
+  reached `<main>`, had to wait for the error page's own file, and then compared `<main>` with its own
+  first child. It is a known fault (react issue 37584), fixed in React 19.3, and Next 15 brings its own
+  19.2. A Fragment with a key now does the waiting: none in 90 loads. At one in twenty, 56 clean loads in a
+  row happen about one time in fourteen, so that first count had proved very little.
 - **The site keeps working when a browser translates it**, which often breaks pages made with React, because
   the translator swaps every piece of text for elements of its own. Two things needed a mark: the slide
   counter, which would have stopped counting, and the logo, where "Rams" are sheep.

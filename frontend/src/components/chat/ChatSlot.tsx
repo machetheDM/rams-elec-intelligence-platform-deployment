@@ -1,6 +1,9 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import type { ComponentType } from "react";
+
+import { orWithout } from "@/lib/without";
 
 /**
  * Where the public layout mounts the chat widget.
@@ -22,7 +25,9 @@ import dynamic from "next/dynamic";
  */
 const ChatWidget =
   process.env.NEXT_PUBLIC_CHAT_ENABLED === "true"
-    ? dynamic(() => import("./ChatWidget"), { ssr: false })
+    ? dynamic(() => orWithout<{ default: ComponentType }>(() => import("./ChatWidget"), { default: () => null }), {
+        ssr: false,
+      })
     : null;
 
 export default function ChatSlot() {

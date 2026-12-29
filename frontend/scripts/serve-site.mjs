@@ -206,7 +206,10 @@ async function chat(req, res) {
 const server = createServer(async (req, res) => {
   let urlPath;
   try {
-    urlPath = decodeURIComponent(new URL(req.url ?? "/", "http://localhost").pathname);
+    // Written out, not new URL(req.url, base): that takes "//services" for another server's name.
+    // Cloudflare Pages reads it as "/services".
+    const { pathname } = new URL(`http://localhost${req.url ?? "/"}`);
+    urlPath = decodeURIComponent(pathname).replace(/^\/{2,}/, "/");
   } catch {
     res.writeHead(400).end("Bad request");
     return;
@@ -218,6 +221,13 @@ const server = createServer(async (req, res) => {
     } catch {
       res.destroy(); // the browser went away in the middle of its question
     }
+    return;
+  }
+
+  // Cloudflare Pages sends "/services/" and "/services.html" on to "/services".
+  const clean = urlPath.replace(/(?:\/+|\.html)$/, "");
+  if (clean && clean !== urlPath && (await isFile(`${inside(clean)}.html`))) {
+    res.writeHead(308, { Location: encodeURI(clean) }).end();
     return;
   }
 
