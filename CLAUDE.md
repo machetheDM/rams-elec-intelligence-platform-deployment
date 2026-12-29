@@ -404,7 +404,8 @@ and eval results in `docs/integration/website-chat.md`.
   keep its WCAG 2.2.2 controls: a Pause button, pause on hover and on focus, and no
   auto-advance under `prefers-reduced-motion`. It mounts photos as they come up (not all
   eleven at once), and renders every slide toggled by `i === active` — `WORK[active]` trips
-  detect-object-injection. On phones the caption sits under the photo; overlaid, it covered it.
+  detect-object-injection. On phones and tablets the caption sits under the photo; overlaid, it covered
+  it. On a computer it lies over the photo's foot, on a shade never lighter than 80% (`.slide-words`).
 - **Images in the static export go through `src/lib/image-loader.ts`**, a custom next/image
   loader (site build: `loader: "custom"`), not `unoptimized`. It asks Unsplash's CDN for each
   srcset width, so a phone downloads ~640px instead of the full image. Local files pass
@@ -465,6 +466,13 @@ and eval results in `docs/integration/website-chat.md`.
 
 **Rendered pictures and scroll scenes** (`tools/site-renders/`, `components/motion/`)
 - Every object on the public site is a 3D model of ours, rendered in Blender. `BRIEF.md` is the
+- **Phones from before 2022** (an iPhone below iOS 15.4, an old Android browser): no `.at()` on a piece
+  of text (Next adds it for lists only), a `vh` line before every `dvh` one, and a way out where
+  `<dialog>` is missing. The scroll scenes need `@media (scripting)`, so those phones get the
+  finished picture. This was imitated in Chrome; the site has never been opened in Safari.
+- **A visitor's browser may translate the page.** It swaps every piece of text for elements of its own,
+  so words React changes in place would stop changing. A number that counts, and the logo ("Rams" are
+  sheep), carry `translate="no"`.
   modelling brief, `objects/*.py` one model each, `shoot.py` renders (it queues: one at a time),
   `publish.py` writes `public/art/*.webp`, `content/art-sizes.json` and `content/builds/*.json`.
   Never edit those by hand; change the model and publish again. Blender is not in the repo: set

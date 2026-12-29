@@ -228,7 +228,7 @@ export default function Navbar() {
               <summary className="flex h-11 items-center rounded-xl px-4 text-body font-semibold">Menu</summary>
               <nav
                 aria-label="Main"
-                className="menu-panel field-dark absolute inset-x-0 top-full max-h-[calc(100dvh-68px)] overflow-y-auto overscroll-contain border-t border-line"
+                className="menu-panel field-dark absolute inset-x-0 top-full menu-tall overflow-y-auto overscroll-contain border-t border-line"
               >
                 <ul className="wrap pb-8 pt-1">
                   <li className="border-b border-line">

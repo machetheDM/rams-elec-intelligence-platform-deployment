@@ -46,7 +46,8 @@ export default function Logo({
       />
 
       {showText && (
-        <span className="font-display text-lg font-bold tracking-tight text-white">
+        // Not to be translated: a browser's translator makes sheep of "Rams".
+        <span translate="no" className="font-display text-lg font-bold tracking-tight text-white">
           Rams <span className="text-brand-500">@Elec</span>
         </span>
       )}

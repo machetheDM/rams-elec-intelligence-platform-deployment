@@ -33,9 +33,9 @@ export function stem(word: string): string {
   );
   if (suffix && !(suffix === "s" && word.endsWith("ss"))) {
     out = word.slice(0, -suffix.length);
-    const last = out.at(-1) ?? "";
+    const last = out.slice(-1);
     // tripping -> tripp -> trip
-    if (out.length > 3 && last === out.at(-2) && !"lsz".includes(last)) out = out.slice(0, -1);
+    if (out.length > 3 && last === out.slice(-2, -1) && !"lsz".includes(last)) out = out.slice(0, -1);
   }
   return out.endsWith("e") && out.length > 4 ? out.slice(0, -1) : out;
 }

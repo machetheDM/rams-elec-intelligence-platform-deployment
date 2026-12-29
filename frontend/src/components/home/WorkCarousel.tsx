@@ -96,9 +96,9 @@ export default function WorkCarousel() {
             if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocused(false);
           }}
         >
-          {/* Phones: photo, then caption and controls underneath on a solid
-              panel — overlaid on a 343x258 photo they covered nearly all of it.
-              Wider screens: caption and controls overlay the photo's foot. */}
+          {/* Phones and tablets: photo, then caption and controls underneath on a
+              solid panel — overlaid on a small photo they covered nearly all of it.
+              Computers: caption and controls overlay the photo's foot. */}
           <div className="field-dark surface relative overflow-hidden !rounded-3xl">
             <div className="relative aspect-[4/3] sm:aspect-[16/9] lg:aspect-[21/9]">
               {WORK.map((item, i) => {
@@ -128,7 +128,7 @@ export default function WorkCarousel() {
               })}
             </div>
 
-            <div className="sm:absolute sm:inset-x-0 sm:bottom-0 sm:bg-gradient-to-t sm:from-industrial-950 sm:via-industrial-950/[0.92] sm:via-75% sm:to-transparent sm:pt-24">
+            <div className="slide-words lg:absolute lg:inset-x-0 lg:bottom-0">
               {/* Every caption is rendered; only the active one is shown.
                   Same reason as the slides: no WORK[active] lookup. They share one grid
                   cell, as tall as the longest: on a phone the page below used to move
@@ -137,7 +137,7 @@ export default function WorkCarousel() {
                 {WORK.map((item, i) => (
                   <div
                     key={item.title}
-                    className={`col-start-1 row-start-1 px-5 pt-5 sm:self-end sm:px-8 sm:pt-0 ${i === active ? "" : "invisible"}`}
+                    className={`col-start-1 row-start-1 px-5 pt-5 sm:px-8 lg:self-end lg:pt-2 ${i === active ? "" : "invisible"}`}
                   >
                     {/* Not when it would only repeat the title. */}
                     {item.kind !== item.title && (
@@ -154,7 +154,8 @@ export default function WorkCarousel() {
               </div>
 
               <div className="flex items-center justify-between gap-3 px-5 pb-5 pt-4 sm:px-8 sm:pb-6">
-                <p className="text-small tabular-nums text-soft sm:hidden" aria-hidden="true">
+                {/* A browser's translator would replace this text, and it would stop counting. */}
+                <p translate="no" className="text-small tabular-nums text-soft sm:hidden" aria-hidden="true">
                   {active + 1} / {count}
                 </p>
                 <div className="hidden items-center sm:flex">

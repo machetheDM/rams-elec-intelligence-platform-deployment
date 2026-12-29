@@ -25,7 +25,9 @@ export default function SearchDialog({ onClose }: { onClose: () => void }) {
 
   useEffect(() => {
     const el = dialog.current;
-    if (el && !el.open) el.showModal();
+    // A phone from before 2022 has no window to open. The page of questions is the next best.
+    if (el && !el.showModal) window.location.assign("/questions");
+    else if (el && !el.open) el.showModal();
   }, []);
 
   const follow = (event: React.MouseEvent, href: string) => {
