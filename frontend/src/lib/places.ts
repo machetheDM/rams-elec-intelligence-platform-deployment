@@ -73,7 +73,7 @@ export function find(text: string): Place | null {
   const exact = TABLE.get(typed) ?? TABLE.get(typed.replaceAll(" ", ""));
   if (exact || typed.length < 6) return exact ?? null;
   const near = LIST.filter(
-    ([k]) => k.at(0) === typed.at(0) && k.length >= 6 && distance(typed, k) <= (typed.length >= 10 ? 2 : 1),
+    ([k]) => k[0] === typed[0] && k.length >= 6 && distance(typed, k) <= (typed.length >= 10 ? 2 : 1),
   );
   // Two different answers a slip away are a guess, not an answer.
   return new Set(near.map(([, p]) => p.verdict)).size === 1 ? near[0][1] : null;
