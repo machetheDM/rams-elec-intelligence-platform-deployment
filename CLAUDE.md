@@ -318,7 +318,7 @@ and eval results in `docs/integration/website-chat.md`.
   `services/chatbot/`; `build_browser_chat.py` exports them to `frontend/src/content/chat.json`. The
   steps between them are in Python **and** TypeScript. After a change to either, or to the site's
   facts, run `build_knowledge.py`, then `build_browser_chat.py`, then `npm test` in `frontend/`:
-  it wants the service's answer word for word to 367 questions. Change a step in both places.
+  it wants the service's answer word for word to 369 questions. Change a step in both places.
 - Patterns must work in a 2020 phone's browser: no look-behind, no named groups. The exporter refuses
   them. Both copies turn a message into plain keyboard letters first (`plain_letters`), because
   Python and JavaScript disagree on what a letter is and an accent could hide a word from a rule.
@@ -361,9 +361,9 @@ and eval results in `docs/integration/website-chat.md`.
   ids — **never visitor text** (POPIA; tested). Bump `PROMPT_VERSION` with any prompt change.
 - Retrieval is BM25, not FAISS, on purpose: the FAISS index was **never built** in this repo,
   so the old service always ran with retrieval off. 46 chunks do not need embeddings.
-- **The eval (197 cases, `eval/eval_set.json`, run as `test_eval.py`) uses a scripted model.**
+- **The eval (199 cases, `eval/eval_set.json`, run as `test_eval.py`) uses a scripted model.**
   It proves the code around the model, not the model. `eval/run_eval.py --live` needs the
-  owner's Groq key and has not been run. Do not report 197/197 as
+  owner's Groq key and has not been run. Do not report 199/199 as
   accuracy of any kind; the held-out table in the contract doc is the honest figure.
 - `npm ci` in `frontend/` installs to the **repo-root** `node_modules` (npm workspace), so an
   empty `frontend/node_modules` is normal.

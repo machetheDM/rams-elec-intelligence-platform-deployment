@@ -381,7 +381,7 @@
    "reason": null
   },
   {
-   "rule": "(?:^(?=.*\\b(certificat\\w*|compliance)\\b).*\\b(sell\\w*|sold|sale|buy|buying|bought|transfer\\w*|(new|change of|changed) owner\\w*|expir\\w*|validity|(still|how long|valid)\\b.{0,30}\\b(valid|good|for|last))\\b)",
+   "rule": "(?:^(?=.*\\b(certificat\\w*|compliance)\\b).*\\b(sell\\w*|sold|sale|buy|buying|bought|transfer\\w*|(new|change of|changed) owner\\w*|expir\\w*|validity|(still|how long|valid)\\b.{0,30}\\b(valid|good|for|last))\\b)|(?:^(?=.*\\b(sell(s|ing)?|sold|sale|buy(s|ing)?|bought|transfer\\w*)\\b( \\w+){0,2} (house|home|property|flat|apartment|townhouse|farm)s?\\b).*(\\b(what|which) (papers?|paperwork|documents?)\\b|\\bdo (i|we) need an? (electrician|inspection|test)\\b|\\bwhat (do|does|did|must|should|will|would|is|are) ((i|we|the (seller|buyer|owner)) )?(need(ed)?|required?|have|get)( to (have|get|do|show))?( from (you|u|an? electrician))?( (to|when|while|before|if|for)\\b.*\\b(sell(s|ing)?|sold|sale|buy(s|ing)?|bought|transfer\\w*)\\b.*)?[?!. ]*$))",
    "text": "A valid certificate of compliance has to be handed over before the property changes hands, and the law does not accept one that is more than two years old. For a written quote, use the enquiry form at /inquire or phone +27 71 101 8493.",
    "sources": [
     "question.i-am-selling-my-property-do-i-need-a-cer"

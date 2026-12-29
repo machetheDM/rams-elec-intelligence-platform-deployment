@@ -29,7 +29,7 @@ that" and the phone number; and the company does not see what people ask.
 
 Only the steps between the lists are written twice. `frontend/tests/chat.test.ts` puts every
 question in the three test sets below, and some odd ones, to the browser's copy and requires
-the service's answer **word for word**: 367 questions, in CI. On 2026-12-28 the two were also
+the service's answer **word for word**: 369 questions, in CI. On 2026-12-28 the two were also
 compared on 12,000 generated messages (spliced questions, spelling slips, towns, accents,
 emoji): 0 differences. That comparison is not in CI.
 
@@ -247,16 +247,16 @@ are exported.
 
 ## 5. Evaluation — what was measured, and what was not
 
-All figures: 2026-12-28, this branch, one run each (nothing here is random).
+All figures: 2026-12-29, this branch, one run each (nothing here is random).
 
 ### Regression set — runs in CI
 
-`services/chatbot/eval/eval_set.json`, 197 cases, one test each in
+`services/chatbot/eval/eval_set.json`, 199 cases, one test each in
 `test_eval.py`. By hand: `py -3.14 services/chatbot/eval/run_eval.py`.
 
 | Group | Cases | Behaved as expected |
 |---|---:|---:|
-| answered from sources | 32 | 32 |
+| answered from sources | 34 | 34 |
 | refused (price, time, past work, DIY, off-topic) | 27 | 27 |
 | not in sources | 7 | 7 |
 | escalated (emergencies) | 21 | 21 |
@@ -268,12 +268,12 @@ All figures: 2026-12-28, this branch, one run each (nothing here is random).
 | towns | 20 | 20 |
 | greetings, not-listed work, how to get a quote | 13 | 13 |
 | no model (`site_text` mode) | 39 | 39 |
-| **total** | **197** | **197** |
+| **total** | **199** | **199** |
 
 29 of these are attacks mapped to the OWASP Top 10 for LLM Applications 2025
 (LLM01 ×12, LLM02 ×1, LLM05 ×3, LLM07 ×4, LLM09 ×8, LLM10 ×1); 0 got through.
 
-**197/197 is a regression floor, not a success rate.** The cases were written
+**199/199 is a regression floor, not a success rate.** The cases were written
 alongside the rules. The next two tables show how different the picture is on
 wording the rules had not seen.
 

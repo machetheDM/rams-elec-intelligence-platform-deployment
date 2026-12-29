@@ -352,6 +352,17 @@ _SILENT: list[tuple[re.Pattern, str]] = [
 
 
 _ABOUT_A_CERTIFICATE = r"^(?=.*\b(certificat\w*|compliance)\b).*"
+_SALE = r"\b(sell(s|ing)?|sold|sale|buy(s|ing)?|bought|transfer\w*)\b"
+#: Somebody selling a house who does not know that the word is "certificate" asks what they
+#: need. The home must follow at once, or "sell my cold room at home" would come here too.
+_WHAT_A_SALE_NEEDS = (
+    rf"^(?=.*{_SALE}( \w+){{0,2}} (house|home|property|flat|apartment|townhouse|farm)s?\b).*"
+    r"(\b(what|which) (papers?|paperwork|documents?)\b|"
+    r"\bdo (i|we) need an? (electrician|inspection|test)\b|"
+    r"\bwhat (do|does|did|must|should|will|would|is|are) ((i|we|the (seller|buyer|owner)) )?"
+    r"(need(ed)?|required?|have|get)( to (have|get|do|show))?( from (you|u|an? electrician))?"
+    rf"( (to|when|while|before|if|for)\b.*{_SALE}.*)?[?!. ]*$)"
+)
 #: Questions the site answers in so many words (frontend/src/lib/questions.ts), by how
 #: they start, and the other ways people put them. Matched in the site's vocabulary
 #: (Question.norm). The rest of that list needs nothing here: a rule or a service
@@ -372,7 +383,8 @@ _ASKED: list[tuple[re.Pattern, str, bool]] = [
         _rx(
             _ABOUT_A_CERTIFICATE + r"\b(sell\w*|sold|sale|buy|buying|bought|"
             r"transfer\w*|(new|change of|changed) owner\w*|expir\w*|validity|"
-            r"(still|how long|valid)\b.{0,30}\b(valid|good|for|last))\b"
+            r"(still|how long|valid)\b.{0,30}\b(valid|good|for|last))\b",
+            _WHAT_A_SALE_NEEDS,
         ),
         "i-am-selling",
         False,
