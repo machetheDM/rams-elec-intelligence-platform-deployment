@@ -1,9 +1,12 @@
 /**
  * Every photograph on the public site — one registry.
  *
- * TO USE THE COMPANY'S OWN PHOTOS: drop them in frontend/public/work/, change
- * `src` below to "/work/<file>.jpg", write the alt text by looking at the photo,
- * and set `representative: false`. Nothing else in the site needs to change.
+ * TO USE THE COMPANY'S OWN PHOTOS: name each file after the entry it replaces
+ * ("cold-stock.jpg"), put them in one folder, and run
+ *     py -3.14 tools/site-photos/publish.py FOLDER
+ * Then write the alt text by looking at the photo and set `representative: false`.
+ * Nothing else in the site needs to change. The tool also takes out the place and
+ * time a phone writes into a photo: at a job, that place is a customer's address.
  * Real photos of real jobs are what convince customers; these stock images are
  * a stand-in until those exist.
  *
@@ -24,72 +27,78 @@
  * Preference was for equipment and hands rather than faces: a stock face
  * implies "this is our technician", which it is not.
  *
- * Unsplash License: free for commercial use, no attribution required. The
- * production CSP allows img-src https://images.unsplash.com.
+ * Unsplash License: free to copy, change and use, for business too, and no
+ * attribution is required. The number after each is its Unsplash ID.
+ *
+ * COPIES, NOT LINKS (2026-12-29). Until then the visitor's browser fetched these
+ * from Unsplash, which so learned the internet address of everybody who opened
+ * the site. Now the site has its own copies, /privacy says that opening a page
+ * contacts no other company, and the build fails if a page does.
  */
 
 export interface Photo {
+  /** The widest copy. lib/image-loader.ts picks a narrower one beside it for a smaller screen. */
   src: string;
   alt: string;
   /** True for stock images. The site discloses this wherever photos appear. */
   representative: boolean;
 }
 
-const unsplash = (id: string) => `https://images.unsplash.com/${id}`;
+const photo = (name: string) => `/photos/${name}-1920.webp`;
 
 export const PHOTOS = {
   distributionBoard: {
-    src: unsplash("photo-1544724569-5f546fd6f2b5"),
+    src: photo("distribution-board"), // photo-1544724569-5f546fd6f2b5
     alt: "Distribution board with circuit breakers and coloured wiring",
     representative: true,
   },
   panelTesting: {
-    src: unsplash("photo-1758101755915-462eddc23f57"),
+    src: photo("panel-testing"), // photo-1758101755915-462eddc23f57
     alt: "Gloved hand testing an electrical panel with a probe",
     representative: true,
   },
   clampMeter: {
-    src: unsplash("photo-1553873002-785d775854c9"),
+    src: photo("clamp-meter"), // photo-1553873002-785d775854c9
     alt: "Clamp meter and an electrician's tools",
     representative: true,
   },
   controlPanel: {
-    src: unsplash("photo-1780034766312-73825064806c"),
+    src: photo("control-panel"), // photo-1780034766312-73825064806c
     alt: "Open industrial electrical control panel",
     representative: true,
   },
   unitServicing: {
-    src: unsplash("photo-1792799888905-8696bd32a11a"),
+    src: photo("unit-servicing"), // photo-1792799888905-8696bd32a11a
     alt: "Technician servicing an outdoor unit with a pressure gauge",
     representative: true,
   },
   coldStock: {
-    src: unsplash("photo-1741739813128-cb658a9a0f9a"),
+    src: photo("cold-stock"), // photo-1741739813128-cb658a9a0f9a
     alt: "Frozen stock stacked in metal crates in cold storage",
     representative: true,
   },
   acUnits: {
-    src: unsplash("photo-1776860150250-757406c52438"),
+    src: photo("ac-units"), // photo-1776860150250-757406c52438
     alt: "Air conditioning units mounted on a white wall",
     representative: true,
   },
   acFacade: {
-    src: unsplash("photo-1545649311-24d0ac00ae82"),
+    src: photo("ac-facade"), // photo-1545649311-24d0ac00ae82
     alt: "Air conditioning units on the outside of a building",
     representative: true,
   },
   generatorInverters: {
-    src: unsplash("photo-1780445392484-38a4852a1fd8"),
+    src: photo("generator-inverters"), // photo-1780445392484-38a4852a1fd8
     alt: "Generator next to wall-mounted power inverters",
     representative: true,
   },
   industrialGenerator: {
-    src: unsplash("photo-1759692071712-adc78a8516c8"),
+    src: photo("industrial-generator"), // photo-1759692071712-adc78a8516c8
     alt: "Industrial generator with an open electrical panel",
     representative: true,
   },
   wireWork: {
-    src: unsplash("photo-1682345262055-8f95f3c513ea"),
+    src: photo("wire-work"), // photo-1682345262055-8f95f3c513ea
     alt: "Gloved hands holding electrical wire",
     representative: true,
   },

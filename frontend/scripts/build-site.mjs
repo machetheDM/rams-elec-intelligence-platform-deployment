@@ -178,6 +178,24 @@ for (const [page, html] of pages) {
       failed = true;
     }
   }
+  for (const [tag] of html.matchAll(/<(?:img|script|link|iframe|source|video|audio)\b[^>]*>/gi)) {
+    // Every size of a picture has to be there: a missing one shows only on the screens that ask for it.
+    const sizes = [...tag.matchAll(/\s(?:image)?srcset="([^"]*)"/gi)]
+      .flatMap(([, set]) => set.split(","))
+      .map((size) => size.trim().split(" ")[0]);
+    links += sizes.length;
+    for (const size of sizes.filter((one) => one.startsWith("/") && !exists.has(one.slice(1)))) {
+      console.error(`  FAIL  ${page} shows ${size}, which is not in the export`);
+      failed = true;
+    }
+    // /privacy says that opening a page contacts no other company. These two only name an address.
+    if (/\srel="(?:canonical|alternate)"/i.test(tag)) continue;
+    const loads = [...tag.matchAll(/\s(?:src|href)="([^"]*)"/gi)].map(([, address]) => address);
+    for (const address of [...loads, ...sizes].filter((one) => one.startsWith("http") || one.startsWith("//"))) {
+      console.error(`  FAIL  ${page} loads ${address} from another server, and /privacy says it does not`);
+      failed = true;
+    }
+  }
 }
 
 if (failed) {

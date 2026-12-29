@@ -951,3 +951,46 @@ not finished?
   town was kept anew on every visit, so its 30 days never ended, while the privacy page said they
   did. A button that shows "Call us" was announced as "Phone Rams @Elec on…", so somebody who speaks
   to their phone could not press it by its name. `/questions#%` broke the page. Each has a test now.
+
+---
+
+## 2026-12-29 — Opening a page contacts nobody else
+
+The photographs were links to Unsplash. So Unsplash saw the internet address of everybody who opened a
+page with a photograph on it, and the new privacy page had to say so.
+
+**Decision: our own copies, made by a tool and never by hand.**
+
+| Option | Why not, or why |
+|---|---|
+| Keep the links and say so in the privacy page | Honest, and still a stranger looking on for no gain to the visitor |
+| An image service at the web host | Another thing to set up, for eleven pictures that do not change |
+| **Copies in this repository, in six widths** | chosen: 66 files, 4.6 MB, and a screen fetches only the size it needs |
+
+The tool (`tools/site-photos/publish.py`) matters more than the copies. A phone writes the place into
+every photo, and at a job that place is a customer's address. The company's own photos will come from
+phones. The tool keeps the picture and nothing else; tried with a made-up phone photo that carried a
+place, the copies carried none.
+
+The build now fails if a page would load anything from another company, or if a size of a picture is
+missing. It was seen to pass, and to fail for each of three planted faults.
+
+### What checking turned up
+
+- **Five things did not work on phones from before 2022.** The end of the menu could not be reached, the
+  search broke the page, a misspelt town got no answer, the chat said "I can't answer right now", and its
+  panel opened above the top of the screen. The reasons were three: `.at()` on a piece of text, heights in
+  `dvh`, and `<dialog>`. They were found by taking those away from Chrome, in scripts and in styles.
+  Nobody had complained, and nobody would have: such a visitor leaves. This was an imitation. The site has
+  still not been opened in Safari or on an older phone.
+- **The chat could not tell a person selling a house what they need.** It knew the answer if they said
+  "certificate", which is the word they were asking for. Eleven ways of asking now get it. Ten questions
+  that only look alike keep the answers they had.
+- **The dark band under the slideshow's words covered half of each photo**, and most of it on a tablet. It is
+  now a shade that eases out, and on a tablet the words stand under the photo.
+- **The first contrast check of those words said 1.2 to 1.** It was reading the colour wrongly: the browser
+  gave it as `oklab()`, and the check took the three numbers for red, green and blue. A number that bad on
+  text one can plainly read is a fault in the measuring.
+- **The site keeps working when a browser translates it**, which often breaks pages made with React, because
+  the translator swaps every piece of text for elements of its own. Two things needed a mark: the slide
+  counter, which would have stopped counting, and the logo, where "Rams" are sheep.

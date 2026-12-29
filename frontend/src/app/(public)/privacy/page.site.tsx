@@ -130,20 +130,14 @@ const PARTS: Part[] = [
     ),
   },
   {
-    id: "others",
-    title: "Other companies that help show this site",
+    id: "host",
+    title: "The company that delivers this site",
     body: (
-      <>
-        <p>
-          <strong>Cloudflare</strong> delivers the site and protects it from attacks. Like any host,
-          it sees the internet address of whoever visits.
-        </p>
-        <p>
-          <strong>Unsplash</strong> supplies the photographs. Your browser fetches them from
-          Unsplash, so Unsplash sees your internet address too. It is not told your name or which
-          page you are on beyond this site’s address.
-        </p>
-      </>
+      <p>
+        <strong>Cloudflare</strong> delivers the site and protects it from attacks. Like any host, it
+        sees the internet address of whoever visits. Everything on the pages, the photographs too,
+        comes from this site itself, so opening a page contacts no other company.
+      </p>
     ),
   },
   {
@@ -187,7 +181,7 @@ export default function PrivacyPage() {
       title="Privacy and cookies"
       intro="What happens to the details you give us, and what this site keeps on your phone or computer."
       trail={[{ name: "Privacy and cookies", href: "/privacy" }]}
-      updated="28 December 2026"
+      updated="29 December 2026"
       parts={PARTS}
     />
   );

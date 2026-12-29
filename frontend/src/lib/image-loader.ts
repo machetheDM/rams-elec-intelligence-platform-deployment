@@ -1,36 +1,19 @@
+import widths from "@/content/photo-widths.json";
+
 /**
  * next/image loader for the PUBLIC static export.
  *
- * A static export has no image optimiser, so the site build previously set
- * `images.unoptimized`, which serves every image at its original size — a
- * phone on mobile data would download the same 1600px photo as a desktop.
+ * A static export has no image optimiser, so every photograph was made in a few
+ * widths beforehand (tools/site-photos/publish.py). For each width next/image asks
+ * for, this answers with the smallest copy that fills it, so a phone on mobile
+ * data does not download the picture of a desktop. The same list of widths is in
+ * next.config.ts, so the two agree.
  *
- * Unsplash's CDN (imgix) resizes on request, so this loader asks it for the
- * width next/image wants for each srcset entry, in a modern format. The browser
- * then picks the smallest that fits. That is what keeps photographs compatible
- * with the LCP target.
- *
- * Local files (the logo, and the company's own photos once they are added under
- * public/work/) are returned unchanged: there is nothing to resize them at
- * request time. Components rendering local files pass `unoptimized` so Next
- * does not warn that the loader ignores the width.
+ * Other local files (the logo, the drawings) come back unchanged. Components
+ * rendering those pass `unoptimized`, or Next warns that the width is ignored.
  */
-export default function imageLoader({
-  src,
-  width,
-  quality,
-}: {
-  src: string;
-  width: number;
-  quality?: number;
-}): string {
-  if (src.startsWith("https://images.unsplash.com/")) {
-    const url = new URL(src);
-    url.searchParams.set("w", String(width));
-    url.searchParams.set("q", String(quality ?? 60));
-    url.searchParams.set("auto", "format");
-    url.searchParams.set("fit", "crop");
-    return url.toString();
-  }
-  return src;
+export default function imageLoader({ src, width }: { src: string; width: number }): string {
+  const photo = /^(\/photos\/.+)-\d+\.webp$/.exec(src);
+  if (!photo) return src;
+  return `${photo[1]}-${widths.find((w) => w >= width) ?? Math.max(...widths)}.webp`;
 }

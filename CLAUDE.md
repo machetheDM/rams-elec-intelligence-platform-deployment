@@ -193,8 +193,9 @@ default — a Lambda in one region reading SSM in another fails at cold start.
   different `pageExtensions`, and a shared cache produces manifest errors. `rm -rf .next`.
 - **Live since 2026-12-28 on Cloudflare Pages** (free; project `ramsatelec`), at `ramsatelec.co.za`
   and `www`. Deploys are by hand: `build:site`, zip `out/`, upload. `public/_headers` sends the
-  CSP and the other headers there: a copy of contract section 3, so change that first. DNS is in
-  Cloudflare, not at the HostAfrica registrar. Never touch the `api` tunnel or the mail records.
+  CSP and the other headers there. It may allow nothing that contract section 3 does not list (add
+  it there first); stricter is fine, and it leaves out Unsplash. DNS is in Cloudflare, not at the
+  HostAfrica registrar. Never touch the `api` tunnel or the mail records.
 - The site build has **no `headers()`**, deliberately: Next only *warns* under export, so
   leaving it would ship a site with no CSP while the config still listed one. The server sends
   them (contract section 3).
@@ -386,8 +387,15 @@ and eval results in `docs/integration/website-chat.md`.
 
 **Photos — `src/lib/photos.ts` is the only source**
 - Every photo on the public site is registered there with `src`, `alt` and `representative`.
-  To use the company's own photos: put them in `public/work/`, change `src`, write the alt by
-  looking at each one, set `representative: false`. Nothing else changes.
+  To use the company's own photos: name each file after the entry it replaces, run
+  `py -3.14 tools/site-photos/publish.py FOLDER`, write the alt by looking at each one, set
+  `representative: false`. Nothing else changes.
+- **Never copy a photo into `public/` by hand.** A phone writes the place into it, and at a job that
+  place is a customer's address. The tool keeps only the picture, cuts it to 4:3 and makes one copy
+  for each width in `content/photo-widths.json` (which `next.config.ts` and the loader read too).
+- **Nothing on a page comes from another company's server.** The photos were links to Unsplash until
+  29 December 2026, so Unsplash saw every visitor's internet address. `/privacy` says that opening a
+  page contacts no other company: `build:site` fails if one does, and the CSP allows our own only.
 - The current set are **representative stock**: found through Unsplash search with the **free
   licence filter** (no Unsplash+, which is paid; no iStock, which Unsplash mixes into results),
   and **every one viewed by eye on a contact sheet** before use. Rejected on sight: a
@@ -407,9 +415,9 @@ and eval results in `docs/integration/website-chat.md`.
   detect-object-injection. On phones and tablets the caption sits under the photo; overlaid, it covered
   it. On a computer it lies over the photo's foot, on a shade never lighter than 80% (`.slide-words`).
 - **Images in the static export go through `src/lib/image-loader.ts`**, a custom next/image
-  loader (site build: `loader: "custom"`), not `unoptimized`. It asks Unsplash's CDN for each
-  srcset width, so a phone downloads ~640px instead of the full image. Local files pass
-  through unchanged — give those `<Image>`s `unoptimized` (as `Logo` does) or Next warns.
+  loader (site build: `loader: "custom"`), not `unoptimized`. It answers each width
+  with the smallest copy that fills it, so a phone does not download a desktop's photo. Other local
+  files pass through unchanged — give those `<Image>`s `unoptimized` (as `Logo` does) or Next warns.
 - **Never write alt text for an image you have not looked at.** It happened once here and was
   reverted; the original alt text turned out to be stale anyway.
 - `services.ts` `howItRuns` steps and the "you see the quote before any work starts" line in
@@ -458,6 +466,13 @@ and eval results in `docs/integration/website-chat.md`.
   Next replaces the whole `openGraph` object per page, so each page sends a complete one.
 - **Running text is as wide as so many `rem`, never `ch`** (headings may use `ch`). `ch` is measured in
   the font, so the lines re-wrap when the web font arrives. It has been got wrong twice.
+- **Phones from before 2022** (an iPhone below iOS 15.4, an old Android browser): no `.at()` on a piece
+  of text (Next adds it for lists only), a `vh` line before every `dvh` one, and a way out where
+  `<dialog>` is missing. The scroll scenes need `@media (scripting)`, so those phones get the
+  finished picture. This was imitated in Chrome; the site has never been opened in Safari.
+- **A visitor's browser may translate the page.** It swaps every piece of text for elements of its own,
+  so words React changes in place would stop changing. A number that counts, and the logo ("Rams" are
+  sheep), carry `translate="no"`.
 - **Nothing may move once drawn.** Three faults of this kind were found by measuring with a cold
   cache, not by eye: a paragraph width in `ch` (another size in the stand-in font, so one line more
   until the web font came: use `rem` in the opening), an image with both width and height on `auto`
@@ -466,13 +481,6 @@ and eval results in `docs/integration/website-chat.md`.
 
 **Rendered pictures and scroll scenes** (`tools/site-renders/`, `components/motion/`)
 - Every object on the public site is a 3D model of ours, rendered in Blender. `BRIEF.md` is the
-- **Phones from before 2022** (an iPhone below iOS 15.4, an old Android browser): no `.at()` on a piece
-  of text (Next adds it for lists only), a `vh` line before every `dvh` one, and a way out where
-  `<dialog>` is missing. The scroll scenes need `@media (scripting)`, so those phones get the
-  finished picture. This was imitated in Chrome; the site has never been opened in Safari.
-- **A visitor's browser may translate the page.** It swaps every piece of text for elements of its own,
-  so words React changes in place would stop changing. A number that counts, and the logo ("Rams" are
-  sheep), carry `translate="no"`.
   modelling brief, `objects/*.py` one model each, `shoot.py` renders (it queues: one at a time),
   `publish.py` writes `public/art/*.webp`, `content/art-sizes.json` and `content/builds/*.json`.
   Never edit those by hand; change the model and publish again. Blender is not in the repo: set
@@ -671,7 +679,6 @@ Terraform validation fix, and all frontend pages. Zero open PRs.
 - Services page enhanced with full-bleed hero image header, 3 featured capability cards, process
   section, and emergency CTA.
 - Navbar updated: Gallery + Contact links, Login link (desktop + mobile), preserved phone CTA.
-- `next.config.ts` adds `images.remotePatterns` for `images.unsplash.com`.
 - `auth.config.ts` now imports the shared `prisma` singleton from `@/lib/db` instead of creating
   its own `PrismaClient()` — fixes the Prisma `.env` auto-loading bug where auth hit the wrong DB.
 
@@ -757,7 +764,7 @@ throughout, which is why it went unnoticed.
 - **Two coexisting SSM path schemes** in `terraform/aws/main.tf` — needs its own change.
 - **`docs/benchmarks/bedrock-vs-groq.md` does not exist yet** — needs real Bedrock credentials.
 - **Dependabot security updates are disabled** — enable in Settings → Code security.
-- **Gallery images are Unsplash stock** — replace with actual Rams @Elec project photos when available.
+- **All 11 photos are stock** — replace with the company's own when available (see Photos above).
 - **`packages/db/.env`** still points to port 5433 (another project). Local dev must set
   `DATABASE_URL=postgresql://postgres:postgres@localhost:5432/rams_elec` in shell environment.
 - **`docker-compose.yml`** image changed to `postgres:16-alpine` to match existing volume data.

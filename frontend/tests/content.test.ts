@@ -1,8 +1,12 @@
 import assert from "node:assert/strict";
+import { readdirSync } from "node:fs";
 import { test } from "node:test";
 
+import widths from "@/content/photo-widths.json";
 import { ADDRESS_LINES, HOURS_LINES } from "@/lib/company";
 import { CUSTOMERS } from "@/lib/customers";
+import imageLoader from "@/lib/image-loader";
+import { PHOTOS } from "@/lib/photos";
 import { QUESTIONS } from "@/lib/questions";
 import { business, questionsSchema } from "@/lib/schema";
 import { search } from "@/lib/search";
@@ -25,6 +29,20 @@ test("questions: no price, no arrival time, no guarantee", () => {
 
 test("customers: every need points to a service that exists", () => {
   for (const c of CUSTOMERS) for (const n of c.needs) assert.ok(services.has(n.service), `${c.id}: ${n.what}`);
+});
+
+test("photos: every copy of every photo is there, and no others", () => {
+  const wanted = Object.values(PHOTOS).flatMap(({ src }) => widths.map((width) => imageLoader({ src, width })));
+  assert.deepEqual(readdirSync("public/photos").map((name) => `/photos/${name}`).sort(), wanted.sort());
+  for (const { src } of Object.values(PHOTOS)) assert.ok(wanted.includes(src), src);
+});
+
+test("photos: a screen gets the smallest copy that fills it", () => {
+  const { src } = PHOTOS.coldStock;
+  assert.equal(imageLoader({ src, width: 390 }), "/photos/cold-stock-640.webp");
+  assert.equal(imageLoader({ src, width: 1200 }), "/photos/cold-stock-1200.webp");
+  assert.equal(imageLoader({ src, width: 3840 }), "/photos/cold-stock-1920.webp");
+  assert.equal(imageLoader({ src: "/brand/re-logo.svg", width: 640 }), "/brand/re-logo.svg");
 });
 
 test("search engines are told what the page says, and nothing more", () => {

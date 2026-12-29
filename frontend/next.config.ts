@@ -1,5 +1,7 @@
 import type { NextConfig } from "next";
 
+import photoWidths from "./src/content/photo-widths.json";
+
 // =============================================================================
 // Content Security Policy (CSP)
 // =============================================================================
@@ -130,11 +132,13 @@ const nextConfig: NextConfig = isSiteBuild
       pageExtensions: ["site.tsx", "site.ts"],
       images: {
         // An export has no image optimiser. Rather than `unoptimized` (every
-        // image at full size), a custom loader asks Unsplash's CDN for each
-        // srcset width, so a phone downloads a phone-sized photo. Local files
-        // pass through unchanged. See src/lib/image-loader.ts.
+        // image at full size), the photos were made in these widths beforehand
+        // and a loader picks one, so a phone downloads a phone-sized photo.
+        // Other local files pass through unchanged. See src/lib/image-loader.ts.
         loader: "custom",
         loaderFile: "./src/lib/image-loader.ts",
+        deviceSizes: photoWidths,
+        imageSizes: [],
       },
       // NO headers() here, deliberately.
       //
@@ -151,14 +155,6 @@ const nextConfig: NextConfig = isSiteBuild
       env,
       // Both sets: the private app still serves the public pages.
       pageExtensions: ["tsx", "ts", "jsx", "js", "site.tsx", "site.ts"],
-      images: {
-        remotePatterns: [
-          {
-            protocol: "https",
-            hostname: "images.unsplash.com",
-          },
-        ],
-      },
       // Apply security headers to ALL routes
       async headers() {
         return [

@@ -61,7 +61,7 @@ Each of these needs a fact only the company can give. None was made up.
 | Offers, prices and financing | A price list |
 | Social media and WhatsApp | The company's own accounts and number |
 | Careers and news | Somebody to keep them up to date. An old "latest news" looks worse than none |
-| Other languages | A translator. A chat or a page in poor Sepedi or Xitsonga is worse than English |
+| Other languages | A translator. A chat or a page in poor Sepedi or Xitsonga is worse than English. A visitor's own browser can still translate the site, and the site keeps working when it does |
 | Tracking and advertising cookies | Nothing. We left them out on purpose, so the cookie card can be short and true |
 
 ## Decisions worth explaining
@@ -84,6 +84,11 @@ companies' trackers. We run none.
 
 **Why does the town finder not use a map service?** A map service would see every visitor's address.
 The list of towns is ours and is already in the page.
+
+**Where do the photographs come from?** Since 29 December 2026, from our own site. They were links to
+Unsplash, so Unsplash saw the internet address of everybody who opened a page with a photograph on it,
+and the privacy page had to say so. Opening a page now contacts no other company, and the build fails if
+a page would.
 
 ## Pictures
 
