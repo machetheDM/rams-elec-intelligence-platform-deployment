@@ -215,6 +215,12 @@ default — a Lambda in one region reading SSM in another fails at cold start.
   regenerated only after a success. Generated in an effect, not in `useState`'s initialiser:
   `crypto.randomUUID()` does not exist during server rendering and calling it there breaks
   hydration.
+- **The form sleeps until its script is there** (`awake`). The page is a ready-made file: on a slow line, or
+  when a script is lost, people fill it in first. Sent then, the browser itself put the name, the number and the
+  message in the page's address, sent that to the host and showed an empty form. So **no field has a `name`**,
+  the button is off in the file, a line says to phone if that lasts, and `wake()` takes over what was typed
+  early, which the first redraw used to wipe. Text the browser puts back by itself, when somebody returns to the
+  page, is not new: kept again, its 30 days would start again. `build:site` checks the names and the button.
 - The honeypot is **submitted, not blocked**. The server answers 201 with `reference: null`
   and stores nothing. Short-circuiting it client-side tells a bot which field caught it.
 - 404 / 5xx / no answer must show the phone number and **never** claim the enquiry was sent.

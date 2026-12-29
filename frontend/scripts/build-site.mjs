@@ -198,6 +198,24 @@ for (const [page, html] of pages) {
   }
 }
 
+// These pages are ready-made files, so a form can be sent before its script is there. The browser then
+// puts every field that has a name in the address, and that goes to the host: a visitor's phone number
+// could. And the form comes back empty, which is bearable for one field and not for eight.
+for (const [page, html] of pages) {
+  for (const [form] of html.matchAll(/<form[\s\S]*?<\/form>/g)) {
+    const fields = form.match(/<(?:input|select|textarea)\b[^>]*>/g) ?? [];
+    if (fields.some((field) => / name="/.test(field))) {
+      console.error(`  FAIL  ${page}: a form has a field with a name, which can end up in the address`);
+      failed = true;
+    }
+    // disabled="" and not "disabled": that word is in the names of the button's styles as well
+    if (fields.length > 1 && /<button(?![^>]* type="button")(?![^>]* disabled="")[^>]*>/.test(form)) {
+      console.error(`  FAIL  ${page}: a form can be sent before its script is there, and comes back empty`);
+      failed = true;
+    }
+  }
+}
+
 if (failed) {
   console.error(
     "\nIf a private path is in the list above: a public route is probably named page.tsx instead of page.site.tsx,\n" +

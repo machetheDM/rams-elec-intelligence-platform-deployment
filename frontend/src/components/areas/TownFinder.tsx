@@ -84,7 +84,10 @@ export default function TownFinder({ compact = false }: { compact?: boolean }) {
       fill(townInAddress());
       if (townInAddress()) box.current?.scrollIntoView({ block: "center" });
     };
+    // Typed before this script was there. The next drawing would wipe it.
+    const early = box.current?.value;
     if (townInAddress()) fill(townInAddress());
+    else if (early) setText(early);
     else fill(kept("town")?.value, true);
     window.addEventListener("hashchange", again);
     return () => window.removeEventListener("hashchange", again);

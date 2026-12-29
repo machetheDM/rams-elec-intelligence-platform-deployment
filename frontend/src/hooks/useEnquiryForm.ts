@@ -128,6 +128,9 @@ const toSave = ({ name, phone, email, area, serviceType, message, preferredConta
 const isEmpty = (saved: SavedDraft) => !Object.values(saved).some((value) => value.trim());
 const text = (value: unknown) => (typeof value === "string" ? value.slice(0, MESSAGE_MAX) : "");
 
+/** What a visitor typed before this script was there. The rest of the form needs the script. */
+export type OnPage = Record<Exclude<keyof SavedDraft, "preferredContact"> | "leaveBlank", string> & { consent: boolean };
+
 export interface UseEnquiryForm {
   draft: EnquiryDraft;
   /** The day a kept draft was typed, when one has been put back. */
@@ -148,6 +151,10 @@ export interface UseEnquiryForm {
   reset: () => void;
   setTurnstileToken: (token: string) => void;
   messageLength: number;
+  /** False until this script runs. The form must not be sent before that. */
+  awake: boolean;
+  /** To be called once, with what stands in the form on the page at that moment. */
+  wake: (onPage: OnPage) => void;
 }
 
 export function useEnquiryForm(): UseEnquiryForm {
@@ -159,27 +166,52 @@ export function useEnquiryForm(): UseEnquiryForm {
   const [turnstileToken, setTurnstileToken] = useState("");
   const [restored, setRestored] = useState<Date | null>(null);
 
-  // In an effect, because the exported page cannot know the address or the device.
-  useEffect(() => {
+  // Half a second after the last letter, not on every one. Also when the yes comes later.
+  const touched = useRef(false);
+
+  /**
+   * Fills the form in, once, when this script arrives: the exported page cannot know the
+   * address or the device.
+   *
+   * The page is a ready-made file, so on a slow line people have typed by then. That is on the
+   * page but not in `draft`, and the next drawing would wipe it: so the form hands it over, and
+   * it wins over what was kept.
+   */
+  const [awake, setAwake] = useState(false);
+  const wake = useCallback((onPage: OnPage) => {
     const town = townInAddress();
     const service = FROM_SERVICE_PAGE.get(new URLSearchParams(window.location.search).get("service") ?? "");
     const saved = kept<Partial<SavedDraft>>("enquiry");
     if (saved) setRestored(new Date(saved.at));
     const old = saved?.value;
-    setDraft((prev) => ({
-      ...prev,
-      name: text(old?.name) || prev.name,
-      phone: text(old?.phone) || prev.phone,
-      email: text(old?.email) || prev.email,
-      message: text(old?.message) || prev.message,
-      preferredContact: PREFERRED_CONTACTS.find((c) => c === old?.preferredContact) ?? prev.preferredContact,
-      area: town ?? (text(old?.area) || text(kept("town")?.value) || prev.area),
-      serviceType: service ?? SERVICE_TYPES.find((s) => s === old?.serviceType) ?? prev.serviceType,
-    }));
+    const ours: EnquiryDraft = {
+      ...EMPTY_DRAFT,
+      name: text(old?.name),
+      phone: text(old?.phone),
+      email: text(old?.email),
+      message: text(old?.message),
+      preferredContact: PREFERRED_CONTACTS.find((c) => c === old?.preferredContact) ?? "",
+      area: town ?? (text(old?.area) || text(kept("town")?.value)),
+      serviceType: service ?? SERVICE_TYPES.find((s) => s === old?.serviceType) ?? "",
+    };
+    const next: EnquiryDraft = {
+      ...ours,
+      name: text(onPage.name) || ours.name,
+      phone: text(onPage.phone) || ours.phone,
+      email: text(onPage.email) || ours.email,
+      area: text(onPage.area) || ours.area,
+      message: text(onPage.message) || ours.message,
+      serviceType: SERVICE_TYPES.find((s) => s === onPage.serviceType) ?? ours.serviceType,
+      consent: onPage.consent,
+      leaveBlank: onPage.leaveBlank,
+    };
+    // Somebody who comes back to the page finds the text put back by the browser itself. If we have it
+    // already it is not new, and keeping it again would start its 30 days again.
+    touched.current = JSON.stringify(toSave(next)) !== JSON.stringify(toSave(ours));
+    setDraft(next);
+    setAwake(true);
   }, []);
 
-  // Half a second after the last letter, not on every one. Also when the yes comes later.
-  const touched = useRef(false);
   const said = useSyncExternalStore(subscribe, permission, () => null);
   useEffect(() => {
     if (!touched.current || said !== "yes") return;
@@ -308,6 +340,8 @@ export function useEnquiryForm(): UseEnquiryForm {
     reset,
     setTurnstileToken,
     messageLength: draft.message.trim().length,
+    awake,
+    wake,
   };
 }
 
