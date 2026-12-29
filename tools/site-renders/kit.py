@@ -331,8 +331,12 @@ def studio(shadow=True, key=1.0, fill=1.0):
     sc.collection.objects.link(k)
     k.rotation_euler = Vector((0.75, 0.95, -1.45)).to_track_quat("-Z", "Y").to_euler()
     if shadow:
-        fl = box((400, 400, 0.02), (0, 0, -0.0301), "concrete", bevel=0, name="floor")
-        fl.is_shadow_catcher = True
+        floor()
+
+
+def floor():
+    """A floor that is not seen, only the shadows on it."""
+    box((400, 400, 0.02), (0, 0, -0.0301), "concrete", bevel=0, name="floor").is_shadow_catcher = True
 
 
 def frame(root, width, margin=1.04, shadow_room=0.0, aspect=None):

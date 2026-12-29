@@ -1,8 +1,9 @@
-import Art from "@/components/art/Art";
+import Machine from "@/components/art/Machine";
 
 /**
  * The commercial and industrial equipment the company works on, standing on one floor
- * like a line-up rather than in a grid of equal cards. On a phone it is a row to swipe.
+ * like a line-up rather than in a grid of equal cards. The machines put themselves together
+ * one after another. On a phone it is a row to swipe, and each waits until it is swiped in.
  *
  * Every kind is covered by lib/services.ts: refrigeration, three-phase industrial wiring
  * and commercial kitchen equipment.
@@ -29,13 +30,13 @@ export default function EquipmentSection() {
           </p>
         </div>
         <ul
-          className="-mx-5 mt-10 flex snap-x items-end gap-6 overflow-x-auto px-5 pb-4 lg:mx-0 lg:justify-between lg:gap-0 lg:overflow-visible lg:px-0"
+          className="line-up -mx-5 mt-10 flex snap-x items-end gap-6 px-5 pb-4 lg:mx-0 lg:justify-between lg:gap-0 lg:px-0"
           tabIndex={0}
           aria-label="Equipment we work on"
         >
           {LINE_UP.map((item) => (
             <li key={item.art} className={`flex-shrink-0 snap-center lg:flex-shrink ${item.width}`}>
-              <Art name={item.art} className="h-auto w-full" />
+              <Machine art={item.art} half />
               <p className="mt-3 text-center text-body font-semibold">{item.name}</p>
             </li>
           ))}

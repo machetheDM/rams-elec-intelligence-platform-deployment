@@ -2,10 +2,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import Art from "@/components/art/Art";
+import Machine from "@/components/art/Machine";
 import Breadcrumbs from "@/components/layout/Breadcrumbs";
 import CallBand from "@/components/layout/CallBand";
 import JsonLd from "@/components/layout/JsonLd";
-import BuildInline from "@/components/motion/BuildInline";
 import QuestionList from "@/components/questions/QuestionList";
 import { AREAS, PHONE_DISPLAY, PHONE_HREF } from "@/lib/company";
 import { SERVICE_PICTURES } from "@/lib/equipment";
@@ -81,11 +81,7 @@ export default async function ServicePage(props: Props) {
             </div>
             {picture && (
               <div className={`mx-auto w-full ${picture.tall ? "max-w-[360px]" : "max-w-[600px]"}`}>
-                {picture.build ? (
-                  <BuildInline art={picture.art} alt={picture.alt} {...picture.build} />
-                ) : (
-                  <Art name={picture.art} alt={picture.alt} className="h-auto w-full" />
-                )}
+                <Machine art={picture.art} alt={picture.alt} />
               </div>
             )}
           </div>

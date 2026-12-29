@@ -1012,3 +1012,84 @@ missing. It was seen to pass, and to fail for each of three planted faults.
 - **The site keeps working when a browser translates it**, which often breaks pages made with React, because
   the translator swaps every piece of text for elements of its own. Two things needed a mark: the slide
   counter, which would have stopped counting, and the logo, where "Rams" are sheep.
+
+---
+
+## 2026-12-29 — The machines that stopped putting themselves together
+
+On 28 December every machine on the Services page put itself together as a visitor scrolled. Then that page
+became one page per service, and the new one showed the same machines as still pictures. Every link worked,
+every picture was there, no test failed. A person with a phone saw it within a day.
+
+| | Site of 28 December | New version, before | After |
+|---|---|---|---|
+| `/services`: machines that build themselves | 5 of 5 | 0 of 5 | 5 of 5, and the bakkie drives in |
+| Front page, besides the cold room and the map | 0 | 0 | 8 of 8 |
+| Seconds a machine there moves: four clicks of a mouse wheel, a pause, and so on (one run each) | 0.1 to 0.2 | – | 1.3 to 1.5 |
+| A service page: how far built when it opens | – | 44 to 79% | 0%, then it builds itself |
+
+**Decision: one way to show a machine, and it cannot leave one out quietly.** `<Machine>` looks up how a
+machine is put together and stops the build when nobody has said. The build counts the machines on each page.
+Three that had never moved, the ice machine, the island freezer and the control panel, got their parts
+photographed too.
+
+### The bakkie drives in
+
+It got parts as well, and for one evening it fell into place like the machines. Then came the request to take the
+vehicle out of that and give it a movement of its own, and that is right: people wonder how a chiller is made, but
+everybody knows what a car does. It now comes out of the haze at the edge of its patch of ground, brakes, and stands.
+
+- **It is not a film** but five pictures and a formula: the ground, the shadow, the car behind and in front of its near
+  wheels, and one sheet with the wheels at twelve angles. The finished picture takes over at the end.
+- **Speed, wheels and springs come from one formula** (`drive.ts`): an even speed, even braking at 0.4 g, a nose that
+  dips one degree and rocks back. A test checks that it never goes backwards and that the wheels turn exactly as
+  far as the car moves. A wheel too fast to see is shown as the average of its twelve pictures, which is what a
+  camera would have seen.
+- **Every layer of the car was photographed with the whole car present**, the rest only hidden from the camera. So the
+  light and the shadows on it are the ones in the finished picture, and nobody should see that one take over. The film
+  showed that one still could: the ground had been photographed without the soft shadow of its own edge, so it was too
+  light there and darkened in the last tenth of a second.
+- **It does not follow the scroll.** A half-built machine is interesting, a car that stops halfway looks broken.
+
+### What measuring turned up
+
+- **The movement had been too fast to see, also on the live site.** It followed the scroll exactly, and one
+  flick of a wheel covers the whole distance in a few pictures. It now takes at least 1.7 seconds.
+- **On a service's own page the machine stood there half to three quarters built.** It is on the first screen, so the
+  distance it measures itself by was already behind it. It now builds itself when the page opens.
+- **The large chiller on the front page waited for pictures nobody had asked for.** A browser does not fetch a
+  lazy picture that is still outside the edge of its panel, and a part on its way is exactly that.
+- **Two finished pictures no longer fitted their parts**, by 3 and 4%. The ground had been changed between the
+  two, and the machine would have jumped at the end. Seen by laying one beside the other. A test now compares
+  their shapes.
+- **A part nobody can see yet could lie over the phone button.** On a phone, the chiller's fans wait above the
+  machine, invisible, exactly where "Phone" stands, and on a slow line that could last for seconds. Found by
+  holding every machine at each stage and pressing everything on the page. Parts no longer catch a tap.
+- **An iPhone below iOS 17 fetched 433 KB of parts it never shows.** It does not know `@media (scripting)`, so it
+  shows finished pictures, but the script asked for the parts all the same. Now none.
+- **On paper most machines would have been missing**, with 102 loose parts instead. The movement is now for
+  screens only.
+- **The first version of the width check looked at nothing** and reported that all was well: the shell had
+  rewritten the addresses. It now refuses to run on a page without content.
+
+### The quote form that could be sent too early
+
+On a busy laptop one check of the quote form failed: it had pressed "Send" before the page's script was there.
+Repeated, it passed eight times out of eight, and "the laptop was slow" would have been a true explanation. But a
+customer's phone is slow too. So the scripts were held back and the form filled in with made-up details:
+
+- Sent before the script was there, the browser sent the form by itself: name, phone number and message in the
+  address of the page, to the host, against what the privacy page says. The form came back empty and said nothing.
+- When the script came late, everything typed until then was wiped.
+
+It had been so since the form was first written. Now the button is off until the form can really send, what was typed
+early is kept, and if the script never comes a line says to phone and that nothing was sent. The fields have no names
+any more, so whatever a browser does with this form, nothing can get into the address.
+
+Two mistakes on the way, both found by trying the thing on what it was made for:
+
+- The first version of the build's check let the faulty page through: the word it looked for is also in the names of
+  the button's styles.
+- The first version of the repair broke a promise on the privacy page. When somebody comes back to the form, the
+  browser itself puts some of the text back. The repair took that for typing and kept a ten-day-old enquiry as if
+  it were new, so its 30 days would have started again on every visit.

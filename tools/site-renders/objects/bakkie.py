@@ -353,12 +353,13 @@ def rim_f(x, y, z):
 
 def wheel(kit, parent, x, side, tyre, rim, far=False):
     g = kit.group("wheel", (x, side * 0.758, HUB), (0, 0, 0 if side < 0 else 180), parent)
+    turns = kit.group("turns", parent=g)  # what goes round when it drives; the brakes do not
     t = bpy.data.objects.new("tyre", tyre)
     bpy.context.scene.collection.objects.link(t)
-    t.parent = g
+    t.parent = turns
     r = bpy.data.objects.new("rim", rim)
     bpy.context.scene.collection.objects.link(r)
-    r.parent, r.rotation_euler = g, (0, 0.35 + x, 0)
+    r.parent, r.rotation_euler = turns, (0, 0.35 + x, 0)
     kit.lathe([(0.2, -0.10), (0.222, -0.10), (0.222, 0.10), (0.205, 0.092), (0.2, 0.06), (0.2, -0.10)], parent=g, axis="Y", m="steel_dark", name="barrel")
     kit.cylinder(0.05, 0.10, (0, 0.0, 0), "steel_dark", g, "Y")
     kit.cylinder(0.155, 0.022, (0, -0.01, 0), "steel", g, "Y", name="disc")
@@ -369,7 +370,9 @@ def wheel(kit, parent, x, side, tyre, rim, far=False):
     kit.cylinder(0.031, 0.014, (0, -0.083, 0), "steel", g, "Y", 0.003, name="cap")
     for i in range(6):
         a = math.radians(60 * i + 30) - 0.35 - x
-        kit.cylinder(0.0085, 0.02, (0.052 * math.cos(a), -0.066, 0.052 * math.sin(a)), "chrome", g, "Y", 0.002, 6)
+        kit.cylinder(0.0085, 0.02, (0.052 * math.cos(a), -0.066, 0.052 * math.sin(a)), "chrome", turns, "Y", 0.002, 6)
+    # for stage.py, layers=drive: the hub's height, and after how many degrees it looks the same again
+    turns["radius"], turns["repeats"] = HUB, 60
 
 
 # ---------------------------------------------------------------- the parts

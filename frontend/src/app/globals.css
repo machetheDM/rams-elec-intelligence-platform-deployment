@@ -774,8 +774,9 @@ footer {
    Scroll scenes (components/motion/BuildUp.tsx)
    ==========================================================================
    The first block is the page without motion: the finished picture, every step
-   written out. The second adds the movement, only where motion is welcome and
-   scripts run. */
+   written out. The second adds the movement, only on a screen, where motion is welcome
+   and scripts run: on paper every machine is finished. Should the script itself not arrive, the finished picture stands in
+   for it after five seconds, or there would be an empty place. */
 .build-stage,
 .build-inline {
   --p: 1;
@@ -802,6 +803,32 @@ footer {
   width: 100%;
   align-self: center;
 }
+/* A machine on a panel: never higher than --tall, and its parts come in from the edge of the panel. */
+.build-panel {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  overflow: clip;
+}
+.build-panel :is(.build-inline, .build-picture) {
+  width: 100%;
+}
+.build-panel .build-picture {
+  max-width: calc(var(--tall) * var(--ratio));
+  margin-inline: auto;
+}
+/* Machines on one floor. On a phone they are swiped, and parts still on their way must not make the row longer. */
+.line-up .build-picture {
+  max-width: none;
+}
+@media (max-width: 1023px) {
+  .line-up {
+    overflow: auto hidden;
+  }
+  .line-up > li {
+    overflow-x: clip;
+  }
+}
 .build-part {
   display: none;
 }
@@ -811,6 +838,10 @@ footer {
   width: 100%;
   height: 100%;
 }
+/* The bakkie is not put together, it drives in (DriveIn.tsx). Only its movement needs these. */
+.drive-layers {
+  display: none;
+}
 @media (min-width: 900px) {
   .build-grid {
     grid-template-columns: minmax(0, 9fr) minmax(0, 16fr);
@@ -818,7 +849,7 @@ footer {
     padding-block: 108px;
   }
 }
-@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+@media screen and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
   .build-track {
     height: calc(100svh + var(--steps) * 62svh);
   }
@@ -838,10 +869,15 @@ footer {
   .build-inline {
     --p: 0;
   }
-  /* Where a part is now: 0 is apart, 1 is in place. It slows as it arrives. */
+  :is(.build-inline, .build-stage):not([data-live]) {
+    animation: build-stand-in 1ms linear 5s forwards;
+  }
+  /* Where a part is now: 0 is apart, 1 is in place. It slows as it arrives. While it is apart
+     nobody sees it, and it may lie over the phone button: it must never catch a tap. */
   .build-part {
     --t: clamp(0, (var(--p) - var(--from)) / var(--over), 1);
     --gone: calc((1 - var(--t)) * (1 - var(--t)));
+    pointer-events: none;
     display: block;
     position: absolute;
     inset: 0;
@@ -853,9 +889,82 @@ footer {
     position: absolute;
     max-width: none;
   }
+  /* A page can hold ten machines of ten parts. Only the ones that are moving get layers of their own. */
+  .build-inline:not([data-moves]) .build-part {
+    will-change: auto;
+  }
   /* The whole picture, with its shadows, takes over once everything is in place. */
   .build-whole {
     opacity: clamp(0, (var(--p) - 0.86) * 20, 1);
+  }
+  .drive-in {
+    --done: clamp(0, (var(--p) - 0.95) * 20, 1);
+    isolation: isolate;
+  }
+  .drive-layers,
+  .drive-way {
+    display: block;
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .drive-layers {
+    opacity: calc(1 - var(--done));
+  }
+  .drive-in img:not(.build-whole) {
+    position: absolute;
+    max-width: none;
+  }
+  /* It comes out of the haze where the ground ends, along its own length, which on the picture is
+     21.5 degrees downhill. Room above, because further back it stands higher. */
+  .drive-way {
+    top: -20%;
+    overflow: hidden;
+    visibility: hidden;
+    -webkit-mask-image: linear-gradient(111.5deg, transparent 9.2%, #000 20%);
+    mask-image: linear-gradient(111.5deg, transparent 9.2%, #000 20%);
+  }
+  [data-moves] .drive-way {
+    visibility: visible;
+  }
+  .drive-car {
+    position: absolute;
+    inset: 16.6667% 0 0;
+    transform: translate3d(var(--x), var(--y), 0) scale(var(--size));
+  }
+  /* Its shadow falls ahead of it, and must not be seen before the car is. */
+  .drive-car > img {
+    opacity: var(--shade);
+  }
+  .drive-body {
+    position: absolute;
+    inset: 0;
+    transform-origin: 43% 60%;
+    transform: rotate(var(--nod));
+  }
+  [data-moves] :is(.drive-car, .drive-body) {
+    will-change: transform;
+  }
+  .drive-wheel {
+    position: absolute;
+    overflow: hidden;
+  }
+  .drive-in .drive-wheel img {
+    top: 0;
+    left: 0;
+    width: calc(var(--all) * 100%);
+    height: 200%;
+    transform: translate(calc(var(--turn) / var(--all) * -100%), calc(var(--row) * -50%));
+  }
+  .drive-in .drive-wheel .drive-blur {
+    opacity: var(--blur);
+    transform: translate(calc(var(--last) / var(--all) * -100%), calc(var(--row) * -50%));
+  }
+  /* When it stands still the finished picture takes the place of the layers. It must not lie on top
+     of them, or every soft shadow counts twice: the two are added up while one goes and one comes. */
+  .drive-in .build-whole {
+    opacity: var(--done);
+    mix-blend-mode: plus-lighter;
   }
   /* The step in hand is marked by a gold bar and full-strength words. */
   .build-steps {
@@ -908,6 +1017,12 @@ footer {
       clip-path: inset(50%);
       white-space: nowrap;
     }
+  }
+}
+
+@keyframes build-stand-in {
+  to {
+    --p: 1;
   }
 }
 

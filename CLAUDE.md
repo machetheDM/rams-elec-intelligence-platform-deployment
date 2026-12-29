@@ -502,17 +502,36 @@ and eval results in `docs/integration/website-chat.md`.
   Never edit those by hand; change the model and publish again. Blender is not in the repo: set
   `BLENDER` to a 5.2 LTS `blender.exe`.
 - They are pictures of **kinds** of equipment. No make, model number, reading or price in them.
-- `BuildUp` (pinned while it builds) and `BuildInline` (in the flow) write one number, `--p`, and CSS
-  does the rest with transform and opacity. No motion without scripting or with reduced motion:
+- **The bakkie drives in, it is never put together** (`DriveIn.tsx`, `drive.ts`): asked for on 29 December
+  2026. It is in `VEHICLES`, not in `BUILDS`. It sets off when 60% of its place is in view and takes its own
+  2.9 s, whatever the scroll does: a car that stops halfway looks broken. Speed, wheels and nose come from one
+  formula, so the wheels cannot slip. Its layers come from one render: `shoot.py … layers=drive` (`drive.py`).
+- **Every machine on a public page puts itself together as it is scrolled to**, asked for by the owner.
+  Show one with `<Machine>` (`components/art/`); `<Art>` is for icons. How each is put together is one
+  list, `lib/equipment.ts`. When `/services` became one page per service it lost all five it had, no
+  check said so, and they were missed on a phone the same day. `build:site` now counts them.
+- `BuildUp` (pinned while it builds) and `BuildInline` (in the flow, `useArrival.ts`) write one number, `--p`,
+  and CSS does the rest with transform and opacity. No motion without scripting or with reduced motion:
   then the finished picture and every step's words show. Do not animate from React state.
-- Part names in a `*.json` build and in the section that uses it must match. A wrong name raises no
-  error, the part just never appears.
+- `BuildInline` never builds in less than 1.7 s, or one flick of a wheel is over before anybody sees it,
+  and a machine that is already plain to see when the page opens builds itself then.
+- A browser does not fetch a lazy picture that is still outside its clipped panel, so a scene asks for all
+  its parts itself (`fetchParts`). Small machines use half-size parts, `public/art/half/`
+  (`publish.py --half NAME`).
+- Part names in a `*.json` build and in the section that uses it must match. In a browser a wrong name
+  raises no error, the part just never arrives; `build:site` and `tests/machines.test.ts` look for it.
+- A finished picture and its parts must be rendered with the same ground and camera, or the machine jumps when
+  the finished one takes over. After a change to `kit.py` or `nature.py` render both again (`layers=1`). It
+  happened to two machines; a test now compares the shapes.
+- The movement is for screens only: on paper, with reduced motion or without scripts, everything is finished.
+- Parts carry `pointer-events: none`. Before a machine is built they wait, invisible, up to a screen away, and one
+  lay over the phone button.
 - Blender traps: hiding the shadow floor also turns the sun off, so parts are rendered in their own
   run; AgX washes the gold out (the kit uses Khronos PBR Neutral); WebP alpha below 100 draws rings
   in soft shadows; smoothing must leave out solid pixels or every object gets a grey ring.
 - The small pictures in the menu and the search are `public/art/small/`, written by `publish.py`
   too. The phone's home-screen icons come from `tools/site-renders/icons.mjs`.
-- To look at a scroll scene, film it at several scroll positions. A full-page screenshot shows
+- To look at a scroll scene, film it at several scroll positions, at a phone's size too. A full-page screenshot shows
   nothing useful, and one taken too fast shows blank pictures that are only still loading.
 
 **Frontend** — strict separation so UI can be redesigned (v0.dev) without touching logic.
@@ -760,8 +779,10 @@ throughout, which is why it went unnoticed.
 
 **Still open:**
 - **The cookie card, menus and new pages are built but not live.** They are on a test address since
-  29 December 2026 (Cloudflare Pages, "Preview"), for the company to read `/privacy`, `/terms` and
-  `/accessibility` first. The live site is still commit `24aa20a`. Publish the files that were read.
+  29 December 2026 (Cloudflare Pages, "Preview", commit `03c3e81`: the machines' repair came after it),
+  for the company to read `/privacy`, `/terms` and `/accessibility` first. The live site is `02b9c93`
+  (branch `fix/site-lost-file`: the version of 28 December with the repair for the black screen) since
+  29 December.
 - **A language model behind the website chat** needs an endpoint on the Manager app that does not
   exist (`docs/integration/website-chat.md`, section 2), the owner's Groq key, `run_eval.py --live`
   and a line in the privacy notice. The chat on the site works without any of it.

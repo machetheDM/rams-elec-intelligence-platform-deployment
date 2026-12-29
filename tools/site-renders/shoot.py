@@ -23,8 +23,12 @@ with open(os.path.join(tempfile.gettempdir(), "rams-render.lock"), "w") as lock:
             time.sleep(1)
     start = time.time()
     # The finished picture, then (with layers=1) its parts, each in a Blender of its own.
-    plain = [a for a in sys.argv[1:] if a != "layers=1"]
-    for run in [plain] + ([plain + ["layers=1"]] if "layers=1" in sys.argv else []):
+    # layers=only leaves out the finished picture, for one that is already there, and so does
+    # layers=drive: the layers of a vehicle that drives in.
+    plain = [a for a in sys.argv[1:] if not a.startswith("layers=")]
+    drives = "layers=drive" in sys.argv
+    only, parts_too = drives or "layers=only" in sys.argv, any(a in sys.argv for a in ("layers=1", "layers=only"))
+    for run in ([] if only else [plain]) + ([plain + ["layers=1"]] if parts_too else []) + ([plain + ["layers=drive"]] if drives else []):
         p = subprocess.run(
             [blender, "-b", "--factory-startup", "-P", os.path.join(here, "stage.py"), "--python-exit-code", "1", "--", *run],
             capture_output=True, text=True, encoding="utf-8", errors="replace",
@@ -52,8 +56,9 @@ def clean(path):
 
 
 out = os.path.abspath(sys.argv[2])
-clean(out)
-if "layers=1" in sys.argv:
+if not only:
+    clean(out)
+if parts_too:
     import json
 
     stem = out[:-4]
@@ -67,4 +72,7 @@ if "layers=1" in sys.argv:
         p["box"] = [round(x0 / W, 4), round(y0 / H, 4), round((x1 - x0) / W, 4), round((y1 - y0) / H, 4)]
     with open(f"{stem}.parts.json", "w", encoding="utf-8") as f:
         json.dump({"width": W, "height": H, "parts": parts}, f, indent=1)
+if drives:
+    for name in ("shadow", "ground"):
+        clean(f"{out[:-4]}.{name}.png")
 print(f"done in {time.time() - start:.0f}s: {sys.argv[2]}")

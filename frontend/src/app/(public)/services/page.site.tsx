@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import Art from "@/components/art/Art";
+import Machine from "@/components/art/Machine";
 import CallBand from "@/components/layout/CallBand";
 import PageHead from "@/components/layout/PageHead";
 import { CUSTOMERS } from "@/lib/customers";
@@ -9,8 +9,12 @@ import { SERVICE_GROUPS } from "@/lib/services";
 import { shareAs } from "@/lib/share";
 
 /**
- * Services: all six side by side, then the same work sorted by who asks for it. Each
- * service has its own page with the detail (./[service]).
+ * Services: all six, then the same work sorted by who asks for it. Each service has its own
+ * page with the detail (./[service]).
+ *
+ * Every machine puts itself together as the page is scrolled. This page is where people
+ * see that best, and they missed it at once when the machines stood still here (29 December
+ * 2026), so the build fails if one is gone (scripts/build-site.mjs).
  *
  * REMOVED ON PURPOSE, and not to be restored without a source: twelve price ranges and
  * response times ("1 hour", "Same day") with no rate card behind them, and a process that
@@ -35,13 +39,14 @@ export default function ServicesPage() {
       </PageHead>
 
       <section className="field-light" aria-label="Our services">
-        <ul className="wrap grid gap-6 py-16 sm:grid-cols-2 lg:grid-cols-3 lg:py-24">
+        <ul className="wrap grid gap-6 py-16 sm:grid-cols-2 lg:gap-8 lg:py-24">
           {SERVICE_GROUPS.map((group) => (
-            <li key={group.id} className="flex">
+            // The id: until December 2026 every service was a part of this page, and links to it are out there.
+            <li key={group.id} id={group.id} className="flex scroll-mt-28">
               <Link href={`/services/${group.id}`} className="surface card-link flex w-full flex-col">
-                <span className="pane m-3 grid h-[220px] place-items-center p-5">
-                  <Art name={SERVICE_PICTURES.get(group.id)?.art ?? "bakkie"} className="h-[180px] w-auto max-w-full object-contain" />
-                </span>
+                <div className="pane build-panel m-3 h-[300px] p-5 [--tall:260px] lg:h-[400px] lg:[--tall:350px]">
+                  <Machine art={SERVICE_PICTURES.get(group.id)?.art ?? "bakkie"} half />
+                </div>
                 <span className="flex flex-1 flex-col px-7 pb-7 pt-3">
                   <strong className="font-display text-title">{group.title}</strong>
                   <span className="mt-2 text-body text-soft">{group.summary}</span>

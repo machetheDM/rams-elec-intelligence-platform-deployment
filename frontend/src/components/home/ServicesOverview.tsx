@@ -1,27 +1,24 @@
-import type { ReactNode } from "react";
 import Link from "next/link";
 
 import Art from "@/components/art/Art";
+import Machine from "@/components/art/Machine";
 import { SERVICE_PICTURES } from "@/lib/equipment";
 import { SERVICE_GROUPS } from "@/lib/services";
 
 /**
- * Home page services: three get a large picture and a paragraph, the other three a row.
+ * Home page services: three get a large machine and a paragraph, the other three a row.
  *
  * Not three equal cards: cold rooms lead the headline, so that card is the large one.
  *
  * Titles and summaries come from lib/services.ts, the same source /services uses.
  */
-const DRAWN: ReadonlyArray<{ id: string; art: ReactNode }> = [
-  { id: "refrigeration", art: <Art name="chiller" className="mx-auto h-auto w-full max-w-[620px]" /> },
-  { id: "electrical", art: <Art name="board" className="mx-auto h-auto w-full max-w-[280px]" /> },
-  { id: "hvac", art: <Art name="aircon" className="mx-auto h-auto w-full max-w-[280px]" /> },
-];
+const DRAWN = ["refrigeration", "electrical", "hvac"];
 
 export default function ServicesOverview() {
-  const cards = DRAWN.flatMap(({ id, art }) => {
+  const cards = DRAWN.flatMap((id) => {
     const group = SERVICE_GROUPS.find((g) => g.id === id);
-    return group ? [{ group, art }] : [];
+    const picture = SERVICE_PICTURES.get(id);
+    return group && picture ? [{ group, picture }] : [];
   });
 
   return (
@@ -38,7 +35,7 @@ export default function ServicesOverview() {
         </div>
 
         <div className="mt-12 grid gap-6 lg:grid-cols-12 lg:grid-rows-2">
-          {cards.map(({ group, art }, i) => (
+          {cards.map(({ group, picture }, i) => (
             <Link
               key={group.id}
               href={`/services/${group.id}`}
@@ -48,8 +45,10 @@ export default function ServicesOverview() {
                   : "sm:grid-cols-[minmax(0,9fr)_minmax(0,10fr)] sm:items-center lg:col-span-5"
               }`}
             >
-              <div className={`pane m-3 grid place-items-center ${i === 0 ? "p-6 lg:p-10" : "p-4 sm:p-2 sm:self-stretch"}`}>
-                {art}
+              <div className={`pane build-panel m-3 ${i === 0 ? "p-6 lg:p-10" : "p-4 sm:self-stretch sm:p-2"}`}>
+                <div className={`w-full ${i === 0 ? "max-w-[620px]" : "max-w-[280px]"}`}>
+                  <Machine art={picture.art} half />
+                </div>
               </div>
               <div className={i === 0 ? "px-7 pb-8 pt-3" : "px-7 pb-7 pt-2 sm:py-6 sm:pl-3 sm:pr-7"}>
                 <h3 className="font-display text-title">{group.title}</h3>
@@ -61,7 +60,7 @@ export default function ServicesOverview() {
         </div>
 
         <ul className="mt-6 grid gap-6 lg:grid-cols-3">
-          {SERVICE_GROUPS.filter((group) => !DRAWN.some(({ id }) => id === group.id)).map((group) => (
+          {SERVICE_GROUPS.filter((group) => !DRAWN.includes(group.id)).map((group) => (
             <li key={group.id} className="flex">
               <Link href={`/services/${group.id}`} className="surface card-link flex w-full items-center gap-4 p-3 pr-6">
                 <span className="pane grid h-[104px] w-[104px] shrink-0 place-items-center p-2">

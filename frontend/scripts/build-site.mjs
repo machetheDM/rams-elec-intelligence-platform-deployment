@@ -216,6 +216,27 @@ for (const [page, html] of pages) {
   }
 }
 
+// The machines that put themselves together. When /services was rebuilt it lost all five, the
+// build said nothing, and it was the company's own people who noticed.
+const machines = (path) => pages.get(path)?.match(/class="build-inline[" ]/g)?.length ?? 0;
+const servicePages = visible.filter((path) => path.startsWith("/services/"));
+for (const [path, least] of [["/", 8], ["/services", servicePages.length], ...servicePages.map((one) => [one, 1])]) {
+  if (machines(path) < least) {
+    console.error(`  FAIL  ${path} has ${machines(path)} machines that move, and should have ${least}`);
+    failed = true;
+  }
+}
+
+// A part whose name is misspelt in a scene raises no error: it stands there from the start and never
+// arrives. Only the ground may do that.
+for (const [page, html] of pages) {
+  for (const [, part] of html.matchAll(/class="build-part" style="--from:-[^"]*"><img src="\/art\/([^"]+)\.webp"/g)) {
+    if (part.endsWith(".ground")) continue;
+    console.error(`  FAIL  ${page}: the part ${part} is in no step of its scene, so nobody sees it arrive`);
+    failed = true;
+  }
+}
+
 if (failed) {
   console.error(
     "\nIf a private path is in the list above: a public route is probably named page.tsx instead of page.site.tsx,\n" +
@@ -226,5 +247,6 @@ if (failed) {
 
 console.log(
   `\n  out/ verified: none of ${FORBIDDEN.length} private paths present, ${REQUIRED.join(" and ")} present, chat widget ${chatIs},\n` +
-    `  ${visible.length} pages in sitemap.xml, ${links} links and pictures checked.`,
+    `  ${visible.length} pages in sitemap.xml, ${links} links and pictures checked,\n` +
+    `  ${visible.reduce((sum, path) => sum + machines(path), 0)} machines that put themselves together or drive in.`,
 );

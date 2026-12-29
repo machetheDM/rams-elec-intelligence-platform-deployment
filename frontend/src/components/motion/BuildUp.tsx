@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
 
-import BuildPicture, { type BuildData, vars } from "./BuildPicture";
+import BuildPicture, { type BuildData, fetchParts, vars } from "./BuildPicture";
 
 /**
  * A machine that puts itself together as the page is scrolled, and comes apart again
@@ -78,10 +78,12 @@ export default function BuildUp({ art, data, steps, alt, heading, headingId, fie
     const watcher = new IntersectionObserver(
       ([entry]) => {
         near = entry.isIntersecting;
+        if (near && stage.current) fetchParts(stage.current);
         if (near) update();
       },
       { rootMargin: "50% 0px" },
     );
+    stage.current?.setAttribute("data-live", "");
     if (track.current) watcher.observe(track.current);
     window.addEventListener("scroll", ask, { passive: true });
     window.addEventListener("resize", ask);

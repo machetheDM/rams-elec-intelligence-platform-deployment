@@ -26,15 +26,30 @@ interface Props {
   data: BuildData;
   /** Which parts arrive together, in order. Parts left out are there from the start. */
   steps: ReadonlyArray<{ parts: readonly string[] }>;
-  /** What the finished picture shows, for people who cannot see it. */
-  alt: string;
+  /** What the finished picture shows, for people who cannot see it. Empty: the words beside it say so. */
+  alt?: string;
   /** Share of the scroll kept at the end to look at the finished thing. */
   rest: number;
+  /** Take the parts from public/art/half/. Only while they move: the finished picture is always the full one. */
+  half?: boolean;
 }
 
 export const vars = (v: Record<string, string | number>) => v as CSSProperties;
 
-export default function BuildPicture({ art, data, steps, alt, rest }: Props) {
+/**
+ * Asks for all the pictures of a scene that is about to be seen. Left to itself the browser
+ * waits, for a part that is still outside its panel, until that part comes in: too late.
+ *
+ * Where nothing moves, the parts have no box and are left alone. That is so with reduced
+ * motion, and in browsers that do not know @media (scripting), such as an iPhone's below iOS 17.
+ */
+export function fetchParts(scene: HTMLElement) {
+  for (const picture of scene.querySelectorAll("img")) {
+    if (picture.getClientRects().length) picture.loading = "eager";
+  }
+}
+
+export default function BuildPicture({ art, data, steps, alt, rest, half }: Props) {
   const share = (1 - rest) / steps.length;
   const timing = new Map(
     steps.flatMap((step, s) =>
@@ -46,8 +61,10 @@ export default function BuildPicture({ art, data, steps, alt, rest }: Props) {
   );
   const ratio = data.width / data.height;
 
+  const spoken = alt ? { role: "img", "aria-label": alt } : { "aria-hidden": true };
+
   return (
-    <div className="build-picture" role="img" aria-label={alt} style={vars({ "--ratio": ratio })}>
+    <div className="build-picture" {...spoken} style={vars({ "--ratio": ratio })}>
       {data.parts.map((part) => {
         const when = timing.get(part.name);
         const [mx, my] = when ? part.move : [0, 0];
@@ -67,7 +84,7 @@ export default function BuildPicture({ art, data, steps, alt, rest }: Props) {
             {/* Plain img: already the right size and format, and decorative here. */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src={`/art/${art}.${part.name}.webp`}
+              src={`/art/${half ? "half/" : ""}${art}.${part.name}.webp`}
               alt=""
               loading="lazy"
               decoding="async"
