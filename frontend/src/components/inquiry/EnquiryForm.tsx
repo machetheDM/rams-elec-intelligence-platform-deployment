@@ -18,6 +18,7 @@
  */
 
 import Script from "next/script";
+import { useEffect, useRef } from "react";
 
 import { FALLBACK_PHONE, TURNSTILE_SITE_KEY } from "@/lib/api/enquiries";
 import {
@@ -46,7 +47,25 @@ export default function EnquiryForm() {
     reset,
     setTurnstileToken,
     messageLength,
+    awake,
+    wake,
   } = useEnquiryForm();
+
+  const form = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    const box = (id: string) => form.current?.querySelector<HTMLInputElement>(`#enq-${id}`);
+    const typed = (id: string) => box(id)?.value ?? "";
+    wake({
+      name: typed("name"),
+      phone: typed("phone"),
+      email: typed("email"),
+      area: typed("area"),
+      serviceType: typed("service"),
+      message: typed("message"),
+      leaveBlank: typed("leaveblank"),
+      consent: box("consent")?.checked ?? false,
+    });
+  }, [wake]);
 
   // Show a field's error only after a submit attempt, so the form does not
   // turn red while someone is still typing their first field. Takes the
@@ -170,8 +189,11 @@ export default function EnquiryForm() {
     return null;
   })();
 
+  // No field here has a `name`, on purpose. A browser that sends a form by itself, because this script
+  // is not there yet, puts every field with a name in the address of the page, and that goes to the host.
   return (
     <form
+      ref={form}
       noValidate
       onSubmit={(event) => {
         event.preventDefault();
@@ -196,7 +218,6 @@ export default function EnquiryForm() {
           </label>
           <input
             id="enq-name"
-            name="name"
             type="text"
             autoComplete="name"
             required
@@ -219,7 +240,6 @@ export default function EnquiryForm() {
           </label>
           <input
             id="enq-phone"
-            name="phone"
             type="tel"
             inputMode="tel"
             autoComplete="tel"
@@ -244,7 +264,6 @@ export default function EnquiryForm() {
           </label>
           <input
             id="enq-email"
-            name="email"
             type="email"
             autoComplete="email"
             value={draft.email}
@@ -266,7 +285,6 @@ export default function EnquiryForm() {
           </label>
           <input
             id="enq-area"
-            name="area"
             type="text"
             autoComplete="address-level2"
             required
@@ -290,7 +308,6 @@ export default function EnquiryForm() {
           </label>
           <select
             id="enq-service"
-            name="serviceType"
             required
             value={draft.serviceType}
             onChange={(e) => setField("serviceType", e.target.value as typeof draft.serviceType)}
@@ -319,7 +336,6 @@ export default function EnquiryForm() {
           </label>
           <textarea
             id="enq-message"
-            name="message"
             required
             rows={5}
             maxLength={MESSAGE_MAX}
@@ -381,7 +397,6 @@ export default function EnquiryForm() {
         <label htmlFor="enq-leaveblank">Leave this field blank</label>
         <input
           id="enq-leaveblank"
-          name="leaveBlank"
           type="text"
           tabIndex={-1}
           autoComplete="off"
@@ -394,7 +409,6 @@ export default function EnquiryForm() {
         <div className="flex gap-3">
           <input
             id="enq-consent"
-            name="consent"
             type="checkbox"
             required
             checked={draft.consent}
@@ -442,13 +456,26 @@ export default function EnquiryForm() {
         </div>
       )}
 
+      {/*
+        Off until the script is there: sent before that, the form would only come back empty.
+        autocomplete, because Firefox otherwise turns the button on again by itself when the page
+        is reloaded. React's types do not know that a button can have it.
+      */}
       <button
+        {...{ autoComplete: "off" }}
         type="submit"
-        disabled={submitting}
+        disabled={!awake || submitting}
         className="btn-primary mt-6 w-full disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
       >
         {submitting ? "Sending…" : "Send enquiry"}
       </button>
+
+      {!awake && (
+        <p className="not-awake text-small font-semibold">
+          <span>The form is still loading. </span>
+          If you cannot press “Send enquiry”, please phone us instead. What you typed has not been sent.
+        </p>
+      )}
 
       <p className="mt-4 text-small text-soft">
         Rather talk to someone? Phone{" "}

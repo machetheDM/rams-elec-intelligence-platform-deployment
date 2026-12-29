@@ -100,6 +100,9 @@ export function validateDraft(draft: EnquiryDraft): FieldErrors {
   return errors;
 }
 
+/** What a visitor typed before this script was there. The rest of the form needs the script. */
+export type OnPage = Omit<EnquiryDraft, "preferredContact" | "serviceType"> & { serviceType: string };
+
 export interface UseEnquiryForm {
   draft: EnquiryDraft;
   setField: <K extends keyof EnquiryDraft>(field: K, value: EnquiryDraft[K]) => void;
@@ -116,6 +119,10 @@ export interface UseEnquiryForm {
   reset: () => void;
   setTurnstileToken: (token: string) => void;
   messageLength: number;
+  /** False until this script runs. The form must not be sent before that. */
+  awake: boolean;
+  /** To be called once, with what stands in the form on the page at that moment. */
+  wake: (onPage: OnPage) => void;
 }
 
 export function useEnquiryForm(): UseEnquiryForm {
@@ -125,6 +132,18 @@ export function useEnquiryForm(): UseEnquiryForm {
   const [submitted, setSubmitted] = useState(false);
   const [result, setResult] = useState<EnquiryResult | null>(null);
   const [turnstileToken, setTurnstileToken] = useState("");
+
+  /**
+   * The page is a ready-made file, so on a slow line people have typed before this script is
+   * there. That is on the page but not in `draft`, and the next drawing would wipe it: the form
+   * hands it over first.
+   */
+  const [awake, setAwake] = useState(false);
+  const wake = useCallback((onPage: OnPage) => {
+    const serviceType = SERVICE_TYPES.find((s) => s === onPage.serviceType) ?? "";
+    setDraft((prev) => ({ ...prev, ...onPage, serviceType }));
+    setAwake(true);
+  }, []);
 
   /**
    * One key per opened form, reused on every retry — that is what makes a
@@ -228,6 +247,8 @@ export function useEnquiryForm(): UseEnquiryForm {
     reset,
     setTurnstileToken,
     messageLength: draft.message.trim().length,
+    awake,
+    wake,
   };
 }
 

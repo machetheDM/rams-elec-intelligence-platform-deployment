@@ -693,3 +693,24 @@
     mask-image: linear-gradient(to bottom, #000 60%, transparent 100%);
   }
 }
+
+/* Why the enquiry form cannot be sent. Seen only if its script is not there after four seconds, or never comes. */
+.not-awake {
+  max-height: 0;
+  overflow: hidden;
+  animation: not-awake 1ms linear 4s forwards;
+}
+@keyframes not-awake {
+  to {
+    max-height: 12rem;
+    margin-top: 12px;
+  }
+}
+@media (scripting: none) {
+  .not-awake {
+    animation-delay: 0s;
+  }
+  .not-awake span {
+    display: none;
+  }
+}
