@@ -1155,3 +1155,17 @@ at 20:28, and `d08e344`, everything, to the test address at 20:29. Tried on the 
 | 52 letters typed on the two slow lines (ALL-5) | none gone in 5 rounds | none gone in 4 rounds |
 | The form with its script held back, and late | nothing sent, nothing lost | the same |
 | A first visit on a phone, filmed | | the house has opened and the bakkie stands before the cookie card comes |
+
+## 2026-12-30 — A check turned red by itself
+
+The container scan passed on the evening of 29 December and failed the next day on the same Airflow image. Nothing of
+ours had changed: the public lists had. It said "1 CRITICAL" and not which.
+
+- **It names what it finds now**, and the version that repairs it, so nobody has to download a report to learn it.
+- **It was `pyarrow` 25.0.1** (CVE-2026-111497: a crafted Brotli stream writes out of bounds). Its entry was extended to
+  `pyarrow` three hours after the last green scan. `etl/requirements.txt` asked for 16 or newer, and 25.0.1, which the Airflow
+  image brings itself, satisfied that, so pip never fetched a repaired one. The lower bound is 26.0.1 now.
+- **The same hole is in Node.js, and there the scan is blind.** The web image said 0 while it ran Node 20: that line
+  ended on 30 April 2026, so it never got the repair, and the scan does not see Node, which is a bare program in that
+  image and no package. The image and four check runs are on Node 24 now, maintained until April 2028.
+- None of this is on the public site, which is files only: no container, no Node, no Python.

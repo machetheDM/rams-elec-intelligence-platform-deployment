@@ -1,4 +1,6 @@
-FROM node:20-alpine AS base
+# A line that is still maintained. Trivy does not see Node itself in this image, so an
+# outdated one raises no alarm: Node 20 ended in April 2026 and stayed here until December.
+FROM node:24-alpine AS base
 # Prisma's query engine links against OpenSSL, which node:*-alpine doesn't
 # ship — without this it falls back to a guessed "openssl-1.1.x" build and
 # fails at load with "Error loading shared library libssl.so.1.1".

@@ -592,7 +592,9 @@ The image is **Airflow 3** (pinned): use `schedule=` (`schedule_interval` was re
 `create_engine` + `text()`. The image build imports every DAG (`etl/scripts/check_dags.py`).
 It also purges `libxml2`, `linux-libc-dev` and `openssh-client` (CRITICAL CVEs, no fix released)
 plus the 8 packages that depend on them, by exact name with `dpkg --purge` — `apt-get purge` of the
-three alone fails. A DAG needing SSH, SAML or a compiler must revisit that. **`docker-compose.yml` still runs
+three alone fails. A DAG needing SSH, SAML or a compiler must revisit that. The base image brings its own
+version of many Python packages, and pip leaves one alone while it fits: a repaired version must be the
+**lower bound** in `etl/requirements.txt` (`pyarrow>=16` kept 25.0.1, CVE-2026-111497). **`docker-compose.yml` still runs
 `command: webserver`, an Airflow 2 command**; Airflow 3 uses `api-server` plus a separate
 `dag-processor`, so the compose Airflow services are not expected to start until that is changed.
 
@@ -635,7 +637,10 @@ Nine separate instances found. Look for this pattern — and for its inverted fo
    `|| echo "0"`, and `"Vulnerabilities": null` (Trivy's output for a clean target) crashed
    `.get(..., [])` into the same `0`. It also stopped at the first bad image and never uploaded
    the reports. Now every listed image must have a readable report, all are counted before it
-   fails, and the upload runs `if: always()`. The first honest run found 36 CRITICALs in Airflow.
+   fails, and the upload runs `if: always()`. The first honest run found 36 CRITICALs in Airflow. It
+   names each one since 30 December. **It does not see Node itself**: it said 0 for the web image while that ran
+   Node 20, which ended on 30 April 2026 with the same hole open. Keep `frontend/Dockerfile` and the
+   workflows on a maintained line by hand (24, until April 2028).
 7. `docker/Dockerfile.airflow` was `FROM apache/airflow:2.10.0`, but `etl/requirements.txt`
    listed `apache-airflow>=2.9.0`, so pip silently **upgraded the image to Airflow 3.4.1** —
    which removed `schedule_interval`, so every DAG fails to import. Airflow is now pinned on

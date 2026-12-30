@@ -28,7 +28,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
       - run: cd frontend && npm ci && npm run db:generate && npx eslint . --max-warnings 0
 
   test-python:
@@ -155,7 +155,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
       - run: cd frontend && npm ci && npm run db:generate && npm run build:site
       - name: Re-check out/ independently of the build script
         run: |
@@ -204,7 +204,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
       - run: cd frontend && npm ci && npm run db:generate && npm run build
 
   docker-build:

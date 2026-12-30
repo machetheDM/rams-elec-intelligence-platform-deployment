@@ -52,7 +52,7 @@ services:
       postgres:
         condition: service_healthy
     # NOTE: healthchecks use the interpreter already in the image, NOT curl.
-    # python:3.12-slim and node:20-alpine both ship WITHOUT curl, so a
+    # python:3.12-slim and node:24-alpine both ship WITHOUT curl, so a
     # `curl -f` probe exits -1 with "executable file not found in $PATH".
     # That marks every service unhealthy forever, which in turn means
     # `depends_on: condition: service_healthy` can never be satisfied and
@@ -220,7 +220,7 @@ services:
       dispatch:
         condition: service_healthy
     healthcheck:
-      # node, not python — this image is node:20-alpine. Busybox wget would
+      # node, not python — this image is node:24-alpine. Busybox wget would
       # also work here, but node is the reason this image exists so it can
       # never be missing.
       test: ["CMD", "node", "-e", "require('http').get('http://localhost:3000',r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"]
