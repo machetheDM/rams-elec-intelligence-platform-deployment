@@ -4,14 +4,46 @@
     {
       "name": "frontend",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev", "--prefix", "frontend"],
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "--prefix",
+        "frontend"
+      ],
       "port": 3000
     },
     {
       "name": "frontend-prod",
       "runtimeExecutable": "node",
-      "runtimeArgs": ["frontend/.next/standalone/server.js"],
+      "runtimeArgs": [
+        "frontend/.next/standalone/server.js"
+      ],
       "port": 3001
+    },
+    {
+      "name": "site-export",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "frontend/scripts/serve-site.mjs"
+      ],
+      "port": 4173
+    },
+    {
+      "name": "chatbot",
+      "runtimeExecutable": "py",
+      "runtimeArgs": [
+        "-3.14",
+        "-m",
+        "uvicorn",
+        "main:app",
+        "--app-dir",
+        "services/chatbot",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "8003"
+      ],
+      "port": 8003
     }
   ]
 }

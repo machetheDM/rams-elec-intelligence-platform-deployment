@@ -1,213 +1,380 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { useChatbot } from "@/hooks/useChatbot";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
+
+import { useFloating } from "@/components/layout/StickyCallButton";
+import { useChatbot, type ChatDisplayMessage } from "@/hooks/useChatbot";
+import { askHere, askServer, CHAT_URL, getReady, MAX_QUESTION_CHARS } from "@/lib/api/chatbot";
+import { PHONE_DISPLAY, PHONE_HREF } from "@/lib/company";
+
+import { wake, type Aim } from "./gaze";
+import Helper from "./Helper";
 
 /**
- * Floating RAG chat widget — presentation only.
+ * "Ask us" — the public site's floating chat. Presentation only: state lives in
+ * useChatbot, and the answers come from lib/chat/engine.ts, in this browser. It is in
+ * every build unless NEXT_PUBLIC_CHAT_ENABLED=false (ChatSlot.tsx).
  *
- * All message state and transport lives in useChatbot; this component
- * renders whatever the hook exposes and calls sendMessage(). Keyboard
- * accessible: Escape closes, focus moves to the input on open.
+ * Interaction patterns, studied on another site's widget and rebuilt here
+ * from scratch (no code, text or artwork copied):
+ *   - a labelled launcher with a small character whose eyes follow the mouse;
+ *   - a NON-modal dialog: the page stays usable behind it;
+ *   - focus goes to the question box on open, Escape closes, and focus
+ *     returns to the launcher;
+ *   - suggested questions until the first one is asked;
+ *   - replies announced politely to screen readers (role="log");
+ *   - a way to reach a person that is always on screen, not only on failure.
+ *
+ * On a touch screen focus goes to the panel, not the box: focusing the box brings up
+ * the on-screen keyboard, which covers the suggested questions before they are seen.
+ *
+ * One pattern deliberately NOT borrowed: that widget asks visitors to sign in
+ * with an email or Google account before it answers. This one asks for no
+ * details, and what is typed here is neither sent nor kept: the footer says so. A
+ * build with a CHAT_URL sends questions to a server that may use an outside AI
+ * service, so there the footer says that instead. A quote goes through /inquire,
+ * which carries the consent wording.
+ *
+ * Every reply is rendered as plain text. Links and the phone number in the UI
+ * come from lib/company.ts, never from the server's reply.
  */
 
-const GREETING = {
-  role: "assistant" as const,
-  content:
-    "Hello! I'm the Rams @Elec AI Assistant. I can help with electrical compliance, cold room and HVAC maintenance, load-shedding protection, and service pricing ranges.\n\nWhat can I help you with?",
-};
+const ask = CHAT_URL ? askServer(CHAT_URL) : askHere;
 
+const SMALL_PRINT = CHAT_URL
+  ? "Answers can be wrong, so check with us. Your question may go to an outside AI service: no personal details, please."
+  : "Automatic answers, so check with us. What you type stays on this device.";
+
+/** Questions the knowledge base can answer — test_knowledge.py checks each one. */
 const SUGGESTIONS = [
-  "What is SANS 10142?",
-  "How do I protect a cold room during load shedding?",
-  "What does a compliance audit cost?",
+  "Which areas do you work in?",
+  "Do you repair ovens and ice machines?",
+  "Can you do a certificate of compliance?",
+  "What are your opening hours?",
 ];
 
+const GREETING: ChatDisplayMessage = {
+  role: "assistant",
+  kind: "greeting",
+  content:
+    "Hello. Ask me what we repair, where we work or when we're open. I can't give prices.\n\n" +
+    `Sparks, or a burning smell? Phone ${PHONE_DISPLAY} now.`,
+};
+
+/** The phone number in a sentence, kept on one line. */
+const PHONE_WHOLE = PHONE_DISPLAY.replaceAll(" ", "\u00a0");
+
+/** Replies that should put "phone us" and "ask for a quote" in front of the visitor. */
+const HANDOFF_KINDS = new Set(["refusal", "no_answer", "unavailable"]);
+
+function Handoff({ phone, form, onNavigate }: { phone: boolean; form: boolean; onNavigate: () => void }) {
+  return (
+    <div className="mt-3 flex flex-wrap gap-2">
+      {phone && (
+        <a href={PHONE_HREF} className="btn-primary btn-small">
+          Phone {PHONE_DISPLAY}
+        </a>
+      )}
+      {form && (
+        <Link href="/inquire" onClick={onNavigate} className="btn-outline btn-small">
+          Ask for a quote
+        </Link>
+      )}
+    </div>
+  );
+}
+
+function Bubble({ msg, onNavigate }: { msg: ChatDisplayMessage; onNavigate: () => void }) {
+  if (msg.role === "user") {
+    return (
+      <p className="ask-said ml-auto w-fit max-w-[85%] whitespace-pre-wrap px-4 py-2.5 text-body [overflow-wrap:anywhere]">
+        <span className="sr-only">You: </span>
+        {msg.content}
+      </p>
+    );
+  }
+
+  const emergency = msg.kind === "emergency";
+  const handoff = msg.kind !== undefined && HANDOFF_KINDS.has(msg.kind);
+  // A reply that mentions the form gets the site's own button for it, in place of its path.
+  const form = !emergency && (handoff || msg.content.includes("/inquire"));
+  return (
+    <div className={`surface ask-reply w-fit max-w-[94%] px-4 py-3 text-body ${emergency ? "ask-urgent" : ""}`}>
+      <span className="sr-only">Rams @Elec assistant: </span>
+      {msg.content
+        .replaceAll(" at /inquire", "")
+        .replaceAll(PHONE_DISPLAY, PHONE_WHOLE)
+        .split(/\n{2,}/)
+        .map((words, i) => (
+          <p key={i} className={`whitespace-pre-wrap [overflow-wrap:anywhere] ${i ? "mt-2" : ""}`}>
+            {words}
+          </p>
+        ))}
+      {msg.kind === "answer" && msg.sources && msg.sources.length > 0 && (
+        <p className="mt-2.5 border-t border-line pt-2 text-small text-soft">
+          From this site: {msg.sources.map((s) => s.title).join(" · ")}
+        </p>
+      )}
+      {(emergency || handoff || form) && (
+        <Handoff phone={emergency || handoff} form={form} onNavigate={onNavigate} />
+      )}
+    </div>
+  );
+}
+
+/** Roughly where the last typed letter is, for the helper to look at. */
+function caret(box: HTMLTextAreaElement | null) {
+  if (!box) return null;
+  const { left, bottom, width } = box.getBoundingClientRect();
+  return { x: left + ((16 + box.value.length * 8.4) % width), y: bottom - 20 };
+}
+
+function middle(el: Element | null | undefined) {
+  if (!el) return null;
+  const { left, top, width, height } = el.getBoundingClientRect();
+  return { x: left + width / 2, y: top + height / 2 };
+}
+
 export default function ChatWidget() {
+  // Hooks run before the "hidden" check, so the conversation survives a visit
+  // to /inquire: the component stays mounted and only stops drawing.
   const [open, setOpen] = useState(false);
+  const [used, setUsed] = useState(false);
   const [input, setInput] = useState("");
-  const { messages, sending, sendMessage } = useChatbot([GREETING]);
+  const { messages, sending, sendMessage } = useChatbot(ask, [GREETING]);
+  const { place, move } = useFloating(usePathname());
 
-  const endRef = useRef<HTMLDivElement>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const headingId = useId();
+  const panelId = useId();
+  const launcherRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLElement>(null);
+  const logRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+
+  // What the helper in the panel looks at instead of the pointer. A ref: it changes
+  // on every letter typed and draws nothing by itself.
+  const aim = useRef<Aim | null>(null);
+  const aimTimer = useRef(0);
+  const lookAt = useCallback((what: Aim, ms = 0) => {
+    aim.current = what;
+    wake();
+    window.clearTimeout(aimTimer.current);
+    if (!ms) return;
+    aimTimer.current = window.setTimeout(() => {
+      aim.current = null;
+      wake();
+    }, ms);
+  }, []);
+  useEffect(() => () => window.clearTimeout(aimTimer.current), []);
+
+  const takeFocus = useCallback(() => {
+    const touch = window.matchMedia("(hover: none) and (pointer: coarse)").matches;
+    (touch ? panelRef : inputRef).current?.focus({ preventScroll: true });
+  }, []);
+
+  const close = useCallback(() => setOpen(false), []);
 
   useEffect(() => {
-    if (open) endRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages, open, sending]);
+    if (open) {
+      if (!CHAT_URL) getReady();
+      setUsed(true);
+      takeFocus();
+      return;
+    }
+    // Return focus to where the visitor was, as a dialog should. Not on the first
+    // render, when nothing has been opened.
+    aim.current = null;
+    if (used) launcherRef.current?.focus({ preventScroll: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `used` must not run this again
+  }, [open, takeFocus]);
 
+  const asked = messages.some((m) => m.role === "user");
+
+  // Show the newest message from its first line. Not before the first question: it would
+  // scroll the greeting's opening line out of view on short screens.
   useEffect(() => {
-    if (open) inputRef.current?.focus();
-  }, [open]);
+    const log = logRef.current;
+    if (!open || !asked || !log) return;
+    const newest = log.lastElementChild as HTMLElement | null;
+    log.scrollTop = newest ? newest.offsetTop - log.offsetTop - 12 : log.scrollHeight;
+    lookAt(() => middle(log.lastElementChild), sending ? 0 : 2400);
+  }, [messages, open, sending, asked, lookAt]);
 
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
+      if (e.key === "Escape") close();
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open, close]);
+
+  // The on-screen keyboard covers fixed elements without changing dvh, so the panel is
+  // told how much of the screen is left. Zooming in also shrinks it, and is not a keyboard.
+  useEffect(() => {
+    const view = window.visualViewport;
+    const panel = panelRef.current;
+    if (!open || !view || !panel) return;
+    const fit = () => {
+      const covered = window.innerHeight - view.height - view.offsetTop;
+      const up = covered > 120 && view.scale < 1.05;
+      panel.toggleAttribute("data-keyboard", up);
+      panel.style.setProperty("--keyboard", up ? `${covered}px` : "0px");
+      panel.style.setProperty("--room", `${view.height}px`);
+    };
+    fit();
+    view.addEventListener("resize", fit);
+    view.addEventListener("scroll", fit);
+    return () => {
+      view.removeEventListener("resize", fit);
+      view.removeEventListener("scroll", fit);
+    };
   }, [open]);
+
+  if (!place) return null;
 
   const submit = (text: string) => {
     if (!text.trim() || sending) return;
-    sendMessage(text);
+    void sendMessage(text);
     setInput("");
+    takeFocus();
   };
+
+  const remaining = MAX_QUESTION_CHARS - input.length;
 
   return (
     <>
-      {/* ---- Launcher ---- */}
+      {/* Hidden, not removed, while the panel is open: the helper has moved into it. Never
+          with a transition on the way back: focus is refused until it has ended. */}
       <button
-        onClick={() => setOpen((v) => !v)}
+        ref={launcherRef}
+        type="button"
+        onClick={() => setOpen(true)}
+        aria-haspopup="dialog"
         aria-expanded={open}
-        aria-label={open ? "Close AI assistant" : "Open AI assistant"}
-        className="fixed bottom-6 right-6 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-brand-500 text-industrial-950 shadow-lg shadow-brand-500/25 transition-all duration-300 hover:bg-brand-400 hover:shadow-brand-500/40 active:scale-95 lg:bottom-8 lg:right-8"
+        aria-controls={panelId}
+        className={`ask-pill fixed bottom-0 right-4 z-40 mb-[calc(1rem+env(safe-area-inset-bottom))] inline-flex h-14 items-center gap-2.5 rounded-full pl-1 pr-5 lg:h-16 lg:pr-6 text-body font-semibold duration-200 lg:right-8 lg:mb-8 ${
+          open ? "invisible" : move
+        }`}
       >
-        {open ? (
-          <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        ) : (
-          <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={1.8}
-              d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.86 9.86 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
-            />
-          </svg>
-        )}
+        <span className="ask-face">
+          <span className="ask-face-cut">
+            <Helper />
+          </span>
+        </span>
+        Ask us
       </button>
 
-      {/* ---- Panel ---- */}
       {open && (
-        <div
+        <section
+          ref={panelRef}
+          id={panelId}
           role="dialog"
-          aria-label="Rams @Elec AI Assistant"
-          className="animate-slide-up fixed bottom-24 right-4 z-50 flex w-[calc(100vw-2rem)] max-w-sm flex-col overflow-hidden rounded-xl border border-industrial-800 bg-industrial-950 shadow-2xl shadow-black/60 lg:bottom-28 lg:right-8"
-          style={{ height: "min(32rem, calc(100vh - 10rem))" }}
+          aria-modal="false"
+          aria-labelledby={headingId}
+          tabIndex={-1}
+          className="ask-panel field-light"
         >
-          {/* Header */}
-          <div className="flex items-center gap-3 border-b border-industrial-800 bg-industrial-900 px-4 py-3.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-500/10 text-brand-500">
-              <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={1.5}
-                  d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"
-                />
-              </svg>
+          <header className="ask-head field-dark">
+            <span className="ask-house">
+              <Helper lit={sending} aim={aim} />
             </span>
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-semibold text-white">AI Assistant</p>
-              <p className="font-mono text-[10px] uppercase tracking-[0.15em] text-industrial-500">
-                SANS 10142 · Cold Room · Load Shedding
-              </p>
+              <h2 id={headingId} className="font-display text-title">
+                Ask Rams @Elec
+              </h2>
+              <p className="ask-sub text-small text-soft">Answers from this site</p>
             </div>
-          </div>
+            <button
+              type="button"
+              onClick={close}
+              aria-label="Close chat"
+              className="round-btn grid h-11 w-11 shrink-0 place-items-center self-start rounded-full"
+            >
+              <svg aria-hidden="true" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </header>
 
-          {/* Messages */}
-          <div className="flex-1 space-y-3 overflow-y-auto p-4">
+          <div ref={logRef} role="log" aria-live="polite" aria-relevant="additions" tabIndex={0} className="ask-log space-y-3">
             {messages.map((msg, i) => (
-              <div key={i} className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}>
-                <div
-                  className={`max-w-[85%] rounded-lg px-3.5 py-2.5 text-sm leading-relaxed ${
-                    msg.role === "user"
-                      ? "bg-brand-500 text-industrial-950"
-                      : msg.escalate
-                        ? "border border-red-500/25 bg-red-500/10 text-industrial-100"
-                        : "bg-industrial-900 text-industrial-100"
-                  }`}
-                >
-                  <p className="whitespace-pre-wrap">{msg.content}</p>
-                  {msg.sources && msg.sources.length > 0 && (
-                    <div className="mt-2.5 border-t border-industrial-700 pt-2">
-                      <p className="mono-label-muted">Sources</p>
-                      {msg.sources.slice(0, 2).map((s, j) => (
-                        <p key={j} className="mt-1 text-[11px] italic leading-relaxed text-industrial-400">
-                          &ldquo;{s.excerpt}&rdquo;
-                        </p>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </div>
+              <Bubble key={i} msg={msg} onNavigate={close} />
             ))}
 
             {sending && (
-              <div className="flex justify-start">
-                <div className="rounded-lg bg-industrial-900 px-3.5 py-3">
-                  <div className="flex gap-1">
-                    {[0, 150, 300].map((delay) => (
-                      <span
-                        key={delay}
-                        className="h-1.5 w-1.5 animate-bounce rounded-full bg-industrial-500"
-                        style={{ animationDelay: `${delay}ms` }}
-                      />
-                    ))}
-                  </div>
-                </div>
+              <div className="surface ask-reply w-fit px-4 py-3.5">
+                <span className="sr-only">The assistant is writing a reply</span>
+                <span className="ask-dots block" aria-hidden="true">
+                  <i />
+                  <i />
+                  <i />
+                </span>
               </div>
             )}
 
-            {/* Suggestion chips — only before the first user turn */}
-            {messages.length === 1 && !sending && (
-              <div className="space-y-2 pt-2">
-                {SUGGESTIONS.map((suggestion) => (
-                  <button
-                    key={suggestion}
-                    onClick={() => submit(suggestion)}
-                    className="block w-full rounded-lg border border-industrial-800 px-3 py-2 text-left text-xs text-industrial-300 transition-colors hover:border-brand-600/40 hover:text-brand-400"
-                  >
-                    {suggestion}
+            {!asked && !sending && (
+              <div role="group" aria-label="Suggested questions" className="grid justify-items-start gap-2 pt-1">
+                {SUGGESTIONS.map((s) => (
+                  <button key={s} type="button" onClick={() => submit(s)} className="choice text-left text-small">
+                    {s}
                   </button>
                 ))}
               </div>
             )}
-
-            <div ref={endRef} />
           </div>
 
-          {/* Composer */}
-          <div className="border-t border-industrial-800 bg-industrial-900 p-3">
-            <div className="flex gap-2">
-              <input
+          <form
+            className="ask-foot text-small"
+            onSubmit={(e) => {
+              e.preventDefault();
+              submit(input);
+            }}
+          >
+            <div className="input ask-box">
+              <label htmlFor={`${panelId}-q`} className="sr-only">
+                Your question
+              </label>
+              <textarea
+                id={`${panelId}-q`}
                 ref={inputRef}
-                type="text"
+                rows={1}
                 value={input}
-                onChange={(e) => setInput(e.target.value)}
+                maxLength={MAX_QUESTION_CHARS}
+                onChange={(e) => {
+                  setInput(e.target.value);
+                  lookAt(() => caret(inputRef.current), 1500);
+                }}
                 onKeyDown={(e) => {
                   if (e.key === "Enter" && !e.shiftKey) {
                     e.preventDefault();
                     submit(input);
                   }
                 }}
-                placeholder="Ask a question..."
-                disabled={sending}
-                aria-label="Message"
-                className="flex-1 rounded-lg border border-industrial-700 bg-industrial-950 px-3 py-2.5 text-sm text-white placeholder:text-industrial-600 focus:border-transparent focus:ring-2 focus:ring-brand-500"
+                placeholder="Your question"
               />
-              <button
-                onClick={() => submit(input)}
-                disabled={!input.trim() || sending}
-                aria-label="Send message"
-                className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg bg-brand-500 text-industrial-950 transition-all hover:bg-brand-400 disabled:bg-industrial-800 disabled:text-industrial-600"
-              >
-                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
+              <button type="submit" disabled={!input.trim() || sending} aria-label="Send question" className="ask-send">
+                <svg aria-hidden="true" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 19V5M6 11l6-6 6 6" />
                 </svg>
               </button>
             </div>
-            <p className="mt-2 text-[10px] leading-relaxed text-industrial-600">
-              General guidance only. For emergencies call{" "}
-              <a href="tel:+27711018493" className="text-brand-500 hover:text-brand-400">
-                +27 71 101 8493
+            {remaining < 100 && (
+              <p className="mt-1.5 text-right text-soft" aria-live="polite">
+                {remaining} characters left
+              </p>
+            )}
+            <p className="mt-1">
+              Talk to a person:{" "}
+              <a href={PHONE_HREF} className="link inline-flex min-h-11 items-center">
+                {PHONE_DISPLAY}
               </a>
-              .
             </p>
-          </div>
-        </div>
+            <p className="ask-note text-soft">{SMALL_PRINT}</p>
+          </form>
+        </section>
       )}
     </>
   );

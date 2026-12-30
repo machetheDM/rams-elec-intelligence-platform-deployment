@@ -42,7 +42,9 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Optional
 
-from pdf import PDFExtractor
+# Package-relative. A bare `from pdf import ...` resolves only when extractors/
+# itself is on sys.path, so the fallback crashed the first time it was needed.
+from .pdf import PDFExtractor
 
 logger = logging.getLogger("etl.extractors.textract")
 

@@ -664,3 +664,508 @@ matches the provider schema offline; it proves nothing about quotas, globally-un
 collisions, regional SKU availability, or RBAC. `terraform/README.md` now states exactly which
 claims CI supports and which it does not, so the next session cannot honestly upgrade the wording.
 
+---
+
+---
+
+## CI was red for a month because a dependency's default changed — 2026-11-04
+
+### Symptom
+
+`Rams @Elec CI` had failed on every push to `main` since 2026-10-09. One job of nine,
+`Test Python (pytest + coverage)`, exiting 2 before running a single test:
+
+```
+collected 46 items / 4 errors
+ERROR services/chatbot/test_health.py
+ERROR services/dispatch/test_health.py
+ERROR services/loadshedding/test_health.py
+ERROR services/triage/test_health.py
+  /opt/.../sqlalchemy/dialects/postgresql/psycopg.py:497: in import_dbapi
+      import psycopg
+  E   ModuleNotFoundError: No module named 'psycopg'
+```
+
+The obvious reading — "psycopg is missing from requirements" — is wrong, and acting on it would
+have installed a second Postgres driver the project does not use.
+
+### Cause
+
+`psycopg2-binary` *was* installed, and the log confirms it: `Successfully installed
+... psycopg2-binary-2.9.13 ...`. The missing module is `psycopg`, which is psycopg **v3** — a
+different package.
+
+Nothing in the repo asks for psycopg v3. SQLAlchemy did, on its own:
+
+| SQLAlchemy | `sqlalchemy/dialects/postgresql/__init__.py` |
+|---|---|
+| 2.0.49 | `base.dialect = dialect = psycopg2.dialect` |
+| 2.1.8  | `base.dialect = dialect = psycopg.dialect` |
+
+Verified by reading both wheels rather than trusting the changelog. **SQLAlchemy 2.1 changed
+which DBAPI the bare `postgresql://` scheme resolves to.** Every requirements file said
+`sqlalchemy>=2.0.0`, so the 2026-10-09 CI run picked up 2.1 and `create_engine()` went looking
+for a driver that was never installed. `create_engine` imports the DBAPI eagerly, so this lands
+at module import — which is why pytest died in *collection* and took four unrelated service test
+files with it.
+
+### Why it survived a month
+
+It is invisible locally. This machine holds SQLAlchemy 2.0.49, so `py -3.14 -m pytest` was green
+the whole time — 41 passed, 8 skipped — while `main` was red. An unpinned `>=` range does not
+mean "any version works"; it means "tested on whatever the resolver felt like that day", and the
+laptop and the runner had quietly diverged onto different sides of a breaking change.
+
+The other eight CI jobs stayed green throughout, so the repo looked broadly healthy. That is the
+same shape as the `Dependency Review` entry above: a gate reporting something other than the
+truth about the thing it is supposed to gate.
+
+### Fix
+
+Two halves, deliberately.
+
+**1. Pin `sqlalchemy>=2.0.0,<2.1`** in the six requirements files that carry it. This is what
+actually turns CI green, because CI supplies `DATABASE_URL` from workflow env and no code change
+can reach that string.
+
+**2. Name the driver in every hard-coded default URL** — `postgresql+psycopg2://` across nine
+call sites in `services/`, `etl/`, `ml/` and `dashboard/`. This is not what fixes CI; it removes
+the reliance on a silent default everywhere the repo *does* control the string, so those paths
+survive the pin being lifted later.
+
+`lambda/followup_trigger/handler.py` already did the right thing and was the model for the second
+half — it pins `SQLAlchemy==2.0.36` exactly and rewrites whatever URL it reads to
+`postgresql+pg8000://`, with a comment saying why. That discipline existed in one corner of the
+repo and had never been applied to the services.
+
+### What was deliberately not done
+
+- **Not migrating to psycopg v3.** It is the forward path and it is a real migration — different
+  driver, different connection handling, six services and the ETL to re-verify. Unblocking CI is
+  not the moment. Recorded as an open thread instead of half-done.
+- **Not making `ci.yml`'s `DATABASE_URL` explicit.** It still says bare `postgresql://` on
+  purpose. That keeps CI the canary: if someone lifts the pin without migrating the driver, CI
+  fails rather than only other people's laptops. Fixing the canary would have been the easiest
+  way to make the symptom disappear without fixing anything.
+- **Not bundling the Trivy finding.** The weekly security scan went red on 2026-11-02 with
+  CRITICAL findings in the Airflow image. Unrelated cause, needs its own verification, and a base
+  image bump does not belong in a dependency-pin PR.
+
+### Lessons learned
+
+Fifth instance of the project's signature bug class, and the first where the drifting thing was
+not in the repository at all. The previous four were a wrong string, an unchecked `rowcount`, a
+missing binary, and a disabled repo setting. This one was an upstream library's *default* — code
+that was correct when written and became wrong while nobody edited it.
+
+The practical rule that came out of it: a `>=` range on anything that resolves a driver, a
+backend, or a transport is not a pin, it is a bet that the maintainers will not change their
+default. They are allowed to, and SemVer permits it at a minor bump when the project's own
+compatibility promise scopes it that way.
+
+---
+
+## Splitting one Next app into a public export and a private app — 2026-11-05
+
+### The requirement
+
+The public site is now hosted as a static export on the Manager app's Cape Town server, and
+its deploy script **refuses** any build containing `/admin`, `/dashboard`, `/equipment`,
+`/service-history`, `/compliance`, `/chatbot`, `/login` or `/api` — those pages run on
+invented seed data. Hiding a nav link is not enough; the files must not exist in `out/`.
+
+### Why this was not a one-line config change
+
+`output: "export"` is **app-wide**. Running it against the app as it stood failed:
+
+```
+Error: export const dynamic = "force-static"/export const revalidate not configured
+on route "/api/analytics/equipment" with "output: export"
+```
+
+17 route handlers, 7 of them POST (which cannot be exported at all), plus NextAuth and six
+pages calling `auth()`. The nine GET handlers could technically take `force-static`, but they
+read Prisma at request time, so freezing them at build would serve numbers frozen on build
+day — a wrong answer wearing a fix's clothes.
+
+The same probe surfaced something quieter and worse:
+
+```
+⚠ Specified "headers" will not automatically work with "output: export"
+```
+
+A **warning, not an error**. A static build would have succeeded and shipped with no CSP and
+none of the eight security headers, while `next.config.ts` still listed all of them and still
+read as correct. That is the project's silent-no-op class again, this time deleting a
+documented ECCU510 control.
+
+### What was chosen: pageExtensions
+
+Three options were real:
+
+| | Approach | Why not |
+|---|---|---|
+| a | A second Next app for the public site | Duplicate `package.json` and `node_modules`, second CI install, shared code behind an `externalDir` alias |
+| b | A build script that renames directories and restores them | Mutates the working tree mid-build; a crash leaves the repo broken |
+| **c** | **`pageExtensions`** | chosen |
+
+Next treats a file as a route only when its name matches `page.<ext>` for an extension in
+`pageExtensions`. Public routes are therefore named `page.site.tsx`, and the site build lists
+only the `site.*` extensions. `admin/page.tsx`, `(portal)/**`, `login/page.tsx` and every
+`api/route.ts` are then **not routes at all** — so `output: "export"` never has to reject a
+route handler it cannot render. The private build lists both sets and still serves everything.
+
+Cost: one naming convention, one config branch, and a rule that a folder must never hold both
+`page.tsx` and `page.site.tsx`. No duplication, no file moves, nothing at runtime.
+
+Verified rather than assumed, on a throwaway branch before committing to it: the probe build
+produced exactly the `.site.tsx` routes and an `out/` with none of the eight forbidden paths.
+
+### Three things the work turned up
+
+**The custom 404 was free.** `not-found.site.tsx` exports to `out/404.html`, which is what the
+server returns for unknown paths. Without one the visitor gets nginx's default — no way back,
+no phone number.
+
+**`eslint-plugin-security` fought the verifier.** Probing each forbidden path with
+`existsSync` drew three `detect-non-literal-fs-filename` warnings, and CI fails on warnings.
+Restructuring to a single `readdirSync` of a constant directory plus pure string comparison
+removed them without a disable comment — and is the better implementation anyway, since it
+handles the folder form and the `.html` form from one listing.
+
+**`out/` was not in eslint's ignores.** Only `.next/**` was. Running the site build and then
+`eslint .` reported **3,928 problems** from the minified export. Nobody had hit it because
+nobody had produced an `out/` before. Added, with a comment.
+
+### What guards it now
+
+`npm run build:site` runs the same forbidden-path assertion the deploy does, so a laptop build
+fails the way the deploy would, three minutes earlier. `ci.yml`'s `public-site-export` job runs
+the build and then re-checks `out/` **independently of the script**, so weakening the script
+does not quietly weaken the gate.
+
+Nothing is deployed. The command that produces the folder is `npm run build:site` in
+`frontend/`, and shipping it remains the owner's step.
+
+---
+
+## 2026-12-28 — The website gets its own pictures
+
+The brief was a site that could only belong to this company, never plain, and realistic. Stock
+photographs fail the first test (any electrician could have them) and flat drawings fail the last.
+
+**Decision: model the equipment ourselves in 3D and render it.** Seventeen objects, one camera, one
+light. Because each model is built from named parts, the same work also gives the scroll scenes: a
+cold room, a map of Limpopo and five machines that assemble as the visitor scrolls. The page loads
+pictures and moves them with CSS; there is no 3D engine in the browser and no new dependency.
+
+| Option | Why not, or why |
+|---|---|
+| Stock 3D models | Licences, and they show real makes |
+| WebGL in the page | Hundreds of kilobytes of script, poor on cheap phones, nothing without JavaScript |
+| **Pre-rendered parts moved by CSS** | chosen: works without scripts, still under reduced motion |
+
+### What measuring found that looking did not
+
+The page scored zero for layout shift on every warm run. A cold run, a first visit, showed 0.08: the
+opening paragraph's width was set in `ch`, which is a different length in the stand-in font, so the
+text took one line more until the web font arrived. The same check then found the slideshow moving
+everything under it every five seconds on phones, because captions differ in length. Both are gone.
+
+An earlier entry in `CLAUDE.md` had put the 0.08 down to the act of taking screenshots. That
+explanation fitted and was wrong. It lasted because warm runs kept agreeing with it.
+
+---
+
+## 2026-12-28 — The chat that was finished and never shipped
+
+The website went live today without the chat the owner had asked for. The chat was finished four days
+earlier and every check passed. It asked a server for its answers; that server had never been built,
+so the public build left the chat out, and CI even checked that it was absent. Three facts, each
+correct and each written down, in two sessions that did not read each other.
+
+**Decision: answer in the visitor's browser.** The chat service already had a mode without a model:
+rules, word lists and sentences from the site. That needs no server.
+
+| Option | Why not, or why |
+|---|---|
+| Add the endpoint to the Manager app | The chat would stop whenever that server does. Needed only for a language model |
+| A small function at the web host | Somewhere new to deploy, watch and secure, for work a browser can do |
+| **Run the same rules in the browser** | chosen: nothing to run or pay for, no key, no question leaves the device |
+
+The price is a second copy of the steps, in TypeScript. Patterns, word lists and replies stay in the
+Python service and are exported as data; only the steps between them are written twice. Two copies
+drift, so a test puts 344 questions to the browser's copy and wants the service's answers word for
+word. A one-off run of 12,000 generated messages found no difference.
+
+### What it turned up
+
+- **Python and JavaScript disagree on what a letter is.** "spárking" was a word to one and two
+  fragments to the other, and neither saw the danger in it. Both copies now reduce a message to plain
+  keyboard letters first, which closed that hole in the service as well.
+- **A pattern that works on this laptop can stop the whole chat on an older iPhone.** Look-behind
+  arrived in Safari in 2023. The exporter now refuses it.
+- **The first version of the new check failed a good build.** It looked for "I don't have that", and
+  the bundler writes the apostrophe as `\'`. A check has to be seen to pass and to fail.
+
+---
+
+## 2026-12-28 — What well-known sites have, and ours did not
+
+The owner asked for the site to be held against those of world-known companies, and for what is
+missing to be built; their own example was the cookie window. Ten sites were looked through, and the
+full table is in [design/site-comparison.md](design/site-comparison.md). Added: a cookie card with
+two equal buttons, a services menu, a page for each of the six services, a town finder, a site
+search, a page of questions, privacy, terms and accessibility pages, breadcrumbs, an open sign, and
+the data search engines read.
+
+**Decision: leave out whatever needs a fact only the company has.** Reviews, guarantees,
+certificates, client names, offers and social accounts are what makes those sites look established.
+Made up, they would do the opposite the first time a customer asked about one.
+
+**Decision: a cookie card that asks for something.** The site kept nothing on anybody's device, so
+there was nothing to accept. Copying the window without the reason would have been decoration, and
+untrue. So there is now something worth asking: may we remember your town, and an enquiry you have
+not finished?
+
+### What checking turned up
+
+- **The site sent the town a visitor typed to its host, while the privacy page said it did not.**
+  The town travelled in the next page's address (`/inquire?town=…`), and Next fetches the pages it
+  sees links to, before anybody presses them. It now travels behind a `#`, which browsers keep to
+  themselves. Reading the code did not show this; listing every request the browser made did.
+- **The chat said "this site doesn't say anything" to a question printed on the front page.** The
+  site had grown answers the chat could not find. Both now read one list, and a test asks the chat
+  every question on it.
+- **"Closed now" stood beside "Power out? Phone us, any day of the week".** True, and it would have
+  sent an emergency caller to somebody else. The sign now says when we open.
+- **The same trap twice.** A text width in `ch` changes when the web font arrives, so lines re-wrap
+  and the page jumps. This journal and `CLAUDE.md` both said so already, and the new pages did it
+  again. Running text is now in `rem` everywhere.
+- **A hint in the town box had 2.5 to 1 contrast**, where 4.5 is the least allowed. It looked fine
+  to the eye that had chosen it.
+- **The new link checker failed a good build** over an address written as `%5Bservice%5D`. As with
+  the chat check above: a check has to be seen to pass and to fail.
+- **Reading it all again before committing found what the tests had not.** On the evening before a
+  public holiday the open sign said "Closed tomorrow", which the company never told us. A remembered
+  town was kept anew on every visit, so its 30 days never ended, while the privacy page said they
+  did. A button that shows "Call us" was announced as "Phone Rams @Elec on…", so somebody who speaks
+  to their phone could not press it by its name. `/questions#%` broke the page. Each has a test now.
+
+---
+
+## 2026-12-29 — Opening a page contacts nobody else
+
+The photographs were links to Unsplash. So Unsplash saw the internet address of everybody who opened a
+page with a photograph on it, and the new privacy page had to say so.
+
+**Decision: our own copies, made by a tool and never by hand.**
+
+| Option | Why not, or why |
+|---|---|
+| Keep the links and say so in the privacy page | Honest, and still a stranger looking on for no gain to the visitor |
+| An image service at the web host | Another thing to set up, for eleven pictures that do not change |
+| **Copies in this repository, in six widths** | chosen: 66 files, 4.6 MB, and a screen fetches only the size it needs |
+
+The tool (`tools/site-photos/publish.py`) matters more than the copies. A phone writes the place into
+every photo, and at a job that place is a customer's address. The company's own photos will come from
+phones. The tool keeps the picture and nothing else; tried with a made-up phone photo that carried a
+place, the copies carried none.
+
+The build now fails if a page would load anything from another company, or if a size of a picture is
+missing. It was seen to pass, and to fail for each of three planted faults.
+
+### What checking turned up
+
+- **Five things did not work on phones from before 2022.** The end of the menu could not be reached, the
+  search broke the page, a misspelt town got no answer, the chat said "I can't answer right now", and its
+  panel opened above the top of the screen. The reasons were three: `.at()` on a piece of text, heights in
+  `dvh`, and `<dialog>`. They were found by taking those away from Chrome, in scripts and in styles.
+  Nobody had complained, and nobody would have: such a visitor leaves. This was an imitation. The site has
+  still not been opened in Safari or on an older phone.
+- **The chat could not tell a person selling a house what they need.** It knew the answer if they said
+  "certificate", which is the word they were asking for. Eleven ways of asking now get it. Ten questions
+  that only look alike keep the answers they had.
+- **The dark band under the slideshow's words covered half of each photo**, and most of it on a tablet. It is
+  now a shade that eases out, and on a tablet the words stand under the photo.
+- **The first contrast check of those words said 1.2 to 1.** It was reading the colour wrongly: the browser
+  gave it as `oklab()`, and the check took the three numbers for red, green and blue. A number that bad on
+  text one can plainly read is a fault in the measuring.
+- **One file that did not arrive turned the whole page black, phone number and all.** The chat's code is
+  fetched a moment after the page opens. When it was lost, React gave up on everything, and Next's own
+  error screen says "Application error" and nothing else. An optional extra had been given the power to
+  take down the page it decorates, on the kind of phone connection this company's customers have. It
+  went live with the chat on 28 December. Found by luck: a script of ours asked for `//privacy`, the page
+  came up black, and the question "what else does that?" led to blocking one file at a time. Now an optional part that does not
+  arrive is asked for again and then done without, a test refuses the old way of writing it, and
+  anything else that breaks shows a page with the phone number on it.
+- **`ramsatelec.co.za//services` was black too.** Two slashes are a common slip in a link. The host serves
+  the page, and Next takes `//services` for another website. One line now straightens the address first.
+- **The safety net itself drew a page twice.** With the new error page in place, about one load in twenty
+  of the privacy page (8 of 174, on one laptop) was drawn, thrown away and drawn again. The first suspect
+  was a small script added the same day, and the first count agreed: none in 56 loads without it. That
+  was luck. A note planted in React, at the place where it complains, gave the real answer: React had
+  reached `<main>`, had to wait for the error page's own file, and then compared `<main>` with its own
+  first child. It is a known fault (react issue 37584), fixed in React 19.3, and Next 15 brings its own
+  19.2. A Fragment with a key now does the waiting: none in 90 loads. At one in twenty, 56 clean loads in a
+  row happen about one time in fourteen, so that first count had proved very little.
+- **The site keeps working when a browser translates it**, which often breaks pages made with React, because
+  the translator swaps every piece of text for elements of its own. Two things needed a mark: the slide
+  counter, which would have stopped counting, and the logo, where "Rams" are sheep.
+
+---
+
+## 2026-12-29 — The machines that stopped putting themselves together
+
+On 28 December every machine on the Services page put itself together as a visitor scrolled. Then that page
+became one page per service, and the new one showed the same machines as still pictures. Every link worked,
+every picture was there, no test failed. A person with a phone saw it within a day.
+
+| | Site of 28 December | New version, before | After |
+|---|---|---|---|
+| `/services`: machines that build themselves | 5 of 5 | 0 of 5 | 5 of 5, and the bakkie drives in |
+| Front page, besides the cold room and the map | 0 | 0 | 8 of 8 |
+| Seconds a machine there moves: four clicks of a mouse wheel, a pause, and so on (one run each) | 0.1 to 0.2 | – | 1.3 to 1.5 |
+| A service page: how far built when it opens | – | 44 to 79% | 0%, then it builds itself |
+
+**Decision: one way to show a machine, and it cannot leave one out quietly.** `<Machine>` looks up how a
+machine is put together and stops the build when nobody has said. The build counts the machines on each page.
+Three that had never moved, the ice machine, the island freezer and the control panel, got their parts
+photographed too.
+
+### The bakkie drives in
+
+It got parts as well, and for one evening it fell into place like the machines. Then came the request to take the
+vehicle out of that and give it a movement of its own, and that is right: people wonder how a chiller is made, but
+everybody knows what a car does. It now comes out of the haze at the edge of its patch of ground, brakes, and stands.
+
+- **It is not a film** but five pictures and a formula: the ground, the shadow, the car behind and in front of its near
+  wheels, and one sheet with the wheels at twelve angles. The finished picture takes over at the end.
+- **Speed, wheels and springs come from one formula** (`drive.ts`): an even speed, even braking at 0.4 g, a nose that
+  dips one degree and rocks back. A test checks that it never goes backwards and that the wheels turn exactly as
+  far as the car moves. A wheel too fast to see is shown as the average of its twelve pictures, which is what a
+  camera would have seen.
+- **Every layer of the car was photographed with the whole car present**, the rest only hidden from the camera. So the
+  light and the shadows on it are the ones in the finished picture, and nobody should see that one take over. The film
+  showed that one still could: the ground had been photographed without the soft shadow of its own edge, so it was too
+  light there and darkened in the last tenth of a second.
+- **It does not follow the scroll.** A half-built machine is interesting, a car that stops halfway looks broken.
+
+### What measuring turned up
+
+- **The movement had been too fast to see, also on the live site.** It followed the scroll exactly, and one
+  flick of a wheel covers the whole distance in a few pictures. It now takes at least 1.7 seconds.
+- **On a service's own page the machine stood there half to three quarters built.** It is on the first screen, so the
+  distance it measures itself by was already behind it. It now builds itself when the page opens.
+- **The large chiller on the front page waited for pictures nobody had asked for.** A browser does not fetch a
+  lazy picture that is still outside the edge of its panel, and a part on its way is exactly that.
+- **Two finished pictures no longer fitted their parts**, by 3 and 4%. The ground had been changed between the
+  two, and the machine would have jumped at the end. Seen by laying one beside the other. A test now compares
+  their shapes.
+- **A part nobody can see yet could lie over the phone button.** On a phone, the chiller's fans wait above the
+  machine, invisible, exactly where "Phone" stands, and on a slow line that could last for seconds. Found by
+  holding every machine at each stage and pressing everything on the page. Parts no longer catch a tap.
+- **An iPhone below iOS 17 fetched 433 KB of parts it never shows.** It does not know `@media (scripting)`, so it
+  shows finished pictures, but the script asked for the parts all the same. Now none.
+- **On paper most machines would have been missing**, with 102 loose parts instead. The movement is now for
+  screens only.
+- **The first version of the width check looked at nothing** and reported that all was well: the shell had
+  rewritten the addresses. It now refuses to run on a page without content.
+
+### The quote form that could be sent too early
+
+On a busy laptop one check of the quote form failed: it had pressed "Send" before the page's script was there.
+Repeated, it passed eight times out of eight, and "the laptop was slow" would have been a true explanation. But a
+customer's phone is slow too. So the scripts were held back and the form filled in with made-up details:
+
+- Sent before the script was there, the browser sent the form by itself: name, phone number and message in the
+  address of the page, to the host, against what the privacy page says. The form came back empty and said nothing.
+- When the script came late, everything typed until then was wiped.
+
+It had been so since the form was first written. Now the button is off until the form can really send, what was typed
+early is kept, and if the script never comes a line says to phone and that nothing was sent. The fields have no names
+any more, so whatever a browser does with this form, nothing can get into the address.
+
+Two mistakes on the way, both found by trying the thing on what it was made for:
+
+- The first version of the build's check let the faulty page through: the word it looked for is also in the names of
+  the button's styles.
+- The first version of the repair broke a promise on the privacy page. When somebody comes back to the form, the
+  browser itself puts some of the text back. The repair took that for typing and kept a ten-day-old enquiry as if
+  it were new, so its 30 days would have started again on every visit.
+
+## 2026-12-30 — The form's repair goes live by itself
+
+The new version waits on its test address until the company has read the privacy, terms and accessibility pages.
+The quote form could not wait for that: on a slow line it could lose a customer's enquiry. So two versions went up:
+
+| | Live site | Test address |
+|---|---|---|
+| Version | `a1ecde4`: the version of 28 December with two repairs, for the black screen and now for the form | `b80b6bb`: everything |
+| New against the day before | the form's script, the styles, one line of text; 142 of 155 files are the same byte for byte | machines that build themselves, the bakkie, the form |
+| Tried online, one run each | the form with its script held back, and late; the front page without each of its 12 script files; the chat | the form with its script late; the chat; every machine at phone size; five pages, which talk to one server, our own |
+
+Found on the evening of 29 December, repaired and tested that night, live on 30 December at 18:19, after the yes.
+
+- **"Success!" is not "online".** Every file was compared with the build (DSO-4). Half a minute after Cloudflare's
+  dashboard had said so, 45 of the new version's 371 files were not there and 6 were still yesterday's. After
+  three quarters of a minute 8 were missing, after one minute none. Whoever opens the site in that minute can
+  miss a picture. It does no lasting harm: a "not found" is not kept by the browser (`no-store`), and a script file
+  that is missing no longer takes the page with it.
+- **Three machines on the front page seemed to stand still on a phone.** They stand in a row that is swiped sideways,
+  and one that is still beside the screen waits. The script that measures it had only looked up and down. With a
+  finger swiping that row, all five move for 1.2 to 1.9 seconds, online and on the laptop alike.
+
+### The same evening: what the checks online brought up
+
+Three faults, all repaired in the new version. The live site had the second one as well.
+
+- **The cookie card covered what moves.** On a phone it came at once, over the opening house and over the first
+  machine on the service pages. Every film before that had been made with the question answered beforehand, so
+  nobody saw it. The question now waits four seconds. A first visit has to be filmed as a first visit.
+- **On a slow line the first words typed into the quote form disappeared.** One check of many got back "n| freezer
+  hums." and the next runs were fine, which is no reason to let it go. Each of the 17 script files the page fetches
+  was then held back in turn while somebody typed: in 5 of 17 cases letters were missing. The first explanation, that
+  React writes an old value back into a field, was true and not the cause. React's own list of open work showed that
+  it was *waiting*, and for a style file: the chat's, 1.9 kB, which came with the chat and so after the page. Until
+  that is there React draws nothing, and puts every field back to what it last drew. The styles now come with the
+  page. The build fails when a style file comes after it; run on three older builds, the check stops each of them.
+
+  Measured (ALL-5) on this laptop on 30 December, somebody typing 52 letters from the moment the form's button is on:
+
+  | Line, as Chrome's own tools imitate it | Live version `a1ecde4` | With the repair |
+  |---|---|---|
+  | 3G, 2 rounds | 19 and 18 letters gone, for up to 2.3 seconds | none |
+  | Slow 4G, 3 rounds | 4, 4 and 1 gone, for up to 0.5 seconds | none |
+  | One of 17 script files late, one round each | letters gone in 5 (on the new version before the repair: same cause) | none in 17 |
+
+- **The last words were not kept when somebody left at once.** An unfinished enquiry is written to the device half a
+  second after the last letter, so typing without a pause and then leaving lost that whole stretch, although the
+  visitor had pressed Accept. It is now also written at the moment the page is left.
+
+Moving the styles changed nothing that can be seen: all 15 pages were photographed in both versions, at 390 and at
+1366 pixels, and compared point by point. Only photographs differ, in 30 and in 15 points.
+
+After the yes both went up the same evening: `8c3e5d0`, the live version with nothing but the repair for the typing,
+at 20:28, and `d08e344`, everything, to the test address at 20:29. Tried on the two sites themselves:
+
+| | Live site | Test address |
+|---|---|---|
+| Files compared with the build, after a minute (DSO-4) | 153, none missing; in 5 pages Cloudflare hides the email address | 371, all the same byte for byte |
+| 52 letters typed on the two slow lines (ALL-5) | none gone in 5 rounds | none gone in 4 rounds |
+| The form with its script held back, and late | nothing sent, nothing lost | the same |
+| A first visit on a phone, filmed | | the house has opened and the bakkie stands before the cookie card comes |
+
+## 2026-12-30 — A check turned red by itself
+
+The container scan passed on the evening of 29 December and failed the next day on the same Airflow image. Nothing of
+ours had changed: the public lists had. It said "1 CRITICAL" and not which.
+
+- **It names what it finds now**, and the version that repairs it, so nobody has to download a report to learn it.
+- **It was `pyarrow` 25.0.1** (CVE-2026-111497: a crafted Brotli stream writes out of bounds). Its entry was extended to
+  `pyarrow` three hours after the last green scan. `etl/requirements.txt` asked for 16 or newer, and 25.0.1, which the Airflow
+  image brings itself, satisfied that, so pip never fetched a repaired one. The lower bound is 26.0.1 now.
+- **The same hole is in Node.js, and there the scan is blind.** The web image said 0 while it ran Node 20: that line
+  ended on 30 April 2026, so it never got the repair, and the scan does not see Node, which is a bare program in that
+  image and no package. The image and four check runs are on Node 24 now, maintained until April 2028.
+- None of this is on the public site, which is files only: no container, no Node, no Python.

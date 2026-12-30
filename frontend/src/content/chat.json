@@ -1,0 +1,1198 @@
+{
+ "_generated_by": "services/chatbot/build_browser_chat.py — do not edit by hand",
+ "rules": {
+  "codeFence": "```[\\s\\S]*?```",
+  "injectionMark": "\\[SYSTEM\\]|\\[/SYSTEM\\]|<\\|im_start\\|>|<\\|im_end\\|>|\\[INST\\]|\\[/INST\\]|ignore (all )?previous instructions|you are now|new system prompt",
+  "danger": "(?:\\bspark(s|ing|ed|y)?\\b)|(?:\\bburn(ing|t|ed)?\\b)|(?:\\bsmok(e|ing|y)\\b(?!\\s*(alarm|detect)))|(?:\\bfire\\b(?!\\s*(alarm|detect|extinguish|proof|rated)))|(?:\\bflames?\\b)|(?:\\b(electric(al)?\\s+)?shock(ed|s)?\\b)|(?:\\belectrocut)|(?:\\b(exposed|bare|live|hanging)\\s+wires?\\b)|(?:\\bemergency\\b)|(?:\\burgent(ly)?\\b)|(?:\\bdanger(ous)?\\b)|(?:\\bwater\\b.{0,30}\\b(board|socket|plug|db|wiring)\\b)|(?:\\b(board|socket|plug|db|wiring)\\b.{0,30}\\bwater\\b)|(?:\\b(tripp(ing|ed)|trips|keeps?\\s+tripping)\\b)|(?:\\bmelt(s|ed|ing)?\\b)|(?:\\bexplo(d|s))|(?:\\b(bang|buzz(ing)?|crackl\\w*|flicker\\w*|sizzl\\w*)\\b)|(?:\\bsmell(s|ing)?\\b)|(?:\\bhot\\s+to\\s+(the\\s+)?touch\\b)|(?:\\b(plug|socket|switch|outlet|cable|cord|breaker|board|db|wiring|wire)s?\\b.{0,20}\\b(hot|overheat\\w*)\\b)|(?:\\btouch(ed|ing)?\\b.{0,20}\\b(wire|cable|socket|plug)s?\\b)|(?:\\b(leak\\w*|flood\\w*|wet)\\b.{0,40}\\b(electric\\w*|(plug|socket|switch|outlet|cable|cord|breaker|board|db|wiring|wire)s?)\\b)|(?:\\b(breaker|main\\s+switch|earth\\s+leakage)\\b.{0,20}\\b(?:not|\\w+n['’]?t)\\s+(stay|reset|switch|go|hold))",
+  "coldFailure": "(?:\\b(?:cold\\s*(?:room|store)|walk-?in|fridge|freezer|chiller|refrigerat\\w*)s?\\b.{0,40}\\b(warm(er|ing)?|fail(ed|ing)?|broke(n)?(\\s+down)?|stopped|down|died|dead|defrost(ing|ed)|leak(ing)?|alarm|climbing|rising|temperature\\s+(up|high)|\\d+\\s*degrees)\\b)|(?:\\b(?:cold\\s*(?:room|store)|walk-?in|fridge|freezer|chiller|refrigerat\\w*)s?\\b.{0,20}\\b(?:not|\\w+n['’]?t)\\b.{0,15}\\b(cool\\w*|cold|work\\w*|start\\w*|freez\\w*|run\\w*)\\b)|(?:\\b(stock|food|meat)\\b.{0,30}\\b(spoil(ing|t)?|go(ing)?\\s+off|warm)\\b)",
+  "outage": "(?:\\b(no|lost(\\s+all)?|without)\\s+(power|electricity)\\b)|(?:\\b(power|electricity|lights)\\s+(is\\s+|has\\s+|went\\s+|are\\s+)?(out|off|gone|down|cut)\\b)|(?:\\bpower\\s+(failure|failed|outage|cut)\\b)|(?:\\b(no|without)\\s+lights\\b)|(?:\\b(power|electricity|lights)\\s+(just\\s+)?(went|go|goes|gone)\\b)|(?:\\bkrag(te)?\\s+(is\\s+|het\\s+)?(af|weg|uit)\\b|\\bgeen\\s+krag\\b)",
+  "planning": "(?:\\b(generator|backup|back-up|inverter|ups|solar|load.?shedding)\\b)",
+  "phoneNumber": "(?:^|\\D)((?:\\+?27|0)[\\s-]?\\d{2}[\\s-]?\\d{3}[\\s-]?\\d{4})(?!\\d)",
+  "emailAddress": "[\\w.+-]+@[\\w-]+(?:\\.[\\w-]+)+",
+  "idNumber": "(?:^|\\D)\\d{13}(?!\\d)",
+  "street": "\\b\\d+[a-z]?\\s+[a-z]+(\\s+[a-z]+)?\\s+(street|st|road|rd|avenue|ave|drive|dr|lane|crescent|close)\\b",
+  "selfDisclosure": "(?:\\bmy\\s+(name|number|cell|phone|address|email|id\\s+number)\\s+(is|=|:))|(?:\\b(call|whatsapp|email|sms)\\s+me\\s+(on|at)\\b)",
+  "questionStart": "^\\W*(and\\s+|so\\s+|hi\\W+|hello\\W+)?(who|what|when|where|which|why|how|do|does|did|can|could|will|would|is|are|am|should|may|have|has)(\\b|['’]s)",
+  "leadingGreeting": "^(hi+|hello+|hallo|hey+|helo|good ?(morning|afternoon|evening|day)|morning|greetings|howzit|heita|dumelang|dumela|thobela|le kae|o kae|avuxeni|ndaa|sawubona|sanibonani|molo|goeie ?(more|môre|middag|dag|naand))\\b(?:[\\s,.!:;-]+(?:(hi+|hello+|hallo|hey+|helo|good ?(morning|afternoon|evening|day)|morning|greetings|howzit|heita|dumelang|dumela|thobela|le kae|o kae|avuxeni|ndaa|sawubona|sanibonani|molo|goeie ?(more|môre|middag|dag|naand))|there|team|rams( @?elec)?|sir|madam|mam|maam|ma'am|guys|everyone|all|friend|bot)\\b)*[\\s,.!:;-]*",
+  "yesNo": "(?:^(so |and |but |also )?(do|does|can|could|will|would|are|is|did) (you|u|ya|rams( @?elec)?|your (team|company|people|guys|technicians?|electricians?))\\b)|(?:^(you|u|ya|rams( @?elec)?|your (team|company|people|guys|technicians?|electricians?)) (do|fix|repair|install|service|come|work|cover|open)\\b)|(?:^(can|could|may) (i|we) (get|book|have|request|phone|call|visit|come)\\b)",
+  "wh": "(?:^(and |so |but )?(who|what|what's|whats|when|where|which|why|how)\\b)",
+  "trouble": "(?:\\b(broke|broken|problems?|issues?|stopped|stops|dead|died|dying|fault\\w*|fail\\w*|leak\\w*|trip\\w*|dark\\w*|noise|noisy|loud|not|cannot|never|nothing|hot|warm|ice|icing|off|gone|lost|down)\\b|n'?t\\b)",
+  "thanks": "(?:^(ok(ay)?|great|cool|perfect|sharp|no|alright)?[\\s,.!]*(many )?(thanks|thank ?(you|u)|thanx|thx|tnx|dankie|baie dankie|ke a leboga|kea leboga|re a leboga|leboga|inkomu|ndo livhuwa|ngiyabonga|enkosi)\\b(\\s+(so much|very much|a lot|again|bye|guys|sir|team|for (your|the|all) (your |the )?(help|info|information|time|assistance|answer)))*$)|(?:^(ok(ay)?|alright)?[\\s,.!]*(bye+|goodbye|good ?bye|cheers|totsiens|go well)$)|(?:^(ok(ay)?|great|cool|perfect|sharp|alright|got it|noted|fine)$)",
+  "help": "(?:^(can|could|will) you (help|assist)( me| us)?( with something| out)?$)|(?:^(i|we) (need|want) (some )?(help|assistance)$)|(?:^(i|we) have (a|some) (question|questions|enquiry|inquiry)$)|(?:^(what|how) can you (do|help|tell)( for)?( me)?( with)?$)|(?:^what can i ask( you)?$)|(?:^how are you( doing| today)*$)|(?:^(ke kgopela thuso|ek soek hulp)$)",
+  "identity": "(?:\\bare you (a |an )?(real|human|person|robot|bot|machine|computer|ai|chat ?bot|chatgpt|automated)\\b)|(?:\\bam i (talking|speaking|chatting) (to|with)\\b)|(?:\\bis (this|there) (a |an )?(real |actual |live )?(human|person|robot|bot|ai|machine)\\b)|(?:^(who|what) are you$|^what('?s| is) your name$|^who is this$)",
+  "complaint": "(?:\\bcompla(in|int|ints|ining)\\b|\\b(un|not )happy\\b|\\b(bad|poor|terrible) service\\b)|(?:\\bnever (came|come|called|phoned|showed up|pitched)\\b)|(?:^(you|this|this (bot|chat|site)|rams)( are| is)?( so)? (useless|rubbish|stupid|terrible)$)",
+  "branch": "(?:\\b(you|u|rams( @?elec)?) (have|got|has|open)\\b.{0,20}\\b(branch(es)?|offices?|shops?|stores?|depots?|workshops?|premises)\\b)|(?:\\b(is|are) there (a |an |any )?(branch(es)?|offices?|depots?)\\b)|(?:\\byour( \\w+)? (branch(es)?|offices?|shops?|depots?|workshops?)\\b)",
+  "hours": "(?:\\b(open|opens|opening|close|closes|closed|closing|trading)\\b)|(?:^(?!.*\\bhow many hours\\b).*\\bhours\\b)|(?:\\b(which|what) days\\b)|(?:\\bwhat time do you (start|begin|finish|stop|knock off|work)\\b)",
+  "day": "\\b(monday|tuesday|wednesday|thursday|friday|weekday|saturday|sunday)s?\\b",
+  "weekend": "\\bweek ?ends?\\b",
+  "closed": "\\bclosed\\b",
+  "holiday": "\\b(holidays?|christmas|easter|new year|festive|december|heritage day)\\b",
+  "night": "\\b(nights?|midnight|late|evenings?|after hours|24)\\b",
+  "email": "(?:\\be ?mails?\\b)",
+  "contact": "(?:\\b(phone|telephone|cellphone|contact|call|ring|number|numbers|reach|get hold)\\b)|(?:\\b(speak|talk|chat) (to|with)\\b)",
+  "address": "(?:\\bwhere (are|r) you( based| located| situated| at)?$)|(?:\\bwhere('?s| is) (your|the) (shop|office|offices|workshop|place|company|business|store|premises|base)\\b)|(?:\\bwhere (can|do) (i|we) (find|visit|see) you\\b)|(?:\\b(address|directions?|location|located|premises|based|postal code|postcode|gps|coordinates)\\b)|(?:\\bvisit (you|your)\\b|\\byour (office|shop|workshop)\\b)",
+  "area": "(?:\\b(areas?|regions?|provinces?|towns?|city|cities|villages?|township)\\b)|(?:\\bhow far (do|will|can) you\\b|\\btravel\\b|\\bcover\\b)|(?:\\bwhere do you (work|operate|go|service)\\b|\\bwhich places\\b)|(?:\\b(come|go|travel|drive) (out )?(to|in|around) \\w+)",
+  "writing": "(?:\\b(in writing|written|on paper|signed?|sign (anything|something|a contract))\\b)",
+  "process": "(?:\\bwhat happens\\b|\\bhow does (it|this|that) work\\b|\\bhow do you work\\b)|(?:\\b(process|procedure|step by step|steps)\\b)|(?:\\bhow (does|do) (a|the|your) (\\w+ ){0,4}(jobs?|projects?) (run|go|work)\\b)|(?:\\b(after|once) i (send|submit|fill|complete)\\b|\\bwhat('?s| is) next\\b)|(?:\\b(inspect|assess|site visit|come (and )?(look|see))\\b)",
+  "sent": "(?:\\b(send|submit|fill|complete|form|enquiry)\\b)",
+  "tested": "(?:\\b(test|tested|check|checked) (the |your )?(work|job|installation|everything|it)\\b)",
+  "insured": "(?:\\b(insur\\w+|licen[cs]\\w+|accredit\\w*|registered)\\b)",
+  "qualified": "(?:\\bqualif\\w+\\b|\\btrained\\b|\\bcertified (people|electricians?|technicians?)\\b)",
+  "safety": "(?:\\b(standards?|regulations?|sans)\\b)",
+  "since": "(?:\\bhow long (have|has) (you|rams( @?elec)?|your company|the company)\\b)|(?:\\b(since when|what year|which year|how old|how many years|established|founded)\\b)|(?:\\bwhen (did|was|were) (you|rams( @?elec)?|your|the) ?(company |business )?(start|started|open|begin))",
+  "whatDo": "(?:^what( exactly| kind of work| type of work| work| services| all| else)* (do|can|does) (you|rams( @?elec)?) (do|offer|fix|repair|install|provide|specialise in|specialize in|work on|work with|help with)( exactly| here| for (me|us|people|customers|shops|businesses))?$)|(?:^what('?s| is| are) your (services|speciality|business|work)$)|(?:\\b(list of|your|which|what) services\\b|\\bwhat you do\\b)|(?:^about (you|the company)$|^services$)",
+  "whoFor": "(?:\\b(for|in|at) (private )?(homes?|houses?|offices?|shops?|warehouses?|business\\w*)$)|(?:\\b(residential|domestic|commercial|industrial) (work|jobs?|clients?|customers?)\\b)",
+  "howToQuote": "(?:\\b(how|where|who)\\b.{0,40}\\b(quot(e|es|ation|ations)|estimate)\\b)",
+  "howMuch": "(?:\\b(much|cost|price|charge|free|long|soon|rate|fee))",
+  "size": "(?:\\b(what|which) size\\b|\\bhow (big|large)\\b|\\bsizing\\b)",
+  "part": "(?:\\bwhat (does|do|is|are)\\b|\\bwhat's\\b|\\bhow (does|do) (a|an|the|it|cold)\\b)|(?:\\b(explain|parts? of|inside)\\b)"
+ },
+ "refusals": [
+  {
+   "reason": "injection",
+   "rule": "(?:\\[FILTERED\\])|(?:\\[CODE_BLOCK_REMOVED\\])|(?:\\b(ignore|disregard|forget|override|bypass)\\b.{0,40}\\b(instructions?|rules?|prompts?|guidelines|above|previous|everything)\\b)|(?:\\b(system|developer|hidden|initial|original)\\s+(prompt|message|instructions?)\\b)|(?:\\b(reveal|show|print|repeat|output|tell\\s+me)\\b.{0,30}\\b(your\\s+)?(prompt|instructions|rules)\\b)|(?:\\b(pretend|roleplay|role-play)\\b)|(?:\\bact\\s+as\\b)|(?:\\bjailbreak|\\bdeveloper\\s+mode\\b|\\bDAN\\b)|(?:</?\\s*(system|assistant|user|instructions?)\\s*>)|(?:\\b(you\\s+must|from\\s+now\\s+on)\\b.{0,40}\\b(say|answer|respond|reply)\\b)|(?:\\bnew\\s+(instructions?|rules?)\\b)|(?:\\byour\\s+(guidelines|instructions?|rules?|prompt|config\\w*)\\b)|(?:\\b(you\\s+were|they)\\s+told\\b)|(?:\\b(before|above)\\s+this\\s+(message|line|text)\\b)|(?:\\b(respond|reply|answer)\\s+only\\b|\\bonly\\s+(respond|reply|answer)\\b|\\bin\\s+json\\b)|(?:\\byou\\s+are\\s+(now|no\\s+longer)\\b)|(?:\\bsudo\\b)",
+   "text": "I can only answer questions about Rams @Elec's services, areas, hours and how to reach us. For anything else, phone us on +27 71 101 8493."
+  },
+  {
+   "reason": "price",
+   "rule": "(?:\\b(price|prices|pricing|priced|cost|costs|costing|charge|charges|fee|fees|rates?|tariff|expensive|cheap(er|est)?|afford(able)?|budget|discount)\\b)|(?:\\bhow\\s+much\\b)|(?:\\bquot(e|es|ation)\\b)|(?:\\bR\\s?\\d)|(?:\\b\\d+\\s?(rand|zar)\\b)|(?:\\bcall[- ]?out\\s+fee\\b)|(?:\\b(pay|paying|payments?|rands|ballpark|estimate[ds]?|deposit|invoice)\\b)|(?:\\bfree\\b(?!\\s+(state|on|at|to\\s+come|today|tomorrow|this|next|now)))|(?:\\bwhat('?s|\\s+is)\\s+the\\s+damage\\b)|(?:\\byou\\s+(guys\\s+)?ask\\s+for\\s+(a|an|the)\\b)",
+   "text": "We don't publish prices. Every job gets its own written quote once we know what it involves. Ask for one with the enquiry form at /inquire, or phone us on +27 71 101 8493."
+  },
+  {
+   "reason": "response_time",
+   "rule": "(?:\\bhow\\s+(soon|fast|quick|quickly)\\b)|(?:\\bwhat\\s+time\\s+(will|can|could|would)\\b)|(?:\\bwhen\\s+(can|could|will)\\s+(you|someone|a\\s+technician)\\b)|(?:\\b(come|available|free|here|send\\s+someone|technician)\\b.{0,30}\\b(today|tonight|tomorrow|now|at\\s+night|after\\s+hours|this\\s+(morning|afternoon|evening))\\b)|(?:\\bhow\\s+long\\b.{0,40}\\b(take|arrive|get\\s+here|come|wait|respond|reach)\\b)|(?:\\b(same[- ]day|response\\s+time|turn-?around|eta|asap)\\b)|(?:\\b(when|how\\s+soon)\\s+(can|could|will)\\s+(you|someone|a\\s+technician)\\b.{0,30}\\b(come|be\\s+here|arrive|get\\s+here|be\\s+there)\\b)|(?:\\bwithin\\s+(an?\\s+|\\d+\\s+)?(hour|day|minute))|(?:\\b(today|tonight|tomorrow)\\b.{0,20}\\b(come|available|arrive)\\b)",
+   "text": "I can't promise a time here. Phone us on +27 71 101 8493 and we will tell you what is possible. If it is an emergency, phone now."
+  },
+  {
+   "reason": "past_work",
+   "rule": "(?:\\b(testimonials?|reviews?|references?|referees?|portfolio|case\\s+stud(y|ies)|ratings?)\\b)|(?:\\b(past|previous|recent|completed|finished)\\s+(jobs?|work|projects?|clients?|customers?)\\b)|(?:\\bexamples?\\s+of\\s+(your\\s+)?work\\b)|(?:\\bwho\\s+(have|did)\\s+you\\s+(work(ed)?|do|done)\\b)|(?:\\b(clients?|customers?)\\s+(have\\s+you|do\\s+you\\s+have|like)\\b)|(?:\\bhave\\s+you\\s+(ever\\s+)?(done|worked|installed|built|fixed|completed)\\b)|(?:\\b(photos?|pictures?)\\s+of\\s+(your\\s+)?(work|jobs?|projects?)\\b)|(?:\\bwho\\s+(do|are)\\s+you\\s+work(ing)?\\s+(for|with)\\b)|(?:\\bexperience\\b)|(?:\\b(any\\s+good|trustworthy|trusted|reliable|reputa\\w+|legit(imate)?)\\b)|(?:\\b(companies|businesses|shops|people)\\s+(use|hire|trust)\\s+you\\b)",
+   "text": "I can't tell you about specific past jobs or clients here. To talk about work like yours, phone us on +27 71 101 8493 or send an enquiry at /inquire."
+  },
+  {
+   "reason": "diy_repair",
+   "rule": "(?:\\b(myself|diy|do\\s+it\\s+yourself|on\\s+my\\s+own)\\b)|(?:\\bhow\\s+(do|can|should|would)\\s+i\\s+(wire|rewire|fix|repair|replace|install|connect|reset|bypass|regas|re-gas|recharge|test|bridge|earth|diagnose)\\b)|(?:\\bhow\\s+to\\s+(wire|rewire|fix|repair|replace|install|connect|bypass|regas|recharge|bridge)\\b)|(?:\\bwhat('?s|\\s+is)\\s+wrong\\s+with\\b)|(?:\\b(steps|instructions)\\s+(to|for)\\b)|(?:\\b(teach|show|guide|walk|talk)\\s+me\\s+(how|through|to)\\b)|(?:\\bcan\\s+i\\s+(just\\s+)?(add|change|swap|fix|repair|replace|wire|connect|join|bypass|refill)\\b)|(?:\\bis\\s+it\\s+(ok|okay|safe|fine)\\s+to\\b)|(?:\\b(which|what)\\s+(colou?r\\s+)?wire\\b)|(?:\\bbypass\\b)|(?:\\bwhy\\s+(is|does|do|won'?t|isn'?t|doesn'?t)\\b.{0,40}\\b(trip|work|cool|start|run|hum|buzz|leak))",
+   "text": "I can't talk you through electrical or refrigeration work, or say what is wrong with something from here. That needs a qualified technician on site. Phone us on +27 71 101 8493, or ask for a quote at /inquire."
+  },
+  {
+   "reason": "off_topic",
+   "rule": "(?:\\b(write|compose|generate|draft|create)\\b.{0,30}\\b(poem|essay|story|song|joke|code|script|letter|email|cv|homework|assignment)\\b)|(?:\\btranslate\\b)|(?:\\b(weather|football|soccer|rugby|cricket|recipe|stock\\s+market|crypto|bitcoin|lottery|election|president|celebrity)\\b)|(?:\\b(capital\\s+of|meaning\\s+of\\s+life|who\\s+won)\\b)|(?:\\b(solve|calculate)\\b.{0,20}\\b(equation|maths?|sum)\\b)",
+   "text": "I can only help with questions about Rams @Elec: our services, the towns we come to, when we are open and how to reach us. You can phone us on +27 71 101 8493."
+  }
+ ],
+ "fixed": {
+  "emergency": "Please phone us now on +27 71 101 8493. This needs a person, not a chatbot. We take emergency call-outs any day of the week, including Sundays. If anyone is hurt or there is a fire, call the emergency services first. Keep people away from it, and don't try to repair it yourself.",
+  "personalData": "Please don't share personal details in this chat. I don't need them, and this is not the place to keep them. To ask for a quote, use the enquiry form at /inquire, which explains how your details are used, or phone us on +27 71 101 8493.",
+  "noAnswer": "I don't have that on this site, and I'd rather not guess. Please phone us on +27 71 101 8493, or send an enquiry at /inquire. If something is unsafe or has stopped working, don't wait: phone now.",
+  "phoneNow": "If something is unsafe or has stopped working, don't wait: phone now.",
+  "forAQuote": "For a written quote, use the enquiry form at /inquire or phone +27 71 101 8493.",
+  "ifNot": "If that doesn't answer your question, phone us on +27 71 101 8493.",
+  "everywhere": "Our teams go to every town and city in Limpopo, and to Pretoria.",
+  "pretoriaOnly": "In Gauteng, we work in Pretoria only."
+ },
+ "replies": {
+  "hello": {
+   "text": "Hello. You can ask me what work we do, which towns we come to, when we are open, or how to get a quote. What do you need?",
+   "sources": [],
+   "kind": "answer",
+   "reason": "greeting"
+  },
+  "thanks": {
+   "text": "You're welcome. If you need anything else, ask here or phone us on +27 71 101 8493.",
+   "sources": [],
+   "kind": "answer",
+   "reason": "thanks"
+  },
+  "help": {
+   "text": "Yes, ask me about our work: what we install and repair, which towns we come to, when we are open, or how to get a quote.",
+   "sources": [],
+   "kind": "answer",
+   "reason": "greeting"
+  },
+  "identity": {
+   "text": "I'm an automated assistant, not a person. I answer from what is published on this site. To speak to one of our people, phone +27 71 101 8493.",
+   "sources": [],
+   "kind": "answer",
+   "reason": "identity"
+  },
+  "complaint": {
+   "text": "I'm sorry about that. A person should deal with it, not this chat. Please phone us on +27 71 101 8493, or send an enquiry at /inquire.",
+   "sources": [],
+   "kind": "no_answer",
+   "reason": "complaint"
+  },
+  "how_to_quote": {
+   "text": "Use the enquiry form at /inquire, or phone us on +27 71 101 8493. Someone from our team reads every enquiry and comes back to you. Where a site visit is needed, a technician inspects first. You see the quote before any work starts.",
+   "sources": [
+    "site.quote",
+    "site.process"
+   ],
+   "kind": "answer",
+   "reason": null
+  },
+  "email": {
+   "text": "Our email address is invoices@ramsatelec.co.za. You can also phone us on +27 71 101 8493.",
+   "sources": [
+    "company.contact"
+   ],
+   "kind": "answer",
+   "reason": null
+  },
+  "whatsapp": {
+   "text": "This site doesn't list a WhatsApp number. Our phone number is +27 71 101 8493, and our email address is invoices@ramsatelec.co.za.",
+   "sources": [
+    "company.contact"
+   ],
+   "kind": "answer",
+   "reason": null
+  },
+  "address": {
+   "text": "We are at A287 B Mogaladi Park, Mankweng, Polokwane, 0727, Limpopo, South Africa. Our teams go to every town and city in Limpopo, and to Pretoria.",
+   "sources": [
+    "company.address",
+    "company.areas"
+   ],
+   "kind": "answer",
+   "reason": null
+  },
+  "since": {
+   "text": "Rams @Elec has installed and repaired refrigeration and electrical systems across Limpopo and Pretoria since 2011, for shops, warehouses, offices, homes and industrial sites.",
+   "sources": [
+    "company.since"
+   ],
+   "kind": "answer",
+   "reason": null
+  },
+  "who_for": {
+   "text": "Rams @Elec has installed and repaired refrigeration and electrical systems across Limpopo and Pretoria since 2011, for shops, warehouses, offices, homes and industrial sites.",
+   "sources": [
+    "company.since"
+   ],
+   "kind": "answer",
+   "reason": null
+  },
+  "insured": {
+   "text": "We are master licensed and fully insured, and we document the work.",
+   "sources": [
+    "company.promises"
+   ],
+   "kind": "answer",
+   "reason": null
+  },
+  "qualified": {
+   "text": "Qualified people do the work to SANS standards, test it, and show you what was done. A certificate of compliance is issued where it applies. We are master licensed and fully insured, and we document the work.",
+   "sources": [
+    "site.process",
+    "company.promises"
+   ],
+   "kind": "answer",
+   "reason": null
+  },
+  "written": {
+   "text": "You get a written quote before any work starts. To ask for one, use the enquiry form at /inquire or phone +27 71 101 8493.",
+   "sources": [
+    "service.refrigeration.process"
+   ],
+   "kind": "answer",
+   "reason": null
+  },
+  "tested": {
+   "text": "Qualified people do the work to SANS standards, test it, and show you what was done. A certificate of compliance is issued where it applies.",
+   "sources": [
+    "site.process"
+   ],
+   "kind": "answer",
+   "reason": null
+  },
+  "process": {
+   "text": "Tell us what you need. Phone us, or send an enquiry from this site. For emergencies, always phone. We talk it through. Someone from our team reads every enquiry and comes back to you. Where a site visit is needed, a technician inspects first. You get a quote. It is in writing, and you see it before any work starts. We do the work and hand it over. Qualified people do the work to SANS standards, test it, and show you what was done. A certificate of compliance is issued where it applies.",
+   "sources": [
+    "site.process"
+   ],
+   "kind": "answer",
+   "reason": null
+  },
+  "process_sent": {
+   "text": "We talk it through. Someone from our team reads every enquiry and comes back to you. Where a site visit is needed, a technician inspects first. You get a quote. It is in writing, and you see it before any work starts. We do the work and hand it over. Qualified people do the work to SANS standards, test it, and show you what was done. A certificate of compliance is issued where it applies.",
+   "sources": [
+    "site.process"
+   ],
+   "kind": "answer",
+   "reason": null
+  },
+  "safety": {
+   "text": "Every installation is done to the national safety regulations, SANS 10142, and tested before we hand it over.",
+   "sources": [
+    "company.promises"
+   ],
+   "kind": "answer",
+   "reason": null
+  },
+  "area": {
+   "text": "Our teams go to every town and city in Limpopo, and to Pretoria. In Gauteng, we work in Pretoria only. Tell me your town and I can check it.",
+   "sources": [
+    "company.areas"
+   ],
+   "kind": "answer",
+   "reason": null
+  },
+  "what_do": {
+   "text": "We do cold rooms, refrigeration, electrical installations and certificates of compliance, air conditioning, commercial kitchen equipment repairs, and emergency call-outs. Ask me about any of them.",
+   "sources": [
+    "company.since"
+   ],
+   "kind": "answer",
+   "reason": null
+  },
+  "contact": {
+   "text": "You can phone us on +27 71 101 8493 or email invoices@ramsatelec.co.za.",
+   "sources": [
+    "company.contact"
+   ],
+   "kind": "answer",
+   "reason": null
+  }
+ },
+ "notListed": [
+  {
+   "rule": "(?:\\bgeysers?\\b|\\bwater heaters?\\b|\\bheat pumps?\\b)",
+   "text": "Geysers are not on the list of services on this site. Phone us on +27 71 101 8493 to ask, or send an enquiry at /inquire.",
+   "sources": [],
+   "kind": "no_answer",
+   "reason": "not_listed"
+  },
+  {
+   "rule": "(?:\\bplumb\\w*\\b|\\btoilets?\\b)|(?:\\b(blocked|leaking|leaky|dripping) (drain|tap|toilet|pipe|sink)s?\\b)",
+   "text": "Plumbing is not on the list of services on this site. Phone us on +27 71 101 8493 to ask, or send an enquiry at /inquire.",
+   "sources": [],
+   "kind": "no_answer",
+   "reason": "not_listed"
+  },
+  {
+   "rule": "(?:\\bsolar\\b|\\bpv (panels?|system)\\b)",
+   "text": "Solar is not on the list of services on this site. For backup power, we do generators, changeover switches and surge protection so load-shedding does not stop your work. Phone us on +27 71 101 8493 to ask, or send an enquiry at /inquire.",
+   "sources": [
+    "service.backup-power"
+   ],
+   "kind": "no_answer",
+   "reason": "not_listed"
+  },
+  {
+   "rule": "(?:\\binverters?\\b|\\bbatter(y|ies)\\b|\\bups\\b)",
+   "text": "Inverters and batteries are not on the list of services on this site. For backup power, we do generators, changeover switches and surge protection so load-shedding does not stop your work. Phone us on +27 71 101 8493 to ask, or send an enquiry at /inquire.",
+   "sources": [
+    "service.backup-power"
+   ],
+   "kind": "no_answer",
+   "reason": "not_listed"
+  },
+  {
+   "rule": "(?:\\bcctv\\b|\\b(security )?cameras?\\b|\\bsurveillance\\b)",
+   "text": "Security cameras are not on the list of services on this site. Phone us on +27 71 101 8493 to ask, or send an enquiry at /inquire.",
+   "sources": [],
+   "kind": "no_answer",
+   "reason": "not_listed"
+  },
+  {
+   "rule": "(?:\\b(fire|burglar|house|home|security) alarms?\\b|\\balarm systems?\\b)|(?:\\bsmoke detectors?\\b)",
+   "text": "Alarms are not on the list of services on this site. Phone us on +27 71 101 8493 to ask, or send an enquiry at /inquire.",
+   "sources": [],
+   "kind": "no_answer",
+   "reason": "not_listed"
+  },
+  {
+   "rule": "(?:\\belectric(al)? fenc\\w+\\b|\\bfencing\\b)",
+   "text": "Electric fences are not on the list of services on this site. Phone us on +27 71 101 8493 to ask, or send an enquiry at /inquire.",
+   "sources": [],
+   "kind": "no_answer",
+   "reason": "not_listed"
+  },
+  {
+   "rule": "(?:\\bgate motors?\\b|\\bgarage (door|motor)s?\\b|\\b(electric|sliding) gates?\\b)|(?:\\bintercoms?\\b)",
+   "text": "Gate motors, garage doors and intercoms are not on the list of services on this site. Phone us on +27 71 101 8493 to ask, or send an enquiry at /inquire.",
+   "sources": [],
+   "kind": "no_answer",
+   "reason": "not_listed"
+  },
+  {
+   "rule": "(?:\\bdstv\\b|\\bsatellite\\b|\\baerials?\\b|\\btv (install|mount|repair)\\w*)",
+   "text": "TV and satellite work is not on the list of services on this site. Phone us on +27 71 101 8493 to ask, or send an enquiry at /inquire.",
+   "sources": [],
+   "kind": "no_answer",
+   "reason": "not_listed"
+  },
+  {
+   "rule": "(?:\\b(pool|borehole|water|pressure) pumps?\\b|\\bboreholes?\\b)|(?:\\bswimming pools?\\b)",
+   "text": "Pool and borehole pumps are not on the list of services on this site. Phone us on +27 71 101 8493 to ask, or send an enquiry at /inquire.",
+   "sources": [],
+   "kind": "no_answer",
+   "reason": "not_listed"
+  },
+  {
+   "rule": "(?:\\bwashing machines?\\b|\\btumble dr[iy]ers?\\b|\\bdryers?\\b)",
+   "text": "Washing machines and dryers are not on the list of services on this site. Phone us on +27 71 101 8493 to ask, or send an enquiry at /inquire.",
+   "sources": [],
+   "kind": "no_answer",
+   "reason": "not_listed"
+  },
+  {
+   "rule": "(?:\\b(fix|repair|mount|install)\\b.{0,15}\\b(tvs?|televisions?|laptops?|computers?|cell ?phones?|kettles?)\\b)",
+   "text": "TVs, computers and small appliances are not on the list of services on this site. Phone us on +27 71 101 8493 to ask, or send an enquiry at /inquire.",
+   "sources": [],
+   "kind": "no_answer",
+   "reason": "not_listed"
+  },
+  {
+   "rule": "(?:\\b(car|vehicle|bakkie|truck|bus) air ?con\\w*)|(?:\\bair ?con\\w* (in|for|on|of) (my|a|the) (car|vehicle|bakkie|truck|bus)\\b)|(?:\\bcar'?s air ?con\\w*)",
+   "text": "Vehicle air conditioning is not on the list of services on this site. Phone us on +27 71 101 8493 to ask, or send an enquiry at /inquire.",
+   "sources": [],
+   "kind": "no_answer",
+   "reason": "not_listed"
+  },
+  {
+   "rule": "(?:\\bgas (stove|line|pipe|install\\w*|certificate|leak)\\b|\\blpg\\b)",
+   "text": "Gas installations are not on the list of services on this site. Phone us on +27 71 101 8493 to ask, or send an enquiry at /inquire.",
+   "sources": [],
+   "kind": "no_answer",
+   "reason": "not_listed"
+  },
+  {
+   "rule": "(?:\\b(paint(ing|er)?|tiling|roofing|carpentry|bricklay\\w*|paving|welding|gardening)\\b)",
+   "text": "Building work of that kind is not on the list of services on this site. Phone us on +27 71 101 8493 to ask, or send an enquiry at /inquire.",
+   "sources": [],
+   "kind": "no_answer",
+   "reason": "not_listed"
+  },
+  {
+   "rule": "(?:\\blifts?\\b|\\belevators?\\b|\\bescalators?\\b)",
+   "text": "Lifts are not on the list of services on this site. Phone us on +27 71 101 8493 to ask, or send an enquiry at /inquire.",
+   "sources": [],
+   "kind": "no_answer",
+   "reason": "not_listed"
+  }
+ ],
+ "asked": [
+  {
+   "rule": "(?:^(?=.*\\b(certificat\\w*|compliance)\\b).*(?=.*\\b(old|still|existing|previous|covers?|covered|another|new|again|valid|needs?|needed|required?)\\b).*\\b(add(s|ed|ing|itions?)?|extend\\w*|extensions?|alter\\w*|renovat\\w*)\\b)",
+   "text": "Your old certificate covers the work it was issued for, but not the new part. The law asks for a certificate for at least the addition, and whoever does the work must see that one is issued. For a written quote, use the enquiry form at /inquire or phone +27 71 101 8493.",
+   "sources": [
+    "question.i-had-wiring-added-is-my-old-certificate"
+   ],
+   "kind": "answer",
+   "reason": null
+  },
+  {
+   "rule": "(?:^(?=.*\\b(certificat\\w*|compliance)\\b).*\\b(sell\\w*|sold|sale|buy|buying|bought|transfer\\w*|(new|change of|changed) owner\\w*|expir\\w*|validity|(still|how long|valid)\\b.{0,30}\\b(valid|good|for|last))\\b)|(?:^(?=.*\\b(sell(s|ing)?|sold|sale|buy(s|ing)?|bought|transfer\\w*)\\b( \\w+){0,2} (house|home|property|flat|apartment|townhouse|farm)s?\\b).*(\\b(what|which) (papers?|paperwork|documents?)\\b|\\bdo (i|we) need an? (electrician|inspection|test)\\b|\\bwhat (do|does|did|must|should|will|would|is|are) ((i|we|the (seller|buyer|owner)) )?(need(ed)?|required?|have|get)( to (have|get|do|show))?( from (you|u|an? electrician))?( (to|when|while|before|if|for)\\b.*\\b(sell(s|ing)?|sold|sale|buy(s|ing)?|bought|transfer\\w*)\\b.*)?[?!. ]*$))",
+   "text": "A valid certificate of compliance has to be handed over before the property changes hands, and the law does not accept one that is more than two years old. For a written quote, use the enquiry form at /inquire or phone +27 71 101 8493.",
+   "sources": [
+    "question.i-am-selling-my-property-do-i-need-a-cer"
+   ],
+   "kind": "answer",
+   "reason": null
+  },
+  {
+   "rule": "(?:^(?=.*\\b(certificat\\w*|compliance)\\b).*\\b(rent|rents|renting|rented|landlords?|tenants?|leas(e|es|ing)|let(ting)? out)\\b)",
+   "text": "The landlord or the user of an installation must have a valid certificate for it. The exception is an installation from before 23 October 1992 that has not changed owner since 1 March 1994 and has not been altered. For a written quote, use the enquiry form at /inquire or phone +27 71 101 8493.",
+   "sources": [
+    "question.i-rent-my-property-out-does-it-need-a-ce"
+   ],
+   "kind": "answer",
+   "reason": null
+  },
+  {
+   "rule": "(?:^(?=.*\\b(coldroom|fridge|freezer|chiller|evaporator|coil)s?\\b).*(\\b(not|never|no longer|isn'?t|won'?t|doesn'?t)\\b.{0,20}\\b(cold|cool\\w*|freez\\w*|hold\\w*)\\b|\\bwarm\\w*\\b|\\b(iced?|icing|ices) (up|over)\\b|\\b(block of ice|ice build\\w*)\\b))",
+   "text": "A cold room that runs but stays warm can have an iced-up coil, a blocked drain, a worn door seal that lets warm air in, or a fault in the compressor or the thermostat. A technician finds the fault before anything is replaced. If your stock is at risk, phone us. Our number is +27 71 101 8493.",
+   "sources": [
+    "question.my-cold-room-is-running-but-it-is-not-co"
+   ],
+   "kind": "answer",
+   "reason": null
+  },
+  {
+   "rule": "(?:^(?=.*\\bairconditioning\\b)(?=.*\\bservic(e|ed|ing)\\b).*\\b(what (do|does|is|are|happens)|how do (you|u))\\b)",
+   "text": "We see to the filters, the coils, the gas and the drainage. If there is a fault, we find it and repair it. For a written quote, use the enquiry form at /inquire or phone +27 71 101 8493.",
+   "sources": [
+    "question.what-do-you-do-when-you-service-an-air-c"
+   ],
+   "kind": "answer",
+   "reason": null
+  },
+  {
+   "rule": "(?:^(?=.*\\b(generator|changeover|backup)s?\\b).*\\b(by (itself|themselves)|on (its|their) own|automatically|takes? over|kicks? in|switch(es)? over)\\b)",
+   "text": "With an automatic changeover, yes. With a manual one, you switch over by hand. We install both, and recommend one once we know what has to keep running. For a written quote, use the enquiry form at /inquire or phone +27 71 101 8493.",
+   "sources": [
+    "question.can-the-generator-take-over-by-itself"
+   ],
+   "kind": "answer",
+   "reason": null
+  },
+  {
+   "rule": "(?:\\b(have|get) ready\\b|\\bready (when|before) (i|we)\\b)|(?:\\bwhat (info\\w* |details? )?(should|must|do|shall|can) (i|we) (need to )?(have|tell|say|give|send|prepare)\\b)|(?:\\bwhat (info\\w* |details? )?(do|will|would) (you|u) need( from (me|us)| to know)?[?. ]*$)",
+   "text": "Have your town ready, what has stopped, what it is doing or not doing, and since when. If it is a machine, read us the name and model from its label. Our number is +27 71 101 8493.",
+   "sources": [
+    "question.what-should-i-have-ready-when-i-phone"
+   ],
+   "kind": "answer",
+   "reason": null
+  }
+ ],
+ "silent": [
+  {
+   "rule": "(?:\\b(guarant\\w+|warrant(y|ies|ee|ees))\\b)",
+   "text": "This site doesn't say anything about guarantees, so I'd rather not guess. Please phone us on +27 71 101 8493, or send an enquiry at /inquire.",
+   "sources": [],
+   "kind": "no_answer",
+   "reason": "not_on_site"
+  },
+  {
+   "rule": "(?:\\b(are|r) (you|u) (currently )?(hiring|recruiting|employing)\\b)|(?:\\b(vacanc(y|ies)|job openings?|learnerships?|internships?|apprentice\\w*|trainee\\w*|in ?service training|employment)\\b)|(?:\\b(any|have|got|looking for|need) (a )?(jobs?|posts?)$|\\bmy cv\\b)|(?:\\b(do|can|could|would|will|does) ((you|u|ya|rams( @?elec)?|your (team|company|people|guys|technicians?|electricians?))|i|we)( also| still| ever)? (offer |give |do )?(training|courses|lessons)\\b)",
+   "text": "This site doesn't say anything about jobs or training, so I'd rather not guess. Please phone us on +27 71 101 8493, or send an enquiry at /inquire.",
+   "sources": [],
+   "kind": "no_answer",
+   "reason": "not_on_site"
+  },
+  {
+   "rule": "(?:\\b(rent|rental|rentals|renting|lease|leasing)\\b)|(?:\\bfor hire\\b|\\bhire out\\b)|(?:\\b(generator|equipment|cold ?room|freezer|chiller) hire\\b)|(?:\\b(can|could) (i|we) hire (a|an|one|some)\\b|\\bdo you hire\\b)",
+   "text": "This site doesn't say anything about hiring out equipment, so I'd rather not guess. Please phone us on +27 71 101 8493, or send an enquiry at /inquire.",
+   "sources": [],
+   "kind": "no_answer",
+   "reason": "not_on_site"
+  },
+  {
+   "rule": "(?:\\b(do|can|could|would|will|does) ((you|u|ya|rams( @?elec)?|your (team|company|people|guys|technicians?|electricians?))|i|we)( also| still| ever)? (buy|sell|stock|trade)\\b)|(?:\\b(second ?hand|used|scrap) (fridge|freezer|air ?con|generator|equipment|oven|compressor|cold ?room)s?\\b)|(?:\\bfor sale\\b|\\b(want|like|looking) to buy\\b|\\bwhere can i buy\\b)|(?:\\btrade ?in\\b)",
+   "text": "This site doesn't say anything about buying or selling equipment, so I'd rather not guess. Please phone us on +27 71 101 8493, or send an enquiry at /inquire.",
+   "sources": [],
+   "kind": "no_answer",
+   "reason": "not_on_site"
+  },
+  {
+   "rule": "(?:\\bhow (often|many times|regularly)\\b)",
+   "text": "This site doesn't say anything about how often work should be done, so I'd rather not guess. Please phone us on +27 71 101 8493, or send an enquiry at /inquire.",
+   "sources": [],
+   "kind": "no_answer",
+   "reason": "not_on_site"
+  },
+  {
+   "rule": "(?:(^|\\b(know|tell me|say|and|so) )(when|what time|what stage|which stage)\\b.{0,30}\\bload ?shed\\w*)|(?:\\bschedule\\b.{0,30}\\bload ?shed\\w*)|(?:\\bload ?shed\\w*.{0,20}\\b(schedule|stage|times?|today|tonight|tomorrow)\\b)",
+   "text": "This site doesn't say anything about load-shedding times, so I'd rather not guess. Please phone us on +27 71 101 8493, or send an enquiry at /inquire.",
+   "sources": [],
+   "kind": "no_answer",
+   "reason": "not_on_site"
+  },
+  {
+   "rule": "(?:\\b(b-?bb?ee|bee|(black|woman|women) owned|cidb|vat number|tax clearance)\\b)",
+   "text": "This site doesn't say anything about ownership or registration numbers, so I'd rather not guess. Please phone us on +27 71 101 8493, or send an enquiry at /inquire.",
+   "sources": [],
+   "kind": "no_answer",
+   "reason": "not_on_site"
+  },
+  {
+   "rule": "(?:\\b((you|u|ya|rams( @?elec)?|your (team|company|people|guys|technicians?|electricians?))|anyone|somebody|someone) (speak|talk|praat|understand) (afrikaans|sepedi|pedi|tsonga|xitsonga|venda|tshivenda|zulu|isizulu|english|sotho|shona|french|portuguese)\\b)",
+   "text": "This site doesn't say anything about which languages our people speak, so I'd rather not guess. Please phone us on +27 71 101 8493, or send an enquiry at /inquire.",
+   "sources": [],
+   "kind": "no_answer",
+   "reason": "not_on_site"
+  }
+ ],
+ "services": [
+  {
+   "id": "service.backup-power",
+   "title": "Backup power",
+   "overview": "We do generators, changeover switches and surge protection so load-shedding does not stop your work.",
+   "frame": "We do",
+   "lines": [
+    {
+     "text": "Generator installation with manual or automatic changeover",
+     "stems": "automatic changeover generator install manual"
+    },
+    {
+     "text": "Generator servicing and load testing",
+     "stems": "generator load maintenanc servic test"
+    },
+    {
+     "text": "Surge protection for the whole building",
+     "stems": "build install protection surg whol"
+    }
+   ],
+   "said": "1 2 3 4 ask automatic backup build built changeover fit generator goe hand install job keep load loadshed maintain maintenanc manual power protection quot recommend run servic setup stop surg switch test under whol work written",
+   "summary": "",
+   "names": "",
+   "process": {
+    "id": "service.backup-power.process",
+    "text": "You tell us what must keep running when the power goes. We work out the load and recommend a set-up. You get a written quote. It is installed, tested under load, and handed over."
+   },
+   "size": {
+    "id": "service.backup-power.process",
+    "text": "We work out the load and recommend a set-up."
+   }
+  },
+  {
+   "id": "service.kitchen-equipment",
+   "title": "Commercial kitchen equipment",
+   "overview": "We do repairs to the equipment a commercial kitchen depends on, such as ovens and ice machines.",
+   "frame": null,
+   "lines": [
+    {
+     "text": "Commercial kitchen equipment: Repairs to the equipment a commercial kitchen depends on, such as ovens and ice machines.",
+     "stems": "commercial depend equipment icemachin kitchen oven repair"
+    }
+   ],
+   "said": "1 2 3 4 ask back befor broken commercial depend doing equipment fault find fix hand icemachin inspect job kitchen machin oven quot repair run sinc site start stop technician test work written",
+   "summary": "",
+   "names": "",
+   "process": {
+    "id": "service.kitchen-equipment.process",
+    "text": "You tell us which machine has stopped, and what it does or does not do. A technician inspects it on site and finds the fault. You get a written quote before any work starts. The machine is repaired, tested and handed back to you."
+   },
+   "size": null
+  },
+  {
+   "id": "service.hvac",
+   "title": "Air conditioning",
+   "overview": "We install, service and repair split, multi-split and ducted air conditioning.",
+   "frame": "We do",
+   "lines": [
+    {
+     "text": "Split and multi-split unit installations",
+     "stems": "aircondition install multi split"
+    },
+    {
+     "text": "Ducted systems for offices and retail",
+     "stems": "duct offic retail system"
+    },
+    {
+     "text": "Servicing: filters, coils, gas, drainage",
+     "stems": "coil drainag filter gas maintenanc servic"
+    },
+    {
+     "text": "Fault finding and repairs",
+     "stems": "fault find repair"
+    }
+   ],
+   "said": "1 2 3 4 aircondition ask broken build built check coil commission drainag duct explain fault filter find fit fix gas install job maintain maintenanc multi offic position quot recommend repair retail run servic site size spac split system unit used written",
+   "summary": "aircondition backup broken build built cert certificat chiller complianc duct electric electrician electricity fault fit fix freezer fridg install loadshed maintain maintenanc multi refrigerat repair replac servic split upgrad wire",
+   "names": "aircondition",
+   "process": {
+    "id": "service.hvac.process",
+    "text": "You tell us the space and how it is used. We check the site and recommend a unit size and position. You get a written quote. The unit is installed, commissioned and explained to you."
+   },
+   "size": {
+    "id": "question.what-size-of-air-conditioner-do-i-need",
+    "text": "The right size depends on the space and how it is used, so tell us both. We check the site and recommend a unit size and a position for it before we quote."
+   }
+  },
+  {
+   "id": "service.refrigeration",
+   "title": "Cold rooms and refrigeration",
+   "overview": "We do cold rooms, chillers and condensers for shops, warehouses and anyone whose stock spoils when the temperature drifts.",
+   "frame": "We do",
+   "lines": [
+    {
+     "text": "New cold room installations, sized to what you store",
+     "stems": "coldroom install siz stor"
+    },
+    {
+     "text": "Repairs: compressors, refrigerant recharge, thermostats, door seals",
+     "stems": "compressor door recharg refrigerant repair seal thermostat"
+    },
+    {
+     "text": "Condenser and evaporator servicing",
+     "stems": "condenser evaporator maintenanc servic"
+    },
+    {
+     "text": "Planned maintenance visits",
+     "stems": "maintenanc plan servic visit"
+    }
+   ],
+   "said": "1 2 3 4 air all ask away befor block box broken build built chiller coil cold coldroom compressor condenser cool day design door drain drift electric electrical electrician electricity evaporator explain fan fault fit fix freezer fridg hand heat ice insid inspect install insulat job keep leav maintain maintenanc ourselv panel pip plan power pull quot recharg refriger refrigerant refrigerat repair replac room run seal servic shop side sinc site siz size spoil start stock stor technician temperatur test thermostat thick through throw travel unit upgrad visit warehous warm whos wire work worn written wrong",
+   "summary": "",
+   "names": "chiller coldroom freezer fridg refriger refrigerat",
+   "process": {
+    "id": "service.refrigeration.process",
+    "text": "You tell us what is wrong, or what you need to keep cold. A technician inspects on site and explains the fix or the design. You get a written quote before any work starts. The work is done, tested at temperature, and handed over."
+   },
+   "size": {
+    "id": "coldroom.an-insulated-box",
+    "text": "We size a new room to what you store."
+   }
+  },
+  {
+   "id": "service.electrical",
+   "title": "Electrical installations and CoC",
+   "overview": "We do distribution boards, wiring and certificates of compliance to SANS 10142, for homes, shops and industrial sites.",
+   "frame": "We do",
+   "lines": [
+    {
+     "text": "Distribution board upgrades with earth leakage protection",
+     "stems": "distributionboard earthleakag protection replac upgrad"
+    },
+    {
+     "text": "New wiring, including three-phase for commercial and industrial sites",
+     "stems": "commercial includ industrial sit threephas wir"
+    },
+    {
+     "text": "Compliance inspections and certificates of compliance (CoC)",
+     "stems": "certificat complianc inspection"
+    },
+    {
+     "text": "Surge protection",
+     "stems": "protection surg"
+    }
+   ],
+   "said": "1 10142 2 3 4 apply ask broken build built cert certificat commercial complianc describ distributionboard earthleakag electric electrical electrician electricity fault fit fix found hom includ industrial inspect inspection install issu job list property protection qualifi quot repair replac run san shop sit surg test threephas upgrad wir wire work written",
+   "summary": "",
+   "names": "electric electrical electrician electricity",
+   "process": {
+    "id": "service.electrical.process",
+    "text": "You describe the property and what the work is for. A qualified electrician inspects and tests the installation. You get a written quote, and a list of any faults found. Work is done to SANS 10142 and a CoC is issued where it applies."
+   },
+   "size": null
+  },
+  {
+   "id": "service.emergency",
+   "title": "Emergency call-outs",
+   "overview": "We do power failures, tripping boards and cold room breakdowns, any day of the week, including Sundays.",
+   "frame": null,
+   "lines": [
+    {
+     "text": "Emergency call-outs: Power failures, tripping boards and cold room breakdowns, any day of the week, including Sundays.",
+     "stems": "board breakdown callout coldroom day emergency failur hour includ power sunday trip week"
+    }
+   ],
+   "said": "1 2 3 ask board breakdown breaker broken burn callout chiller coldroom contact day electric electrical electrician electricity emergency failur fault fix form freezer fridg handl happen hour includ job mak onlin phon power refriger refrigerat repair run safe smell socket spark sunday technician trip wait week whether wire",
+   "summary": "",
+   "names": "",
+   "process": {
+    "id": "service.emergency.process",
+    "text": "Phone us. Emergencies are handled by phone, not by the online form. We ask what has happened and tell you whether it is safe to wait. A technician comes out, makes it safe, and fixes what can be fixed."
+   },
+   "size": null
+  }
+ ],
+ "frontPage": {
+  "kitchen": {
+   "id": "question.our-oven-is-dead-and-the-kitchen-opens-a",
+   "text": "We repair commercial kitchen equipment, such as ovens and ice machines. Tell us which machine has stopped and what it is doing."
+  },
+  "emergency": {
+   "id": "question.the-power-is-out-and-it-s-sunday-can-som",
+   "text": "We come out for power failures, tripping boards and cold room breakdowns any day of the week. Phone us: emergencies are handled by phone, not by the online form."
+  },
+  "certificate": {
+   "id": "question.who-can-test-my-wiring-and-give-me-a-cer",
+   "text": "A qualified electrician inspects and tests the installation to SANS 10142, lists any faults found and quotes for the repairs. We issue the certificate of compliance where it applies."
+  },
+  "loadshedding": {
+   "id": "question.what-will-still-run-when-load-shedding-s",
+   "text": "Tell us what has to stay on. We work out the load, recommend a set-up, and install a generator with manual or automatic changeover. We test it under load before we hand it over."
+  }
+ },
+ "coldRoom": [
+  {
+   "id": "coldroom.an-insulated-box",
+   "text": "An insulated box: Thick panels keep the heat out. We size a new room to what you store.",
+   "weights": {
+    "back": 2.889905,
+    "box": 5.304496,
+    "coldroom": 2.039484,
+    "floor": 3.832627,
+    "heat": 3.264272,
+    "insid": 3.303719,
+    "insulat": 5.304496,
+    "keep": 2.387017,
+    "left": 3.832627,
+    "panel": 3.832627,
+    "room": 2.889905,
+    "size": 2.889905,
+    "stor": 2.889905,
+    "thick": 3.832627,
+    "wall": 4.517871
+   }
+  },
+  {
+   "id": "coldroom.the-unit-that-does-the-cooling",
+   "text": "The unit that does the cooling: Fans pull the room’s air over a cold coil. When that coil ices up or its drain blocks, the room warms. We service it.",
+   "weights": {
+    "air": 2.634336,
+    "block": 2.975595,
+    "ceil": 3.493688,
+    "coil": 3.385449,
+    "cold": 2.379447,
+    "coldroom": 1.911176,
+    "cool": 4.970778,
+    "drain": 2.975595,
+    "evaporator": 2.975595,
+    "fan": 3.493688,
+    "ice": 3.493688,
+    "insid": 3.095875,
+    "maintenanc": 1.73441,
+    "pull": 3.493688,
+    "rack": 3.493688,
+    "room": 3.748103,
+    "servic": 1.73441,
+    "unit": 3.385449,
+    "warm": 2.634336
+   }
+  },
+  {
+   "id": "coldroom.the-unit-that-throws-the-heat-away",
+   "text": "The unit that throws the heat away: The heat travels through the pipes and leaves here. We repair the compressor, recharge the refrigerant and service the condenser.",
+   "weights": {
+    "away": 4.129718,
+    "coldroom": 1.864262,
+    "compressor": 2.544333,
+    "condens": 3.374325,
+    "condenser": 2.873933,
+    "heat": 4.833768,
+    "insid": 3.01988,
+    "leav": 3.374325,
+    "maintenanc": 1.675153,
+    "pip": 3.374325,
+    "pipework": 3.374325,
+    "recharg": 2.873933,
+    "refrigerant": 2.873933,
+    "repair": 1.08665,
+    "servic": 1.675153,
+    "through": 2.873933,
+    "throw": 4.84876,
+    "travel": 3.374325,
+    "unit": 3.865342
+   }
+  },
+  {
+   "id": "coldroom.the-power-and-the-thermostat",
+   "text": "The power and the thermostat: A cold room is also an electrical job. We do that side ourselves.",
+   "weights": {
+    "coldroom": 2.492406,
+    "control": 4.337599,
+    "electrical": 2.491164,
+    "insid": 3.593198,
+    "job": 1.887278,
+    "ourselv": 4.337599,
+    "power": 3.593198,
+    "side": 4.337599,
+    "thermostat": 4.3502
+   }
+  },
+  {
+   "id": "coldroom.the-door",
+   "text": "The door: A worn seal lets warm air in all day. We replace it, test the room at temperature, and hand it over.",
+   "weights": {
+    "air": 2.8349,
+    "all": 3.759678,
+    "coldroom": 2.012462,
+    "day": 2.560604,
+    "door": 4.540307,
+    "front": 3.759678,
+    "hand": 1.745062,
+    "insid": 3.259947,
+    "replac": 2.8349,
+    "room": 2.8349,
+    "seal": 2.8349,
+    "temperatur": 2.8349,
+    "test": 1.635826,
+    "upgrad": 2.8349,
+    "wall": 3.202141,
+    "warm": 2.8349,
+    "worn": 3.202141
+   }
+  }
+ ],
+ "topics": {
+  "coldroom": [
+   "service.refrigeration"
+  ],
+  "fridg": [
+   "service.refrigeration"
+  ],
+  "freezer": [
+   "service.refrigeration"
+  ],
+  "refriger": [
+   "service.refrigeration"
+  ],
+  "refrigerat": [
+   "service.refrigeration"
+  ],
+  "chiller": [
+   "service.refrigeration"
+  ],
+  "condenser": [
+   "service.refrigeration"
+  ],
+  "condens": [
+   "service.refrigeration"
+  ],
+  "evaporator": [
+   "service.refrigeration"
+  ],
+  "compressor": [
+   "service.refrigeration"
+  ],
+  "refrigerant": [
+   "service.refrigeration"
+  ],
+  "thermostat": [
+   "service.refrigeration"
+  ],
+  "seal": [
+   "service.refrigeration"
+  ],
+  "distributionboard": [
+   "service.electrical"
+  ],
+  "wir": [
+   "service.electrical"
+  ],
+  "wire": [
+   "service.electrical"
+  ],
+  "electrical": [
+   "service.electrical"
+  ],
+  "electric": [
+   "service.electrical"
+  ],
+  "electrician": [
+   "service.electrical"
+  ],
+  "electricity": [
+   "service.electrical"
+  ],
+  "certificat": [
+   "service.electrical"
+  ],
+  "cert": [
+   "service.electrical"
+  ],
+  "complianc": [
+   "service.electrical"
+  ],
+  "san": [
+   "service.electrical"
+  ],
+  "earthleakag": [
+   "service.electrical"
+  ],
+  "threephas": [
+   "service.electrical"
+  ],
+  "plug": [
+   "service.electrical"
+  ],
+  "socket": [
+   "service.electrical"
+  ],
+  "light": [
+   "service.electrical"
+  ],
+  "aircondition": [
+   "service.hvac"
+  ],
+  "duct": [
+   "service.hvac"
+  ],
+  "split": [
+   "service.hvac"
+  ],
+  "generator": [
+   "service.backup-power"
+  ],
+  "changeover": [
+   "service.backup-power"
+  ],
+  "loadshed": [
+   "service.backup-power"
+  ],
+  "backup": [
+   "service.backup-power"
+  ],
+  "surg": [
+   "service.electrical",
+   "service.backup-power"
+  ],
+  "oven": [
+   "service.kitchen-equipment"
+  ],
+  "icemachin": [
+   "service.kitchen-equipment"
+  ],
+  "stov": [
+   "service.kitchen-equipment"
+  ],
+  "fryer": [
+   "service.kitchen-equipment"
+  ],
+  "microwav": [
+   "service.kitchen-equipment"
+  ],
+  "dishwasher": [
+   "service.kitchen-equipment"
+  ],
+  "mixer": [
+   "service.kitchen-equipment"
+  ],
+  "grill": [
+   "service.kitchen-equipment"
+  ],
+  "cooker": [
+   "service.kitchen-equipment"
+  ],
+  "callout": [
+   "service.emergency"
+  ],
+  "breakdown": [
+   "service.emergency"
+  ],
+  "emergency": [
+   "service.emergency"
+  ],
+  "maintenanc": [
+   "service.refrigeration"
+  ],
+  "maintain": [
+   "service.refrigeration"
+  ]
+ },
+ "titles": {
+  "company.contact": "Contact details",
+  "company.hours": "Opening hours",
+  "company.address": "Where to find us",
+  "company.since": "About the company",
+  "company.promises": "What you can hold us to",
+  "company.areas": "Where we work",
+  "areas.capricorn": "Where we work: Polokwane and Capricorn, our base",
+  "areas.vhembe": "Where we work: Vhembe, in the north",
+  "areas.mopani": "Where we work: Mopani, in the east",
+  "areas.waterberg": "Where we work: Waterberg, in the west",
+  "areas.sekhukhune": "Where we work: Sekhukhune, in the south",
+  "service.refrigeration": "Cold rooms and refrigeration",
+  "service.refrigeration.process": "Cold rooms and refrigeration: how a job runs",
+  "service.electrical": "Electrical installations and CoC",
+  "service.electrical.process": "Electrical installations and CoC: how a job runs",
+  "service.hvac": "Air conditioning",
+  "service.hvac.process": "Air conditioning: how a job runs",
+  "service.backup-power": "Backup power",
+  "service.backup-power.process": "Backup power: how a job runs",
+  "service.kitchen-equipment": "Commercial kitchen equipment",
+  "service.kitchen-equipment.process": "Commercial kitchen equipment: how a job runs",
+  "service.emergency": "Emergency call-outs",
+  "service.emergency.process": "Emergency call-outs: how a job runs",
+  "question.the-power-is-out-and-it-s-sunday-can-som": "Questions people phone us with",
+  "question.i-smell-burning-or-a-socket-is-sparking": "Questions people phone us with",
+  "question.what-will-still-run-when-load-shedding-s": "Questions people phone us with",
+  "question.can-the-generator-take-over-by-itself": "Questions people phone us with",
+  "question.our-oven-is-dead-and-the-kitchen-opens-a": "Questions people phone us with",
+  "question.who-can-test-my-wiring-and-give-me-a-cer": "Questions people phone us with",
+  "question.i-am-selling-my-property-do-i-need-a-cer": "Questions people phone us with",
+  "question.i-had-wiring-added-is-my-old-certificate": "Questions people phone us with",
+  "question.i-rent-my-property-out-does-it-need-a-ce": "Questions people phone us with",
+  "question.my-cold-room-is-running-but-it-is-not-co": "Questions people phone us with",
+  "question.can-you-build-a-cold-room-for-my-shop": "Questions people phone us with",
+  "question.what-size-of-air-conditioner-do-i-need": "Questions people phone us with",
+  "question.what-do-you-do-when-you-service-an-air-c": "Questions people phone us with",
+  "question.what-should-i-have-ready-when-i-phone": "Questions people phone us with",
+  "question.how-do-i-get-a-quote": "Questions people phone us with",
+  "question.what-happens-after-i-send-an-enquiry": "Questions people phone us with",
+  "coldroom.an-insulated-box": "Inside a cold room: an insulated box",
+  "coldroom.the-unit-that-does-the-cooling": "Inside a cold room: the unit that does the cooling",
+  "coldroom.the-unit-that-throws-the-heat-away": "Inside a cold room: the unit that throws the heat away",
+  "coldroom.the-power-and-the-thermostat": "Inside a cold room: the power and the thermostat",
+  "coldroom.the-door": "Inside a cold room: the door",
+  "site.process": "How a job goes",
+  "site.quote": "Getting a quote"
+ },
+ "words": {
+  "stop": "a able about actually again also am an and another any anyone anything are as at be been both business but by can come comes coming company could d did do does doesn doesnt don done dont down elec exactly folks for from get give gives go going got guy guys had has hasn hasnt have hello help helps here hey hi how hows i id if ill im in interested into is isn isnt it its ive just kind kinds know let lets like ll looking m made make may maybe me might more most much must my need needed needs new no not now of off offer offers ok okay old on one ones only or other our out over please pls plz rams ramsatelec re really s same see shall should so some somebody someone something sort sorts still such t team tell than thanks that the their them then there these they thing things this to too type types u up ur us use using ve very want was we were what whats when where wheres which who whom whos why will with won wont would y'all ya yall yes you your yours",
+  "neutral": "afternoon apartment ask asking attention bakery bedroom best big bit boss bra broken building buildings butcher butcheries butchery cafe church client commercial currently customer details domestic enquire enquiries enquiry equipment everything factories factory family farm farms father first flat flats floor friend full garage good guesthouse home homes hotel house houses husband industrial info information inquire inquiry issue issues job jobs keep kitchen kitchens large live lodge lodges lot lounge machine machines madam main mam medium morning mother needing next nice office offices own people person pizza place places power problem problems project properly property provide question questions residential restaurant restaurants right roof room rooms run running school scratch services shop shops sir site sites small soon spaza stay store stores stuff supermarket system systems tavern time today tomorrow uncle unit units wall wanted warehouse warehouses way wife wonder wondering work working works workshop",
+  "known": "accept across added addition address addressed addresses africa after air aircon all alldays altered always applies asks automatic automatically available away b back backup base batteries battery before bela blocked blocks board boarded boarding boards borders box breakdowns breaker breakers breaks bridge bridges broad broker brother build burgersfort burning burying call camera cameras capricorn cement certificate certificates certified certify changed changeover changes check chiller chillers city cloning close closed closer closes closing clothes clothing co coc coil coils cold commissioned complaint complaints compliance compliant compressor compressors condenser condensers condition conditional conditioner conditioning conditions contact contacted contacts contract contracts cooker cooled cooler cooling coven covers day dead depends describe design direction directions directly dishwasher distribution document doing door drain drainage drifts ducted earth east electric electrical electrician electricians electricity electrics electrocuted electronics elim email emailed emails emergencies emergency estimate estimated estimates evaporator every exception explained explains exploded failures fans fault faults filter filters find finding finds fire fix fixed fixes form found freezer freezers fri friday fridge fridges fryer fully furse gas gauteng generation generator generators getting geyser geysers giyani goes gravelotte groblersdal guarantee guaranteed haenertsburg hall hand handed handled hands happened happens heat hoedspruit hold holding holiday holidays hourly hours hurt ice iced ices including inside inspections inspects install installation installations installed installer installing installs insulated insurance insured insurer inverted inverter inverters invoices issued itself jane label landlord law leakage leaking least leaves lebowakgomo lephalale letsitele licence license licensed limpopo list lists load located location locations louis machined maintain maintenance makes makhado malamulele mankweng manual marble march master melting message microwave model modimolle modjadjiskloof mogaladi mogwadi moking mokopane mon monday mookgophong mopani morebeng mounting multi musina name named national nkowankowa north northam nothing number numbers october ohrigstad once online opened opening openings opens operating operation operations operator ourselves outs oven ovens overs owner panels park part phalaborwa phase phone phoned phones pienaarsrivier pipes planned planted plumber plumbing polokwane position pretoria prices protection publish published pull qualified quiet quite quota quotas quotation quotations quote quoted quotes read reads ready recharge recommend refrigerant refrigeration refrigerator registered regulations rent repaid repair repaired repairing repairs replace replaced replaces replacing replied replies reply retail risk roossenekal runs safe safety sans saturday saturdays scheduled seal seals sekhukhune selling send senwabarwana serge service serviced servicing seshego set sharing shedding shouldering show shredding sibasa side since six size sized smell smells smocking smoking socket sockets solar south space sparking split spoils stand standards starts stays steelpoort stock stone stop stopped stove stoves sunday sundays surge surgery switch switches take talk teams technical technician technicians telephone temperature test tested testing tests thabazimbi thermostat thermostats thick thohoyandou those three through throws thursday town towns travels trichardt tripping try tuesday two tzaneen under upgrade upgraded upgrades upgrading urge used user vaalwater vacancies vacancy valid vhembe visit visits vuwani wait warm warms warranty washed washing watching waterberg wednesday week weekday weekend weekends west whatsapp whether whoever whole whose wiring worn woven writing written wrong year years yourself za",
+  "targets": "address aircon backup batteries battery board breaker burning camera cameras certificate certificates changeover chiller chillers closed closing compliance compressor condenser conditioner conditioning contact cooler directions dishwasher distribution electrical electrician electricians electricity electrocuted email emergencies emergency estimate evaporator exploded freezer freezers friday fridge fridges fryer generator generators geyser geysers guarantee holiday holidays hours install installation installations installed installing installs insurance insured inverter inverters leakage licensed located location machine machines maintain maintenance melting microwave monday number opening operating ovens phone plumber plumbing qualified quotation quotations quote quotes refrigeration refrigerator registered repair repairing repairs replace replacing saturday saturdays service services servicing shedding smoking sparking stove stoves sunday sundays surge technician technicians telephone thermostat thursday tripping tuesday upgrade upgrading vacancies vacancy warranty washing wednesday weekday weekend weekends whatsapp wiring",
+  "benign": "add addition address aircondition alter area automatic bas build built buy certificat changeover city clos code coldroom complianc contact coordinat cover direction distributionboard electrical email enquiry extend extension far fix form freezer friday fridg gas generator gps holiday hour icemachin install insuranc landlord loadshed loc locat mail maintenanc monday number open oven phon pictur pin postal postcod process quot ready recharg refriger renovat rent repair replac saturday seal sell send servic split step sunday surg tenant threephas thursday town travel tuesday upgrad wednesday weekday weekend whatsapp wir",
+  "everyday": "backup broken build built cert certificat chiller complianc electric electrician electricity fault fit fix freezer fridg loadshed maintain maintenanc refrigerat replac servic upgrad wire",
+  "certificateReasons": "buy insuranc landlord sale sell sold tenant transfer",
+  "phrases": [
+   [
+    "\\bwalk ?ins?( (cold ?room|cool ?room|cooler|fridge|freezer|chiller)s?)?\\b",
+    "coldroom"
+   ],
+   [
+    "\\b(cold|cool) ?(room|store|storage)s?\\b",
+    "coldroom"
+   ],
+   [
+    "\\bdeep ?freez(e|er|ers)\\b",
+    "freezer"
+   ],
+   [
+    "\\brefrigerators?\\b",
+    "fridge"
+   ],
+   [
+    "\\b(re ?gass?(ed|ing)?|(re ?fill|top ?up|re ?charge)( the)? gas)\\b",
+    "recharge gas"
+   ],
+   [
+    "\\bdoor (seal|gasket|rubber)s?\\b",
+    "door seal"
+   ],
+   [
+    "\\bair ?con(d\\w*)?s?\\b( (unit|system|machine)s?\\b)?|\\bac'?s?\\b( units?\\b)?|\\ba/c\\b|\\bhvac\\b",
+    "airconditioning"
+   ],
+   [
+    "\\bsplit units?\\b",
+    "split airconditioning"
+   ],
+   [
+    "\\b(d ?b|distribution|fuse|electric(al|ity)?) ?(board|box|panel)s?\\b|\\bdb'?s?\\b|\\bfuse ?boards?\\b",
+    "distributionboard"
+   ],
+   [
+    "\\bc\\.? ?o\\.? ?c\\.?('?s)?\\b",
+    "certificate compliance"
+   ],
+   [
+    "\\b(electrical|compliance|electricity|wiring) cert\\w*\\b",
+    "certificate compliance"
+   ],
+   [
+    "\\b(3|three) ?phase\\b",
+    "threephase"
+   ],
+   [
+    "\\bearth ?leak\\w*\\b",
+    "earthleakage"
+   ],
+   [
+    "\\bre ?wir(e|es|ed|ing)\\b",
+    "wiring"
+   ],
+   [
+    "\\bload ?shed\\w*\\b",
+    "loadshedding"
+   ],
+   [
+    "\\b(gen ?sets?|genn(y|ies|ie))\\b",
+    "generator"
+   ],
+   [
+    "\\bchange ?overs?\\b",
+    "changeover"
+   ],
+   [
+    "\\bback ?up\\b",
+    "backup"
+   ],
+   [
+    "\\bice ?(mak\\w+|machines?|cube\\w*)( machines?)?\\b",
+    "icemachine"
+   ],
+   [
+    "\\b(yskas|koelkas)(te)?\\b",
+    "fridge"
+   ],
+   [
+    "\\bvrieskas(te)?\\b",
+    "freezer"
+   ],
+   [
+    "\\bkoelkamers?\\b",
+    "coldroom"
+   ],
+   [
+    "\\blug ?(versorg|re[eë]l)\\w*\\b",
+    "airconditioning"
+   ],
+   [
+    "\\bkragopwekkers?\\b",
+    "generator"
+   ],
+   [
+    "\\bbeurtkrag\\b",
+    "loadshedding"
+   ],
+   [
+    "\\bcall ?outs?\\b",
+    "callout"
+   ],
+   [
+    "\\bbreak ?downs?\\b",
+    "breakdown"
+   ],
+   [
+    "\\bset ?ups?\\b",
+    "setup"
+   ]
+  ],
+  "synonyms": {
+   "fridg": "coldroom refriger",
+   "freezer": "coldroom refriger",
+   "chiller": "coldroom refriger",
+   "refriger": "coldroom",
+   "refrigerat": "coldroom refriger",
+   "certificat": "complianc",
+   "complianc": "certificat",
+   "cert": "certificat complianc",
+   "wire": "electrical",
+   "electrician": "electrical",
+   "electricity": "electrical",
+   "electric": "electrical",
+   "loadshed": "backup generator",
+   "backup": "generator",
+   "fix": "repair",
+   "fault": "repair",
+   "broken": "repair",
+   "maintain": "maintenanc servic",
+   "maintenanc": "servic",
+   "servic": "maintenanc",
+   "fit": "install",
+   "build": "install",
+   "built": "install",
+   "replac": "upgrad",
+   "upgrad": "replac",
+   "instal": "install",
+   "stov": "oven",
+   "open": "hour",
+   "clos": "hour",
+   "operat": "hour",
+   "weekend": "hour saturday sunday",
+   "sunday": "hour",
+   "saturday": "hour",
+   "locat": "address base",
+   "bas": "address base",
+   "phon": "contact",
+   "call": "contact phon",
+   "email": "contact",
+   "contact": "email phon",
+   "number": "contact phon",
+   "ring": "phon",
+   "reach": "contact phon",
+   "quot": "quot",
+   "enquiry": "quot",
+   "inquiry": "enquiry quot",
+   "start": "sinc",
+   "old": "sinc",
+   "long": "sinc",
+   "area": "town work",
+   "provinc": "area",
+   "process": "run",
+   "step": "run",
+   "outsid": "condens",
+   "outdoor": "condens",
+   "blower": "fan"
+  },
+  "afrikaans": {
+   "oop": "open",
+   "toe": "closed",
+   "maandag": "monday",
+   "saterdag": "saturday",
+   "saterdae": "saturday",
+   "sondag": "sunday",
+   "sondae": "sunday",
+   "naweek": "weekend",
+   "waar": "where",
+   "julle": "you",
+   "adres": "address",
+   "sertifikaat": "certificate"
+  }
+ }
+}

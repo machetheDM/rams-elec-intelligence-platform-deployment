@@ -1,100 +1,90 @@
+import Link from "next/link";
+
+import OpenNow from "@/components/layout/OpenNow";
+import {
+  ADDRESS_LINES,
+  EMAIL,
+  EMAIL_HREF,
+  HOURS_LINES,
+  PHONE_DISPLAY,
+  PHONE_HREF,
+} from "@/lib/company";
+
 /**
- * Contact information section — anchored by id="contact" for nav scrolling.
+ * Contact — anchored by id="contact" for the nav.
  *
- * Replicates the contact details from the live ramsatelec.com site.
- * No fabricated or inferred information.
+ * Every value comes from lib/company.ts. The address and hours used to be typed
+ * in here and again in the Footer; the Footer and this file agreed with each
+ * other but not with company.ts, which had dropped the weekend hours.
+ *
+ * Removed: a grey "map placeholder" box (a map that is not there), "Our
+ * standalone inquiry portal is now live" (it is not live), and "Replies within
+ * 24 hours" (a promise nothing in the repository records the company making).
  */
 export default function ContactSection() {
   return (
-    <section id="contact" className="relative border-y border-industrial-800 bg-industrial-900/40 py-24 lg:py-32">
-      <div className="pointer-events-none absolute inset-0 bg-grid-fine opacity-30" />
-      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 gap-14 lg:grid-cols-12 lg:gap-20">
-          {/* Left — heading and map placeholder */}
-          <div className="lg:col-span-5">
-            <span className="mono-label">11 / Command Center</span>
-            <h2 className="section-heading mt-4">
-              Ready to
-              <br />
-              <span className="gradient-text">engineer safety?</span>
-            </h2>
-            <p className="section-subheading mt-5">
-              Our standalone inquiry portal is now live. Submit your technical scope and let our
-              regional leads engineer your solution.
-            </p>
-
-            {/* Map placeholder */}
-            <div className="mt-8 tile overflow-hidden h-48 flex items-center justify-center">
-              <div className="text-center">
-                <svg className="mx-auto h-8 w-8 text-industrial-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                </svg>
-                <p className="mt-2 text-xs text-industrial-500">Polokwane Mankweng, Limpopo</p>
-              </div>
-            </div>
-          </div>
-
-          {/* Right — contact cards */}
-          <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {/* Location */}
-            <div className="tile p-6">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-500/10 text-brand-500 ring-1 ring-inset ring-brand-500/20">
-                <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                </svg>
-              </div>
-              <h3 className="mt-4 text-sm font-semibold text-white">Headquarters</h3>
-              <p className="mt-1 text-sm text-industrial-400">Mogaladi stand 287B</p>
-              <p className="text-sm text-industrial-400">Polokwane Mankweng</p>
-              <p className="text-sm text-industrial-400">Limpopo, South Africa</p>
-            </div>
-
-            {/* Phone */}
-            <div className="tile p-6">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-500/10 text-brand-500 ring-1 ring-inset ring-brand-500/20">
-                <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-                </svg>
-              </div>
-              <h3 className="mt-4 text-sm font-semibold text-white">Call Us</h3>
-              <a href="tel:+27711018493" className="mt-1 block text-sm text-brand-500 hover:text-brand-400 transition-colors">
-                +27 71 101 8493
-              </a>
-              <p className="mt-1 text-xs text-industrial-500">24/7 for emergencies</p>
-            </div>
-
-            {/* Email */}
-            <div className="tile p-6">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-500/10 text-brand-500 ring-1 ring-inset ring-brand-500/20">
-                <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                </svg>
-              </div>
-              <h3 className="mt-4 text-sm font-semibold text-white">Email</h3>
-              <a href="mailto:ramsatelec@gmail.com" className="mt-1 block text-sm text-brand-500 hover:text-brand-400 transition-colors">
-                ramsatelec@gmail.com
-              </a>
-              <p className="mt-1 text-xs text-industrial-500">Replies within 24 hours</p>
-            </div>
-
-            {/* Hours */}
-            <div className="tile p-6">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-500/10 text-brand-500 ring-1 ring-inset ring-brand-500/20">
-                <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-              </div>
-              <h3 className="mt-4 text-sm font-semibold text-white">Operations</h3>
-              <ul className="mt-1 space-y-0.5 text-sm text-industrial-400">
-                <li>Mon – Fri: 08:00 – 18:00</li>
-                <li>Saturday: 09:00 – 16:00</li>
-                <li className="text-brand-500 font-medium">Sunday: Emergency Task Force</li>
-              </ul>
-            </div>
+    <section id="contact" className="field-light scroll-mt-16" aria-labelledby="contact-title">
+      <div className="wrap sect grid gap-12 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-20">
+        <div>
+          <h2 id="contact-title" className="max-w-[17ch] font-display text-heading">
+            Tell us what has stopped working
+          </h2>
+          <p className="mt-5 max-w-[35rem] text-body text-soft">
+            Phone for anything urgent. For everything else, phone or send an enquiry and we will come
+            back to you.
+          </p>
+          <a
+            href={PHONE_HREF}
+            className="mt-8 inline-block whitespace-nowrap py-2 font-display text-[clamp(32px,5.4vw,68px)] font-[680] leading-none tracking-[-0.04em] text-fg underline decoration-[color:var(--brand)] decoration-[5px] underline-offset-[10px] hover:decoration-[9px]"
+          >
+            {PHONE_DISPLAY}
+          </a>
+          <div className="mt-9">
+            <Link href="/inquire" className="btn-primary">
+              Ask for a quote
+            </Link>
+            <a href="/rams-elec.vcf" download className="link ml-6 inline-block py-3 text-body">
+              Save our number
+            </a>
           </div>
         </div>
+
+        <dl className="surface self-start p-7 text-body sm:p-8">
+          <div>
+            <dt className="flex flex-wrap items-baseline justify-between gap-x-4 font-semibold">
+              Hours <OpenNow instead="" className="text-small font-medium text-soft" />
+            </dt>
+            <dd className="mt-1">
+              <ul className="text-soft">
+                {HOURS_LINES.map((line) => (
+                  <li key={line.days} className="flex justify-between gap-4">
+                    <span>{line.days}</span> <span className="text-right">{line.time}</span>
+                  </li>
+                ))}
+              </ul>
+            </dd>
+          </div>
+          <div className="mt-5 border-t border-line pt-5">
+            <dt className="font-semibold">Email</dt>
+            <dd className="mt-1">
+              <a href={EMAIL_HREF} className="link inline-block py-2.5">
+                {EMAIL}
+              </a>
+            </dd>
+          </div>
+          <div className="mt-5 border-t border-line pt-5">
+            <dt className="font-semibold">Address</dt>
+            <dd className="mt-1 text-soft">
+              <address className="not-italic">
+                {ADDRESS_LINES.map((line) => (
+                  <span key={line} className="block">
+                    {line}
+                  </span>
+                ))}
+              </address>
+            </dd>
+          </div>
+        </dl>
       </div>
     </section>
   );

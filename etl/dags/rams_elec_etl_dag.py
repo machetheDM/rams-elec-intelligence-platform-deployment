@@ -10,15 +10,15 @@ Usage:
 """
 
 from datetime import datetime, timedelta
-from airflow import DAG
-from airflow.operators.python import PythonOperator
-from airflow.operators.email import EmailOperator
-from airflow.models import Variable
+from airflow.providers.standard.operators.python import PythonOperator
+from airflow.sdk import DAG, Variable
 import sys
 import os
 
-# Add etl directory to path
-ETL_PATH = os.path.join(os.path.dirname(__file__), "..", "..")
+# The folder above dags/ holds extractors/, transformers/ and loaders/: etl/ in
+# the repo, /opt/airflow in the image. This used to go up TWO levels -- the
+# repo root, and /opt in the image -- so these imports could never resolve.
+ETL_PATH = os.path.join(os.path.dirname(__file__), "..")
 sys.path.insert(0, ETL_PATH)
 
 from extractors.excel import ExcelExtractor
@@ -44,7 +44,7 @@ with DAG(
     dag_id="rams_elec_etl",
     default_args=default_args,
     description="Rams @Elec ETL Pipeline — Bronze → Silver → Gold",
-    schedule_interval=None,  # Manual trigger for initial load
+    schedule=None,  # Manual trigger for initial load
     start_date=datetime(2026, 7, 1),
     catchup=False,
     tags=["ramsatelec", "etl"],

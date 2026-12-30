@@ -54,6 +54,7 @@ Usage:
 import json
 import logging
 import sys
+import time
 from datetime import datetime, timezone
 from typing import Optional
 
@@ -67,12 +68,14 @@ from typing import Optional
 # ── Structured JSON logging to stdout ──────────────────────────────────
 # Configure root logger to output JSON for SIEM ingestion
 _json_handler = logging.StreamHandler(sys.stdout)
-_json_handler.setFormatter(
-    logging.Formatter(
-        '{"timestamp":"%(asctime)s","level":"%(levelname)s","logger":"%(name)s","message":%(message)s}',
-        datefmt="%Y-%m-%dT%H:%M:%S.%fZ",
-    )
+# %f is not a time.strftime code: on Windows it raises, and logging then drops the
+# whole audit line. Milliseconds come from msecs, and the Z needs UTC (gmtime).
+_json_formatter = logging.Formatter(
+    '{"timestamp":"%(asctime)s.%(msecs)03dZ","level":"%(levelname)s","logger":"%(name)s","message":%(message)s}',
+    datefmt="%Y-%m-%dT%H:%M:%S",
 )
+_json_formatter.converter = time.gmtime
+_json_handler.setFormatter(_json_formatter)
 
 _security_log = logging.getLogger("security.audit")
 _security_log.setLevel(logging.INFO)

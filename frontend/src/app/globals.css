@@ -1,52 +1,1144 @@
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* ==========================================================================
+   Design system — Rams @Elec
+   ==========================================================================
+   Several classes below are deliberately kept with their old NAMES but new
+   definitions. `.gradient-text` no longer draws a gradient; `.card-glow` no
+   longer glows; `.glass` is no longer translucent.
+
+   That is on purpose. Those classes are used across 8, 3 and 1 components
+   respectively, and deleting them would not raise an error anywhere — Tailwind
+   would simply stop applying anything and the components would quietly lose
+   their styling. Redefining them changes every call site at once, with nothing
+   left to silently break. Once no component references a retired name, the
+   class can go.
+
+   What they were, and why they went:
+     gradient text, glass panels everywhere, and a pulsing halo behind the
+     emergency button are the clearest "generated template" tells. On a page
+     whose job is to get someone to phone an electrician, they are noise.
+   ========================================================================== */
 
 @layer base {
   html {
     scroll-behavior: smooth;
   }
+  /* Respect the OS setting. Smooth scrolling and motion are a problem for
+     vestibular disorders, and WCAG 2.2 AA expects this to be honoured. */
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
   body {
     @apply bg-industrial-950 text-industrial-100 antialiased;
+  }
+  /* One visible focus treatment everywhere, rather than per-component rings
+     that drift. Gold on charcoal clears AA comfortably. */
+  :focus-visible {
+    @apply outline-none ring-2 ring-brand-400 ring-offset-2 ring-offset-industrial-950;
+  }
+}
+
+/* ==========================================================================
+   Public site surfaces: blended, never plain
+   ==========================================================================
+   Every section of the public site is one of three fields: light, dark or brand.
+   A field sets its own background AND the colours of whatever stands on it
+   (text, quiet text, lines, links, buttons, cards, panes, focus ring), as
+   variables. Components use those variables, so a card or a button is right on
+   any field without being told where it is.
+
+   One light, from the top left, on everything: cards are lighter at that corner,
+   carry a thin bright top edge, and cast a shadow tinted with the base colour.
+   `.field-turn` moves the pool of colour to the other corner, so two sections of
+   the same kind never share a blend.
+
+   All colours are the site's own (brand gold, base charcoal, the slate and steel
+   already in tailwind.config.ts, the logo's red) or blends of them.
+   ========================================================================== */
+:root {
+  /* the colours already in this site's code */
+  --brand: #ffc529;
+  --base: #12131b;
+  --steel: #a5aebe;
+  --slate: #2e3346;
+  --mark: #e31b38;
+  /* Blends of those, as hex for browsers without color-mix(). */
+  --light-1: #fffdf8;
+  --light-2: #eceef2;
+  --dark-1: #222533;
+  --dark-2: #0e0f16;
+  --brand-lit: #ffd064;
+  --brand-deep: #e9b52f;
+  --ink: #101118;
+  --ink-soft: #363943;
+  --on-dark-soft: #c6ccd6;
+  --card-light-1: #fffefd;
+  --card-light-2: #f2f2f4;
+  --card-dark-1: #3b4053;
+  --card-dark-2: #242837;
+  --pane-light-1: #fffaf0;
+  --pane-light-2: #e3e6eb;
+  --pane-dark-1: #2c3042;
+  --pane-dark-2: #191b26;
+  --danger-ink: #b12534;
+}
+@supports (color: color-mix(in oklab, red, blue)) {
+  :root {
+    --light-1: color-mix(in oklab, var(--brand) 4%, white);
+    --light-2: color-mix(in oklab, var(--steel) 20%, white);
+    --dark-1: color-mix(in oklab, var(--slate) 58%, var(--base));
+    --dark-2: color-mix(in oklab, var(--base) 90%, black);
+    --brand-lit: color-mix(in oklab, var(--brand) 82%, white);
+    --brand-deep: color-mix(in oklab, var(--brand) 92%, var(--base));
+    --ink: color-mix(in oklab, var(--base) 94%, black);
+    --ink-soft: color-mix(in oklab, var(--base) 72%, var(--steel));
+    --on-dark-soft: color-mix(in oklab, var(--steel) 62%, white);
+    --card-light-1: color-mix(in oklab, var(--brand) 1%, white);
+    --card-light-2: color-mix(in oklab, var(--light-2) 70%, var(--light-1));
+    --card-dark-1: color-mix(in oklab, var(--slate) 88%, var(--steel));
+    --card-dark-2: color-mix(in oklab, var(--slate) 66%, var(--base));
+    --pane-light-1: color-mix(in oklab, var(--brand) 9%, white);
+    --pane-light-2: color-mix(in oklab, var(--steel) 30%, white);
+    --pane-dark-1: color-mix(in oklab, var(--slate) 92%, var(--base));
+    --pane-dark-2: color-mix(in oklab, var(--base) 74%, var(--slate));
+    --danger-ink: color-mix(in oklab, var(--mark) 78%, var(--base));
+  }
+}
+
+.field-light {
+  --fg: var(--ink);
+  --soft: var(--ink-soft);
+  --hint: #5c667a;
+  --line: rgb(18 19 27 / 0.16);
+  --edge: #6b7589;
+  --accent: var(--ink);
+  --focus: var(--ink);
+  --danger: var(--danger-ink);
+  --tick: #8f6900;
+  --card: linear-gradient(160deg, var(--card-light-1), var(--card-light-2));
+  --card-shadow: inset 0 1px 0 white, 0 0 0 1px rgb(18 19 27 / 0.08), 0 22px 40px -26px rgb(18 19 27 / 0.55);
+  --pane: linear-gradient(200deg, var(--pane-light-1), var(--pane-light-2));
+  --field: linear-gradient(165deg, white, var(--card-light-2));
+  --btn: linear-gradient(160deg, var(--slate), var(--ink));
+  --btn-over: linear-gradient(160deg, #3a4155, var(--base));
+  --btn-ink: white;
+  --art-shadow: rgb(46 51 70 / 0.2);
+  color: var(--fg);
+  background-color: var(--light-1);
+  background-image:
+    radial-gradient(60% 55% at 0% 0%, rgb(255 197 41 / 0.12), transparent 70%),
+    radial-gradient(55% 60% at 100% 100%, rgb(165 174 190 / 0.28), transparent 70%),
+    linear-gradient(160deg, var(--light-1), var(--light-2));
+}
+.field-light.field-turn {
+  background-image:
+    radial-gradient(55% 55% at 100% 0%, rgb(255 197 41 / 0.11), transparent 70%),
+    radial-gradient(55% 60% at 0% 100%, rgb(165 174 190 / 0.32), transparent 70%),
+    linear-gradient(200deg, var(--light-1), var(--light-2));
+}
+.field-dark {
+  --fg: white;
+  --soft: var(--on-dark-soft);
+  --hint: var(--on-dark-soft);
+  --line: rgb(165 174 190 / 0.24);
+  --edge: #a5aebe;
+  --accent: var(--brand);
+  --focus: var(--brand);
+  --danger: #ff9aa6;
+  --tick: var(--brand);
+  --card: linear-gradient(160deg, var(--card-dark-1), var(--card-dark-2));
+  --card-shadow: inset 0 1px 0 rgb(255 255 255 / 0.13), 0 22px 40px -26px rgb(6 7 11);
+  --pane: linear-gradient(200deg, var(--pane-dark-1), var(--pane-dark-2));
+  --field: linear-gradient(165deg, var(--pane-dark-2), var(--pane-dark-1));
+  --btn: linear-gradient(160deg, var(--brand-lit), var(--brand-deep));
+  --btn-over: linear-gradient(160deg, #ffdb69, var(--brand));
+  --btn-ink: var(--ink);
+  --art-shadow: rgb(6 7 11 / 0.45);
+  color: var(--fg);
+  background-color: var(--dark-2);
+  background-image:
+    radial-gradient(55% 60% at 0% 0%, rgb(255 197 41 / 0.055), transparent 70%),
+    radial-gradient(60% 65% at 100% 100%, rgb(74 82 104 / 0.34), transparent 70%),
+    linear-gradient(160deg, var(--dark-1), var(--dark-2));
+}
+.field-dark.field-turn {
+  background-image:
+    radial-gradient(50% 60% at 100% 0%, rgb(255 197 41 / 0.05), transparent 70%),
+    radial-gradient(60% 65% at 0% 100%, rgb(74 82 104 / 0.4), transparent 70%),
+    linear-gradient(200deg, var(--dark-1), var(--dark-2));
+}
+/* A thin band between two dark things: one step lighter than either. */
+.field-dark.field-band {
+  background-image: linear-gradient(100deg, var(--card-dark-1), var(--pane-dark-1) 60%, var(--card-dark-2));
+}
+.field-brand {
+  --fg: var(--ink);
+  --soft: var(--ink);
+  --hint: var(--ink);
+  --line: rgb(18 19 27 / 0.28);
+  --edge: var(--ink);
+  --accent: var(--ink);
+  --focus: var(--ink);
+  --tick: var(--ink);
+  --card: linear-gradient(160deg, #ffe694, var(--brand-lit));
+  --card-shadow: inset 0 1px 0 rgb(255 255 255 / 0.6), 0 22px 40px -26px rgb(61 45 0 / 0.7);
+  --pane: linear-gradient(200deg, var(--brand-lit), var(--brand-deep));
+  --btn: linear-gradient(160deg, var(--slate), var(--ink));
+  --btn-over: linear-gradient(160deg, #3a4155, var(--base));
+  --btn-ink: white;
+  --art-shadow: rgb(61 45 0 / 0.3);
+  color: var(--fg);
+  background-color: var(--brand);
+  background-image:
+    radial-gradient(60% 70% at 0% 0%, rgb(255 255 255 / 0.28), transparent 70%),
+    linear-gradient(160deg, var(--brand-lit), var(--brand-deep));
+}
+:is(.field-light, .field-dark, .field-brand) :focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+  box-shadow: none;
+}
+
+/* A card stands on a field. A pane is a panel inside or behind something. */
+.surface {
+  background: var(--card);
+  box-shadow: var(--card-shadow);
+  border-radius: 16px;
+}
+.pane {
+  background: var(--pane);
+  border-radius: 12px;
+}
+.wrap {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 1312px;
+  padding-inline: 20px;
+}
+.sect {
+  padding-block: 68px;
+}
+@media (min-width: 720px) {
+  .wrap {
+    padding-inline: 36px;
+  }
+}
+@media (min-width: 900px) {
+  .sect {
+    padding-block: 108px;
+  }
+}
+
+/* Section openings: heading left, one short paragraph right, level at the foot. */
+.opening {
+  display: grid;
+  gap: 20px;
+}
+@media (min-width: 900px) {
+  .opening {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: end;
+    gap: 56px;
+  }
+}
+
+/* The steps of a job stand on one gold cable. */
+@media (min-width: 1024px) {
+  .job-line {
+    position: relative;
+  }
+  .job-line::before {
+    content: "";
+    position: absolute;
+    top: 162px;
+    inset-inline: 0;
+    height: 6px;
+    border-radius: 3px;
+    background: linear-gradient(to bottom, #ffd55c, #cf9812);
+  }
+}
+
+/* No word left alone on the last line of a heading. */
+:is(.field-light, .field-dark, .field-brand) :is(h1, h2, h3) {
+  text-wrap: balance;
+}
+:is(.field-light, .field-dark, .field-brand) p {
+  text-wrap: pretty;
+}
+
+/* The floating call button sits over every field, so it carries its own colours
+   and a dark rim that keeps its edge clear on light sections. */
+.call-pill {
+  color: var(--ink);
+  background: linear-gradient(160deg, var(--brand-lit), var(--brand-deep));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.4),
+    0 0 0 2px var(--ink),
+    0 14px 26px -12px rgb(18 19 27 / 0.8);
+}
+
+/* The phone menu's button is a pane, one step up from the bar. */
+.site-menu > summary {
+  background: var(--pane);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.site-menu[open] > summary {
+  background: var(--btn);
+  color: var(--btn-ink);
+}
+
+/* A text link: the words in the field's own colour, the line in the brand's. */
+.link {
+  color: var(--fg);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--brand-deep);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+  transition: text-decoration-thickness 0.15s;
+}
+.link:hover {
+  text-decoration-thickness: 4px;
+}
+.field-brand .link {
+  text-decoration-color: var(--ink);
+}
+
+/* Form fields are panes too. */
+.input {
+  width: 100%;
+  min-height: 52px;
+  border-radius: 12px;
+  border: 1px solid var(--edge);
+  background: var(--field);
+  color: var(--fg);
+  padding: 12px 16px;
+  font-size: 17px;
+  box-shadow: inset 0 2px 5px -3px rgb(18 19 27 / 0.35);
+}
+.input::placeholder {
+  color: var(--hint);
+  opacity: 1;
+}
+.input[aria-invalid="true"] {
+  border-color: var(--danger);
+  border-width: 2px;
+}
+
+/* "How should we reply?" buttons: panes that turn into the main button when picked. */
+.choice {
+  min-height: 44px;
+  border-radius: 12px;
+  padding: 8px 18px;
+  font-weight: 600;
+  color: var(--fg);
+  background: var(--field);
+  box-shadow: inset 0 0 0 1px var(--edge);
+  transition: box-shadow 0.15s;
+}
+.choice:hover {
+  box-shadow: inset 0 0 0 2px var(--edge);
+}
+.choice[aria-pressed="true"] {
+  color: var(--btn-ink);
+  background: var(--btn);
+  box-shadow: none;
+}
+/* Something went wrong: the danger red, thinned to a tint of the card. */
+.alert {
+  color: var(--fg);
+  background: linear-gradient(160deg, #fdf1f0, #f6dfe1);
+  box-shadow: inset 4px 0 0 var(--mark);
+}
+
+/* Slideshow controls. The dots are small to look at and 44px tall to hit. */
+.round-btn {
+  color: var(--fg);
+  background: var(--pane);
+  box-shadow: inset 0 0 0 1px var(--edge);
+}
+.round-btn:hover {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+/* The words over the foot of a slide's photo. Behind them the shade is never below 80%, so they
+   can be read on any photo. Above them it eases out: a straight fade looked like a bar. */
+@media (min-width: 1024px) {
+  .slide-words {
+    background: linear-gradient(to top, rgb(18 19 27 / 0.95), rgb(18 19 27 / 0.8));
+  }
+  .slide-words::before {
+    content: "";
+    position: absolute;
+    inset: auto 0 100%;
+    height: 13vw;
+    max-height: 190px;
+    background: linear-gradient(
+      to top,
+      rgb(18 19 27 / 0.8),
+      rgb(18 19 27 / 0.6) 19%,
+      rgb(18 19 27 / 0.43) 34%,
+      rgb(18 19 27 / 0.3) 47%,
+      rgb(18 19 27 / 0.15) 65%,
+      rgb(18 19 27 / 0.06) 80%,
+      transparent
+    );
+  }
+}
+.dot {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 44px;
+}
+.dot::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 99px;
+  background: var(--edge);
+}
+.dot-on {
+  width: 38px;
+}
+.dot-on::before {
+  width: 26px;
+  background: var(--accent);
+}
+
+/* ==========================================================================
+   Header, menus, search, town finder and the cookie question
+   ========================================================================== */
+.without-script {
+  display: none;
+}
+@media (scripting: none) {
+  .needs-script {
+    display: none !important;
+  }
+  .without-script {
+    display: inline;
+  }
+}
+/* Why the enquiry form cannot be sent. Seen only if its script is not there after four seconds, or never comes. */
+.not-awake {
+  max-height: 0;
+  overflow: hidden;
+  animation: not-awake 1ms linear 4s forwards;
+}
+@keyframes not-awake {
+  to {
+    max-height: 12rem;
+    margin-top: 12px;
+  }
+}
+@media (scripting: none) {
+  .not-awake {
+    animation-delay: 0s;
+  }
+}
+
+/* Menus are <details>. The marker is ours, and turns over when it is open. */
+.menu > summary {
+  cursor: pointer;
+  list-style: none;
+}
+.menu > summary::-webkit-details-marker {
+  display: none;
+}
+.chevron {
+  transition: transform 0.18s;
+}
+.menu[open] > summary > .chevron {
+  transform: rotate(180deg);
+}
+.menu-panel {
+  box-shadow: 0 34px 50px -24px rgb(6 7 11 / 0.8);
+  animation: menu-in 0.18s ease-out;
+}
+/* The phone's menu, under the header. The first line is for phones from before 2022: they do
+   not know dvh, and without a height the end of the menu could not be reached. */
+.menu-tall {
+  max-height: calc(100vh - 180px);
+  max-height: calc(100dvh - 68px);
+}
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  border-radius: 14px;
+  padding: 10px;
+  text-wrap: balance;
+}
+.menu-item strong,
+.card-link strong,
+.hit strong {
+  text-decoration-line: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+  transition: text-decoration-color 0.15s;
+}
+:is(.menu-item, .card-link, .hit):hover strong {
+  text-decoration-color: var(--brand-deep);
+}
+.menu-item .pane {
+  background: var(--card);
+}
+.nav-link {
+  padding-block: 12px;
+  font-size: 17px;
+  font-weight: 500;
+  white-space: nowrap;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 8px;
+}
+.nav-link:is(:hover, [aria-current]) {
+  text-decoration-line: underline;
+}
+
+/* A card that is one link. It rises a little, as if picked up. */
+.card-link {
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s;
+}
+.card-link:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--card-shadow), 0 0 0 2px var(--brand-deep);
+}
+
+/* Lights on, lights off. */
+.open-dot {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2px var(--edge);
+}
+.open-dot-on {
+  background: var(--brand);
+  box-shadow:
+    inset 0 0 0 1px rgb(18 19 27 / 0.35),
+    0 0 8px 1px rgb(255 197 41 / 0.55);
+}
+
+/* Search. */
+.search {
+  width: min(680px, calc(100vw - 24px));
+  max-width: none;
+  max-height: min(720px, calc(100dvh - 24px));
+  margin: max(12px, 9dvh) auto auto;
+  padding: 0;
+  border: 0;
+  border-radius: 20px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  box-shadow: 0 40px 80px -24px rgb(6 7 11 / 0.8);
+  animation: menu-in 0.18s ease-out;
+}
+.search::backdrop {
+  background: rgb(14 15 22 / 0.66);
+}
+.search form {
+  position: sticky;
+  top: 0;
+  background: var(--light-1);
+}
+.search-box {
+  min-height: 48px;
+  background: none;
+  color: var(--fg);
+  font-size: 19px;
+}
+.search-box:focus-visible {
+  outline: none !important;
+}
+.search form:focus-within {
+  box-shadow: inset 0 -3px 0 var(--brand);
+}
+.search-box::placeholder {
+  color: var(--hint);
+  opacity: 1;
+}
+.hit {
+  display: block;
+  border-radius: 12px;
+  padding: 11px 12px;
+}
+.hit:is(:hover, :focus-visible) {
+  background: var(--pane);
+}
+.hit-about {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+/* "Do we come to your town?" The answer has its room before there is one. */
+.finder {
+  display: grid;
+  gap: 14px;
+}
+.finder-answer {
+  min-height: 82px;
+}
+.finder-list {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 6px);
+  inset-inline: 0;
+  padding: 6px;
+  box-shadow:
+    var(--card-shadow),
+    0 0 0 1px var(--line);
+}
+.finder-list li {
+  cursor: pointer;
+  border-radius: 10px;
+  padding: 9px 12px;
+  font-size: 17px;
+}
+.finder-list li:is(:hover, [aria-selected="true"]) {
+  background: var(--btn);
+  color: var(--btn-ink);
+}
+@media (min-width: 900px) {
+  .finder-wide {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    align-items: center;
+    gap: 56px;
+  }
+  /* Short lines, so the words end before the floating "Ask us". */
+  .finder-wide .finder-answer {
+    display: grid;
+    align-content: center;
+    max-width: 24rem;
+  }
+}
+
+/* "On this page": chips on a phone, a plain list beside the words on a wide screen. */
+.jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.jump a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  border-radius: 22px;
+  padding: 8px 16px;
+  background: var(--pane);
+  box-shadow: inset 0 0 0 1px var(--line);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.3;
+  text-underline-offset: 4px;
+}
+.jump a:hover {
+  text-decoration: underline;
+}
+@media (min-width: 1024px) {
+  .jump {
+    display: block;
+  }
+  .jump a {
+    min-height: 0;
+    padding: 8px 0;
+    background: none;
+    box-shadow: none;
+    font-size: 17px;
+  }
+}
+
+/* Questions that open: a plus that loses its upright. */
+.question > summary {
+  list-style: none;
+}
+.question > summary::-webkit-details-marker {
+  display: none;
+}
+.question > summary:hover h3 {
+  text-decoration: underline;
+  text-decoration-color: var(--brand-deep);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+.question-open {
+  transform-origin: center;
+  transition: transform 0.18s;
+}
+.question[open] .question-open {
+  transform: scaleY(0);
+}
+
+/* Pages of plain words. */
+.words > :is(p, ul) {
+  max-width: 45.5rem;
+  margin-top: 14px;
+  font-size: 17px;
+  line-height: 1.6;
+}
+.words > h3 {
+  margin-top: 26px;
+  font-family: var(--font-archivo), sans-serif;
+  font-size: 20px;
+  font-weight: 650;
+}
+.words > h3 + p {
+  margin-top: 6px;
+}
+.words > ul {
+  list-style: disc;
+  padding-left: 22px;
+}
+.words > ul > li + li {
+  margin-top: 6px;
+}
+.words code {
+  border-radius: 6px;
+  padding: 2px 6px;
+  background: rgb(18 19 27 / 0.08);
+  font-size: 0.92em;
+}
+
+/* The cookie question. --notice is its height while it is there (CookieChoice.tsx). */
+.notice {
+  position: fixed;
+  z-index: 45;
+  inset: auto 8px calc(8px + env(safe-area-inset-bottom));
+  border-radius: 20px;
+  padding: 18px 20px 20px;
+  box-shadow:
+    0 0 0 1px rgb(125 135 155 / 0.5),
+    0 30px 60px -20px rgb(6 7 11 / 0.7);
+  animation: notice-in 0.32s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+@keyframes notice-in {
+  from {
+    transform: translateY(calc(100% + 24px));
+  }
+}
+html {
+  /* Clear of the floating buttons too, for somebody going through the page with Tab. */
+  scroll-padding-bottom: calc(var(--notice, 0px) + 100px);
+}
+footer {
+  padding-bottom: var(--notice, 0px);
+}
+@media (min-width: 640px) {
+  .notice {
+    inset: auto auto calc(24px + env(safe-area-inset-bottom)) 24px;
+    width: 424px;
+    padding: 22px 24px 24px;
+  }
+}
+/* A short phone keeps more of the page. */
+@media (max-width: 639px) and (max-height: 700px) {
+  .notice {
+    padding: 14px 16px 14px;
+  }
+  .notice > :is(p, .grid) {
+    margin-top: 8px;
+  }
+}
+/* On a phone it has the whole width, so the floating buttons stand on top of it. */
+@media (max-width: 639px) {
+  :is(.call-pill, .ask-pill) {
+    translate: 0 calc(-1 * var(--notice, 0px));
+  }
+}
+
+/* ==========================================================================
+   Scroll scenes (components/motion/BuildUp.tsx)
+   ==========================================================================
+   The first block is the page without motion: the finished picture, every step
+   written out. The second adds the movement, only on a screen, where motion is welcome
+   and scripts run: on paper every machine is finished. Should the script itself not arrive, the finished picture stands in
+   for it after five seconds, or there would be an empty place. */
+.build-stage,
+.build-inline {
+  --p: 1;
+}
+.build-grid {
+  display: grid;
+  gap: 32px;
+  padding-block: 68px;
+}
+.build-steps {
+  display: grid;
+  gap: 18px;
+  margin-top: 28px;
+}
+.build-steps h3 {
+  margin-bottom: 2px;
+}
+.build-steps p {
+  max-width: 32rem;
+}
+.build-picture {
+  position: relative;
+  aspect-ratio: var(--ratio);
+  width: 100%;
+  align-self: center;
+}
+/* A machine on a panel: never higher than --tall, and its parts come in from the edge of the panel. */
+.build-panel {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  overflow: clip;
+}
+.build-panel :is(.build-inline, .build-picture) {
+  width: 100%;
+}
+.build-panel .build-picture {
+  max-width: calc(var(--tall) * var(--ratio));
+  margin-inline: auto;
+}
+/* Machines on one floor. On a phone they are swiped, and parts still on their way must not make the row longer. */
+.line-up .build-picture {
+  max-width: none;
+}
+@media (max-width: 1023px) {
+  .line-up {
+    overflow: auto hidden;
+  }
+  .line-up > li {
+    overflow-x: clip;
+  }
+}
+.build-part {
+  display: none;
+}
+.build-whole {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* The bakkie is not put together, it drives in (DriveIn.tsx). Only its movement needs these. */
+.drive-layers {
+  display: none;
+}
+@media (min-width: 900px) {
+  .build-grid {
+    grid-template-columns: minmax(0, 9fr) minmax(0, 16fr);
+    gap: 56px;
+    padding-block: 108px;
+  }
+}
+@media screen and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .build-track {
+    height: calc(100svh + var(--steps) * 62svh);
+  }
+  .build-stage {
+    --p: 0;
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    overflow: clip;
+    display: grid;
+    align-items: center;
+  }
+  .build-grid {
+    align-items: center;
+    padding-block: 84px 20px;
+  }
+  .build-inline {
+    --p: 0;
+  }
+  :is(.build-inline, .build-stage):not([data-live]) {
+    animation: build-stand-in 1ms linear 5s forwards;
+  }
+  /* Where a part is now: 0 is apart, 1 is in place. It slows as it arrives. While it is apart
+     nobody sees it, and it may lie over the phone button: it must never catch a tap. */
+  .build-part {
+    --t: clamp(0, (var(--p) - var(--from)) / var(--over), 1);
+    --gone: calc((1 - var(--t)) * (1 - var(--t)));
+    pointer-events: none;
+    display: block;
+    position: absolute;
+    inset: 0;
+    opacity: clamp(0, var(--t) * 4, 1);
+    transform: translate3d(calc(var(--mx) * var(--gone)), calc(var(--my) * var(--gone)), 0);
+    will-change: transform;
+  }
+  .build-part img {
+    position: absolute;
+    max-width: none;
+  }
+  /* A page can hold ten machines of ten parts. Only the ones that are moving get layers of their own. */
+  .build-inline:not([data-moves]) .build-part {
+    will-change: auto;
+  }
+  /* The whole picture, with its shadows, takes over once everything is in place. */
+  .build-whole {
+    opacity: clamp(0, (var(--p) - 0.86) * 20, 1);
+  }
+  .drive-in {
+    --done: clamp(0, (var(--p) - 0.95) * 20, 1);
+    isolation: isolate;
+  }
+  .drive-layers,
+  .drive-way {
+    display: block;
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .drive-layers {
+    opacity: calc(1 - var(--done));
+  }
+  .drive-in img:not(.build-whole) {
+    position: absolute;
+    max-width: none;
+  }
+  /* It comes out of the haze where the ground ends, along its own length, which on the picture is
+     21.5 degrees downhill. Room above, because further back it stands higher. */
+  .drive-way {
+    top: -20%;
+    overflow: hidden;
+    visibility: hidden;
+    -webkit-mask-image: linear-gradient(111.5deg, transparent 9.2%, #000 20%);
+    mask-image: linear-gradient(111.5deg, transparent 9.2%, #000 20%);
+  }
+  [data-moves] .drive-way {
+    visibility: visible;
+  }
+  .drive-car {
+    position: absolute;
+    inset: 16.6667% 0 0;
+    transform: translate3d(var(--x), var(--y), 0) scale(var(--size));
+  }
+  /* Its shadow falls ahead of it, and must not be seen before the car is. */
+  .drive-car > img {
+    opacity: var(--shade);
+  }
+  .drive-body {
+    position: absolute;
+    inset: 0;
+    transform-origin: 43% 60%;
+    transform: rotate(var(--nod));
+  }
+  [data-moves] :is(.drive-car, .drive-body) {
+    will-change: transform;
+  }
+  .drive-wheel {
+    position: absolute;
+    overflow: hidden;
+  }
+  .drive-in .drive-wheel img {
+    top: 0;
+    left: 0;
+    width: calc(var(--all) * 100%);
+    height: 200%;
+    transform: translate(calc(var(--turn) / var(--all) * -100%), calc(var(--row) * -50%));
+  }
+  .drive-in .drive-wheel .drive-blur {
+    opacity: var(--blur);
+    transform: translate(calc(var(--last) / var(--all) * -100%), calc(var(--row) * -50%));
+  }
+  /* When it stands still the finished picture takes the place of the layers. It must not lie on top
+     of them, or every soft shadow counts twice: the two are added up while one goes and one comes. */
+  .drive-in .build-whole {
+    opacity: var(--done);
+    mix-blend-mode: plus-lighter;
+  }
+  /* The step in hand is marked by a gold bar and full-strength words. */
+  .build-steps {
+    gap: 0;
+  }
+  .build-steps li {
+    border-left: 4px solid var(--line);
+    padding: 7px 0 7px 18px;
+  }
+  .build-steps li p {
+    display: none;
+  }
+  .build-steps li[data-on] {
+    border-color: var(--brand);
+  }
+  .build-steps li[data-on] p {
+    display: block;
+  }
+  /* Room for three lines whichever step is open, or the heading moves as they change. */
+  @media (min-width: 900px) {
+    .build-steps li[data-on] p {
+      min-height: 3lh;
+    }
+  }
+  .build-steps li:not([data-on]) h3 {
+    color: var(--soft);
+    font-size: 18px;
+  }
+  @media (max-width: 899px) {
+    .build-grid {
+      gap: 14px;
+      padding-block: 78px 14px;
+      align-content: center;
+    }
+    .build-picture {
+      order: -1;
+      max-width: min(112%, calc(46svh * var(--ratio)));
+      margin-inline: auto;
+    }
+    .build-steps {
+      margin-top: 14px;
+      min-height: 150px;
+    }
+    .build-steps li:not([data-on]) {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+}
+
+@keyframes build-stand-in {
+  to {
+    --p: 1;
+  }
+}
+
+/* The opening movement: the front wall lifts away, then the lights come on. Once,
+   under two seconds. The base state is the finished picture. */
+.house-front,
+.house-dark {
+  opacity: 0;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .house-open .house-front {
+    animation: house-front 0.8s cubic-bezier(0.5, 0, 0.8, 0.4) 0.35s backwards;
+  }
+  .house-open .house-dark {
+    animation: house-dark 0.45s steps(1, end) 1.15s backwards;
+  }
+}
+/* Fluorescent lights: on, off, on. Three changes, well under the flashing limit. */
+@keyframes house-dark {
+  0% {
+    opacity: 1;
+  }
+  35% {
+    opacity: 0.25;
+  }
+  55% {
+    opacity: 0.8;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes house-front {
+  0% {
+    opacity: 1;
+    transform: none;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-9%, 9%);
   }
 }
 
 @layer components {
+  /* Gold button. Text is industrial-950, NEVER white: white on #FFC529 is
+     about 1.7:1 and fails WCAG AA outright. This was the previous definition's
+     actual bug, inherited from the stock amber palette where it was merely
+     poor rather than non-compliant. */
+  .btn-primary,
+  .btn-outline {
+    @apply inline-flex min-h-[52px] items-center justify-center rounded-xl px-6 py-3 text-center text-[17px] font-semibold leading-tight;
+    transition:
+      background 0.18s,
+      box-shadow 0.18s,
+      transform 0.15s;
+  }
   .btn-primary {
-    @apply inline-flex items-center justify-center px-8 py-3.5 bg-brand-500 hover:bg-brand-600 text-white font-semibold rounded-lg transition-all duration-300 hover:shadow-lg hover:shadow-brand-500/25 active:scale-[0.98];
+    color: var(--btn-ink, #12131b);
+    background: var(--btn, linear-gradient(160deg, #ffd147, #ffc529));
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.28),
+      0 12px 22px -14px rgb(18 19 27 / 0.7);
+  }
+  .btn-primary:hover {
+    background: var(--btn-over, linear-gradient(160deg, #ffdb69, #ffd147));
   }
   .btn-outline {
-    @apply inline-flex items-center justify-center px-8 py-3.5 border-2 border-industrial-600 hover:border-brand-500 text-industrial-200 hover:text-brand-400 font-semibold rounded-lg transition-all duration-300;
+    color: var(--fg, #edf0f4);
+    box-shadow: inset 0 0 0 2px var(--edge, #a5aebe);
   }
+  .btn-outline:hover {
+    box-shadow: inset 0 0 0 2px var(--fg, white);
+  }
+  .btn-primary:active,
+  .btn-outline:active {
+    transform: translateY(1px);
+  }
+  .btn-small {
+    @apply min-h-[44px] px-5 py-2 text-base;
+  }
+  /* Red is semantic here (danger / emergency), not an accent — see
+     ui-direction.md, "no third accent". The pulsing glow is gone. */
   .btn-emergency {
-    @apply inline-flex items-center justify-center px-8 py-3.5 bg-red-600 hover:bg-red-700 text-white font-bold rounded-lg transition-all duration-300 hover:shadow-lg hover:shadow-red-600/25 animate-pulse-glow;
+    @apply inline-flex items-center justify-center rounded-lg bg-mark px-7 py-3.5 font-semibold text-white transition-colors duration-200 hover:brightness-110;
   }
+
   .section-heading {
-    @apply text-3xl sm:text-4xl lg:text-5xl font-bold text-white;
+    @apply font-display text-3xl font-bold tracking-tight text-white sm:text-4xl lg:text-5xl;
   }
   .section-subheading {
-    @apply text-industrial-400 text-lg max-w-2xl;
+    @apply max-w-2xl text-lg text-industrial-400;
   }
+
   .card {
-    @apply bg-industrial-900 border border-industrial-800 rounded-2xl p-6 hover:border-industrial-700 transition-all duration-300;
+    @apply rounded-xl border border-industrial-800 bg-industrial-900 p-6 transition-colors duration-200 hover:border-industrial-700;
   }
+  /* Retired: was `.card` plus an amber halo. Now simply a card. */
   .card-glow {
-    @apply card hover:border-brand-600/50 hover:shadow-lg hover:shadow-brand-500/5;
+    @apply card;
   }
-  .gradient-text {
-    @apply bg-gradient-to-r from-brand-400 to-brand-600 bg-clip-text text-transparent;
-  }
+  /* Retired: was translucent + backdrop-blur. Backdrop blur on a scrolling
+     page is also a measurable repaint cost on mid-range Android, which is what
+     most visitors here are on. */
   .glass {
-    @apply bg-industrial-900/80 backdrop-blur-xl border border-industrial-800;
+    @apply border border-industrial-800 bg-industrial-900;
+  }
+  /* Retired: was a two-stop gold gradient clipped to text. Solid gold reads
+     better at small sizes and survives a screenshot. */
+  .gradient-text {
+    @apply text-brand-400;
   }
 
-  /* ---------------------------------------------------------------- */
-  /* Industrial / technical design system                              */
-  /* Sharper geometry (small radii), blueprint grid texture, and       */
-  /* monospaced technical labelling — used across the landing page.    */
-  /* ---------------------------------------------------------------- */
-
-  /* Small-caps monospaced label, e.g. "01 / SERVICES" */
   .mono-label {
     @apply font-mono text-[11px] uppercase tracking-[0.2em] text-brand-500;
   }
@@ -54,40 +1146,38 @@
     @apply font-mono text-[11px] uppercase tracking-[0.2em] text-industrial-500;
   }
 
-  /* Bento/technical tile — sharper than .card, with a hairline border */
   .tile {
-    @apply relative rounded-lg border border-industrial-800 bg-industrial-900/60 backdrop-blur-sm transition-all duration-300;
+    @apply relative rounded-lg border border-industrial-800 bg-industrial-900 transition-colors duration-200;
   }
   .tile-interactive {
-    @apply tile hover:border-brand-600/40 hover:bg-industrial-900;
+    @apply tile hover:border-industrial-700;
   }
 
-  /* Stat numerals — tabular so columns of figures align optically */
+  /* Tabular so columns of figures align optically. */
   .stat-figure {
-    @apply font-extrabold text-white tabular-nums tracking-tight;
+    @apply font-display font-extrabold tabular-nums tracking-tight text-white;
   }
 
-  /* Hairline rule with an amber ignition point at the left */
   .rule-accent {
-    @apply h-px w-full bg-gradient-to-r from-brand-500/60 via-industrial-800 to-transparent;
+    @apply h-px w-full bg-industrial-800;
   }
 }
 
 @layer utilities {
-  /* Blueprint grid texture. Pair with a mask to fade it out at edges. */
+  /* Blueprint grid texture, kept but quietened. Pair with a mask so it never
+     reaches a hard edge. */
   .bg-grid {
     background-image:
-      linear-gradient(to right, rgba(148, 163, 184, 0.07) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(148, 163, 184, 0.07) 1px, transparent 1px);
+      linear-gradient(to right, rgba(165, 174, 190, 0.05) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(165, 174, 190, 0.05) 1px, transparent 1px);
     background-size: 64px 64px;
   }
   .bg-grid-fine {
     background-image:
-      linear-gradient(to right, rgba(148, 163, 184, 0.05) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
+      linear-gradient(to right, rgba(165, 174, 190, 0.035) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(165, 174, 190, 0.035) 1px, transparent 1px);
     background-size: 16px 16px;
   }
-  /* Radial fade so grid texture never reaches a hard edge */
   .mask-fade {
     -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 40%, #000 40%, transparent 100%);
     mask-image: radial-gradient(ellipse 80% 60% at 50% 40%, #000 40%, transparent 100%);

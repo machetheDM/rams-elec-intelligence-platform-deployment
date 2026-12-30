@@ -53,15 +53,15 @@ Usage:
 """
 
 from datetime import datetime, timedelta
-from airflow import DAG
-from airflow.operators.python import PythonOperator
+from airflow.providers.standard.operators.python import PythonOperator
+from airflow.sdk import DAG
 import os
 
 import httpx
 from sqlalchemy import create_engine, text
 
 DATABASE_URL = os.getenv(
-    "DATABASE_URL", "postgresql://postgres:postgres@localhost:5432/ramsatelec"
+    "DATABASE_URL", "postgresql+psycopg2://postgres:postgres@localhost:5432/ramsatelec"
 )
 N8N_WEBHOOK_URL = os.getenv("N8N_WEBHOOK_URL", "http://localhost:5678")
 FOLLOWUP_WEBHOOK_PATH = "/webhook/followup-checkin"
@@ -88,7 +88,7 @@ with DAG(
     dag_id="followup_trigger",
     default_args=default_args,
     description="Daily post-service satisfaction check-in trigger (Module 10)",
-    schedule_interval="0 9 * * *",  # 09:00 daily — civil hour for a customer message
+    schedule="0 9 * * *",  # 09:00 daily — civil hour for a customer message
     start_date=datetime(2026, 7, 1),
     catchup=False,
     # Superseded by the Lambda. Ships paused so a fresh Airflow install cannot
