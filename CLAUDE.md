@@ -192,12 +192,17 @@ default — a Lambda in one region reading SSM in another fails at cold start.
 - **Never `next dev` on a `.next` left by `build:site`** (or the reverse): the two targets use
   different `pageExtensions`, and a shared cache produces manifest errors. `rm -rf .next`.
 - **Live since 2026-12-28 on Cloudflare Pages** (free; project `ramsatelec`), at `ramsatelec.co.za`
-  and `www`. Deploys are by hand: `build:site`, zip `out/`, upload. `public/_headers` sends the
-  CSP and the other headers there. It may allow nothing that contract section 3 does not list (add
-  it there first); stricter is fine, and it leaves out Unsplash. DNS is in Cloudflare, not at the
-  HostAfrica registrar. Never touch the `api` tunnel or the mail records.
+  and `www`; everything in PR 24 since 30 December, commit `d08e344`. Deploys are by hand: `build:site`,
+  zip `out/`, upload. `public/_headers` sends the CSP and the other headers there. It may allow nothing that
+  contract section 3 does not list (add it there first); stricter is fine, and it leaves out Unsplash. DNS is
+  in Cloudflare, not at the HostAfrica registrar. Never touch the `api` tunnel or the mail records.
 - **"Success!" in Cloudflare's dashboard is not "online" yet.** Half a minute later new files still answered
   404, after a minute all were there. After an upload compare every file with `out/`, not only the front page.
+- **Cloudflare changes our pages on the way, on the live domain only**, so a test address cannot show it. It hid the
+  email address and put a script of its own after the top bar, without `defer`: when that file was late, nothing
+  below the bar appeared. `build:site` now puts `<!--email_off-->` around every email address, never inside a
+  script (there `<!--` switches the line off). Its visitor counter is still added at the end of each page; the
+  CSP blocks it, and that is the one error in the console.
 - The site build has **no `headers()`**, deliberately: Next only *warns* under export, so
   leaving it would ship a site with no CSP while the config still listed one. The server sends
   them (contract section 3).
@@ -310,8 +315,8 @@ and `CtaSection` were also cut — reasons are in the comment at the top of
   was not. A town travels behind a `#` (`withTown`, `townInAddress` in `lib/site.ts`).
 - Next changes a `#part` on the same page without any event. A link to another part of the page the
   visitor is on must set `location.hash` itself (`SearchDialog.follow`).
-- `/privacy`, `/terms` and `/accessibility` are **drafts until the company has read them**. Every
-  sentence states something checkable; change the page in the same commit as what it describes.
+- In `/privacy`, `/terms` and `/accessibility` every sentence states something checkable. Change the page in
+  the same commit as what it describes, and have the company read what changed before it goes live.
 
 **Questions and answers: `lib/questions.ts`, one list** for the front page, `/questions`, each
 service page, the search, the search-engine data and the chat. The chat quotes an answer without its
@@ -794,11 +799,9 @@ pinning `<2.1` and naming the driver in every default URL. The other eight CI jo
 throughout, which is why it went unnoticed.
 
 **Still open:**
-- **The cookie card, menus and new pages are built but not live.** They are on a test address
-  (Cloudflare Pages, "Preview", commit `d08e344` since 30 December 2026), for the company to read
-  `/privacy`, `/terms` and `/accessibility` first. The live site is `8c3e5d0` since 30 December (branch
-  `fix/site-lost-file`: the version of 28 December with three repairs, one for the black screen and two for
-  the quote form on a slow line).
+- **`fix/site-email-script`** (the comments that keep our email address from Cloudflare) goes online with the next upload.
+- **PR 22** (fictional contacts in the seed data) is still open. PR 24, merged on 30 December 2026, brought in 18 to 21
+  and 23 as well.
 - **A language model behind the website chat** needs an endpoint on the Manager app that does not
   exist (`docs/integration/website-chat.md`, section 2), the owner's Groq key, `run_eval.py --live`
   and a line in the privacy notice. The chat on the site works without any of it.

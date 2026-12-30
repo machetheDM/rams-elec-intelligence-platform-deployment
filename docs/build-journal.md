@@ -1169,3 +1169,38 @@ ours had changed: the public lists had. It said "1 CRITICAL" and not which.
   ended on 30 April 2026, so it never got the repair, and the scan does not see Node, which is a bare program in that
   image and no package. The image and four check runs are on Node 24 now, maintained until April 2028.
 - None of this is on the public site, which is files only: no container, no Node, no Python.
+
+## 2026-12-30 — The new version is live, and what a test address cannot show
+
+After the yes, the package that stood on the test address went to the live site at 22:13: commit `d08e344`, the same
+372 files, not built again. Pull request 24 was merged at 22:10, with 18 to 21 and 23 inside it. Tried on ramsatelec.co.za itself:
+
+| | |
+|---|---|
+| Files compared with the package (DSO-4) | 371: 7 were missing after 15 seconds, none after 40. 355 are the same byte for byte, 16 pages were changed on the way (below) |
+| Pages that React had to draw twice | none in 60 visits: all 15 pages, as a new visitor and as a returning one |
+| 52 letters typed into the quote form on two slow lines (ALL-5) | none gone in 9 rounds |
+| The form with its script held back, late, after a reload and after going back | nothing sent, nothing lost |
+| Chat, cookie card, menus, search, town finder | 119 of 132 checks pass. 12 of the others are Cloudflare's visitor counter, which our CSP blocks, and one is the test's own clock |
+| Servers contacted by a page | one, on all 15 |
+
+The form once took 37.8 seconds to wake on a slow line, right after the upload; in ten more rounds it took 3 to 4.
+
+**The 16 changed pages were worth a look.** Cloudflare hides email addresses in the pages of a domain it looks after, and
+adds a script that brings them back. A test address is not such a domain, so nothing of this showed there. The script
+stands after the bar at the top, and it blocks, although Cloudflare's own page says that it is put in with `defer`:
+
+| The script | Headline on the screen, phone, slow 4G |
+|---|---|
+| comes normally | after 0.9 to 2.8 seconds, no different from the test address |
+| is held back for 12 seconds | after 13.2 seconds; until then the bar and an empty page |
+| never comes | after 1.9 seconds |
+
+So one late file of somebody else could keep a whole page away. The hiding protected nothing: the address stands in plain text in the page's own scripts. `build:site` now puts Cloudflare's own
+comments around every email address, `<!--email_off-->`, which tell it to leave that one alone, and fails if one is
+left outside them. That check found the address in the terms, which is text and not a link. The first try also put the
+comments at the start of 12 of the page's own scripts, where `<!--` switches the line off; comparing the two builds
+file by file showed it before anything went online. Scripts are now left as they are.
+
+Tried on this laptop behind an imitation of what Cloudflare does (ALL-5): with its script held back for 12 seconds the headline
+came after 14.5 seconds before, and after 3.4 now. All 111 behaviour checks pass, and React draws no page twice in 60 visits.

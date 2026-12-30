@@ -225,6 +225,33 @@ for (const file of files.filter((name) => name.endsWith(".css"))) {
   failed = true;
 }
 
+// Cloudflare stands in front of the live site. It hides every email address and puts a script into the page
+// that brings them back, and that script stands right after the bar at the top: everything below waits for it.
+// With the file held back for 12 seconds, a visitor saw the bar and nothing else for 13. These comments are
+// Cloudflare's own way to leave an address alone, and React passes over them. The hiding protected nothing:
+// the address stands in the page's own scripts as well.
+let addresses = 0;
+for (const name of files.filter((one) => one.endsWith(".html"))) {
+  // eslint-disable-next-line security/detect-non-literal-fs-filename -- files this build just wrote
+  const built = readFileSync(join(OUT, name), "utf8");
+  // A link, or an address that is a piece of text of its own ({EMAIL} in a sentence). Inside a longer piece of
+  // text the comments would cut it in two, which React does not pass over, so that one fails below.
+  // Scripts are matched first and left as they are: the page's own hold the same addresses.
+  const found = /<script\b.*?<\/script>|<a [^>]*href="mailto:[^>]*>[^<]*<\/a>|(?<=>)[^<>\s@]+@[^<>\s@]+(?=<)/gs;
+  const html = built.replace(found, (piece) => {
+    if (piece.startsWith("<script")) return piece;
+    addresses += 1;
+    return `<!--email_off-->${piece}<!--/email_off-->`;
+  });
+  // eslint-disable-next-line security/detect-non-literal-fs-filename -- files this build just wrote
+  writeFileSync(join(OUT, name), html);
+  const rest = html.replace(/<!--email_off-->.*?<!--\/email_off-->|<script\b.*?<\/script>/gs, "");
+  for (const [address] of rest.matchAll(/[\w.+-]+@[\w-]+\.\w+/g)) {
+    console.error(`  FAIL  ${name}: Cloudflare will hide ${address}, and the page then waits for a script of theirs. Make it a link`);
+    failed = true;
+  }
+}
+
 // The machines that put themselves together. When /services was rebuilt it lost all five, the
 // build said nothing, and it was the company's own people who noticed.
 const machines = (path) => pages.get(path)?.match(/class="build-inline[" ]/g)?.length ?? 0;
@@ -256,6 +283,6 @@ if (failed) {
 
 console.log(
   `\n  out/ verified: none of ${FORBIDDEN.length} private paths present, ${REQUIRED.join(" and ")} present, chat widget ${chatIs},\n` +
-    `  ${visible.length} pages in sitemap.xml, ${links} links and pictures checked,\n` +
+    `  ${visible.length} pages in sitemap.xml, ${links} links and pictures checked, ${addresses} email addresses kept from Cloudflare,\n` +
     `  ${visible.reduce((sum, path) => sum + machines(path), 0)} machines that put themselves together or drive in.`,
 );
