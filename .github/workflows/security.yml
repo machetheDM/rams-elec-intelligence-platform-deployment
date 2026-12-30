@@ -363,6 +363,8 @@ jobs:
         # `|| echo "0"`; `"Vulnerabilities": null` -- what Trivy writes for a
         # clean target -- crashed `.get(..., [])` into that same "0"; and it
         # stopped at the first failing image, so the rest went unreported.
+        # It names what it finds, and the version that repairs it: a number alone
+        # left the next step to a zip that has to be downloaded.
         run: |
           python3 - <<'PY'
           import json, pathlib, sys
@@ -377,15 +379,21 @@ jobs:
                   print(f"::error::{name}: no readable Trivy report ({exc.__class__.__name__}) -- image did not build or was not scanned")
                   failed = True
                   continue
-              critical = sum(
-                  1
+              critical = [
+                  vuln
                   for result in data.get("Results") or []
                   for vuln in result.get("Vulnerabilities") or []
                   if vuln.get("Severity") == "CRITICAL"
-              )
-              print(f"{name:13} {critical:4} CRITICAL")
-              if critical:
-                  print(f"::error::{name}: {critical} CRITICAL CVEs")
+              ]
+              print(f"{name:13} {len(critical):4} CRITICAL")
+              for vuln in critical:
+                  text = (
+                      f"{name}: {vuln.get('VulnerabilityID')} in {vuln.get('PkgName')} "
+                      f"{vuln.get('InstalledVersion')}, repaired in "
+                      f"{vuln.get('FixedVersion') or 'no version yet'}. {vuln.get('Title') or ''}"
+                  )
+                  # On one line: a line break in a title could start another workflow command.
+                  print("::error::" + " ".join(text.split()))
                   failed = True
           sys.exit(1 if failed else 0)
           PY
