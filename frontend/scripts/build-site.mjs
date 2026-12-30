@@ -216,6 +216,15 @@ for (const [page, html] of pages) {
   }
 }
 
+// Every style file has to come with the page. One that comes later, with a part that is fetched on its
+// own, makes React hold the whole page still until it is there: what somebody types into the quote form
+// in that time disappears letter by letter. The chat's styles used to come like that.
+for (const file of files.filter((name) => name.endsWith(".css"))) {
+  if ([...pages.values()].some((html) => html.includes(`href="/${file}"`))) continue;
+  console.error(`  FAIL  ${file} comes after the page. Import those styles in a part that does not come later`);
+  failed = true;
+}
+
 // The machines that put themselves together. When /services was rebuilt it lost all five, the
 // build said nothing, and it was the company's own people who noticed.
 const machines = (path) => pages.get(path)?.match(/class="build-inline[" ]/g)?.length ?? 0;

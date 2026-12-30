@@ -11,7 +11,6 @@ import { PHONE_DISPLAY, PHONE_HREF } from "@/lib/company";
 
 import { wake, type Aim } from "./gaze";
 import Helper from "./Helper";
-import "./chat.css";
 
 /**
  * "Ask us" — the public site's floating chat. Presentation only: state lives in

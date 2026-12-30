@@ -1,6 +1,5 @@
-/* The chat widget's own styles. Imported by ChatWidget and not from globals.css, so a
-   build without the chat does not carry them. Colours and surfaces are the site's
-   (globals.css, "Public site surfaces"). */
+/* The chat widget's own styles, imported by ChatSlot (why not by ChatWidget: see there).
+   Colours and surfaces are the site's (globals.css, "Public site surfaces"). */
 
 /* --------------------------------------------------------------------------
    The helper. gaze.ts sets --x and --y, from -1 to 1. Unset, it looks ahead.

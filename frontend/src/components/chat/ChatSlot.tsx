@@ -5,6 +5,10 @@ import type { ComponentType } from "react";
 
 import { orWithout } from "@/lib/without";
 
+// The styles come with the page, only the widget comes later. While they came with the widget, React
+// held the whole page still until they were there, and every letter typed into the quote form was lost.
+import "./chat.css";
+
 /**
  * Where the public layout mounts the chat widget.
  *

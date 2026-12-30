@@ -1093,3 +1093,55 @@ Two mistakes on the way, both found by trying the thing on what it was made for:
 - The first version of the repair broke a promise on the privacy page. When somebody comes back to the form, the
   browser itself puts some of the text back. The repair took that for typing and kept a ten-day-old enquiry as if
   it were new, so its 30 days would have started again on every visit.
+
+## 2026-12-30 — The form's repair goes live by itself
+
+The new version waits on its test address until the company has read the privacy, terms and accessibility pages.
+The quote form could not wait for that: on a slow line it could lose a customer's enquiry. So two versions went up:
+
+| | Live site | Test address |
+|---|---|---|
+| Version | `a1ecde4`: the version of 28 December with two repairs, for the black screen and now for the form | `b80b6bb`: everything |
+| New against the day before | the form's script, the styles, one line of text; 142 of 155 files are the same byte for byte | machines that build themselves, the bakkie, the form |
+| Tried online, one run each | the form with its script held back, and late; the front page without each of its 12 script files; the chat | the form with its script late; the chat; every machine at phone size; five pages, which talk to one server, our own |
+
+Found on the evening of 29 December, repaired and tested that night, live on 30 December at 18:19, after the yes.
+
+- **"Success!" is not "online".** Every file was compared with the build (DSO-4). Half a minute after Cloudflare's
+  dashboard had said so, 45 of the new version's 371 files were not there and 6 were still yesterday's. After
+  three quarters of a minute 8 were missing, after one minute none. Whoever opens the site in that minute can
+  miss a picture. It does no lasting harm: a "not found" is not kept by the browser (`no-store`), and a script file
+  that is missing no longer takes the page with it.
+- **Three machines on the front page seemed to stand still on a phone.** They stand in a row that is swiped sideways,
+  and one that is still beside the screen waits. The script that measures it had only looked up and down. With a
+  finger swiping that row, all five move for 1.2 to 1.9 seconds, online and on the laptop alike.
+
+### The same evening: what the checks online brought up
+
+Three faults, all repaired in the new version. The second is on the live site as well.
+
+- **The cookie card covered what moves.** On a phone it came at once, over the opening house and over the first
+  machine on the service pages. Every film before that had been made with the question answered beforehand, so
+  nobody saw it. The question now waits four seconds. A first visit has to be filmed as a first visit.
+- **On a slow line the first words typed into the quote form disappeared.** One check of many got back "n| freezer
+  hums." and the next runs were fine, which is no reason to let it go. Each of the 17 script files the page fetches
+  was then held back in turn while somebody typed: in 5 of 17 cases letters were missing. The first explanation, that
+  React writes an old value back into a field, was true and not the cause. React's own list of open work showed that
+  it was *waiting*, and for a style file: the chat's, 1.9 kB, which came with the chat and so after the page. Until
+  that is there React draws nothing, and puts every field back to what it last drew. The styles now come with the
+  page. The build fails when a style file comes after it; run on three older builds, the check stops each of them.
+
+  Measured (ALL-5) on this laptop on 30 December, somebody typing 52 letters from the moment the form's button is on:
+
+  | Line, as Chrome's own tools imitate it | Live version `a1ecde4` | With the repair |
+  |---|---|---|
+  | 3G, 2 rounds | 19 and 18 letters gone, for up to 2.3 seconds | none |
+  | Slow 4G, 3 rounds | 4, 4 and 1 gone, for up to 0.5 seconds | none |
+  | One of 17 script files late, one round each | letters gone in 5 (on the new version before the repair: same cause) | none in 17 |
+
+- **The last words were not kept when somebody left at once.** An unfinished enquiry is written to the device half a
+  second after the last letter, so typing without a pause and then leaving lost that whole stretch, although the
+  visitor had pressed Accept. It is now also written at the moment the page is left.
+
+Moving the styles changed nothing that can be seen: all 15 pages were photographed in both versions, at 390 and at
+1366 pixels, and compared point by point. Only photographs differ, in 30 and in 15 points.

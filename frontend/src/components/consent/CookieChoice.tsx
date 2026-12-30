@@ -18,12 +18,26 @@ import { answer, ask, isAsking, setAnswer, subscribe, tidy, type Answer } from "
  * the end of the page clear of it.
  */
 type State = "asked" | "reopened" | "done";
+
+/**
+ * How long the question waits, in ms. On a phone it lies over the lower part of the first screen,
+ * and it used to arrive just while the house or the machine there was moving. Nothing is kept
+ * before an answer, so there is no hurry.
+ */
+const WAIT = 4000;
+
 const state = (): State => (isAsking() ? "reopened" : answer() === null ? "asked" : "done");
 
 export default function CookieChoice() {
-  // Not before the letters have arrived: in the stand-in font the words take other lines.
+  // Not before the letters have arrived either: in the stand-in font the words take other lines.
   const [ready, setReady] = useState(false);
-  useEffect(() => void document.fonts.ready.then(() => setReady(true)), []);
+  useEffect(() => {
+    let later = 0;
+    void document.fonts.ready.then(() => {
+      later = window.setTimeout(() => setReady(true), WAIT);
+    });
+    return () => window.clearTimeout(later);
+  }, []);
 
   const now = useSyncExternalStore<State>(subscribe, state, () => "done");
   const said = useSyncExternalStore<Answer | null>(subscribe, answer, () => null);
@@ -63,7 +77,8 @@ export default function CookieChoice() {
     return () => document.removeEventListener("keydown", onKey);
   }, [now]);
 
-  if (now === "done" || !ready) return null;
+  // Somebody who presses "Cookie settings" does not wait.
+  if (now === "done" || (now === "asked" && !ready)) return null;
 
   return (
     <section ref={card} aria-labelledby="notice-title" className="notice field-light">

@@ -166,7 +166,7 @@ export function useEnquiryForm(): UseEnquiryForm {
   const [turnstileToken, setTurnstileToken] = useState("");
   const [restored, setRestored] = useState<Date | null>(null);
 
-  // Half a second after the last letter, not on every one. Also when the yes comes later.
+  /** The visitor changed something here. What only came back from the device does not count. */
   const touched = useRef(false);
 
   /**
@@ -212,16 +212,32 @@ export function useEnquiryForm(): UseEnquiryForm {
     setAwake(true);
   }, []);
 
+  // Kept half a second after the last letter, not on every one, and also when the yes comes later.
+  // Somebody who leaves the page sooner would lose what they typed since their last pause: so then at once.
   const said = useSyncExternalStore(subscribe, permission, () => null);
+  const unsaved = useRef<SavedDraft | null>(null);
+  const save = useCallback(() => {
+    const latest = unsaved.current;
+    unsaved.current = null;
+    if (!latest) return;
+    if (isEmpty(latest)) forget("enquiry");
+    else keep("enquiry", latest);
+  }, []);
   useEffect(() => {
-    if (!touched.current || said !== "yes") return;
-    const timer = setTimeout(() => {
-      const saved = toSave(draft);
-      if (isEmpty(saved)) forget("enquiry");
-      else keep("enquiry", saved);
-    }, 500);
+    unsaved.current = touched.current && said === "yes" ? toSave(draft) : null;
+    const timer = setTimeout(save, 500);
     return () => clearTimeout(timer);
-  }, [draft, said]);
+  }, [draft, said, save]);
+  useEffect(() => {
+    // Both: switching to another app gives only the first, leaving the page on an older iPhone only the second.
+    document.addEventListener("visibilitychange", save);
+    window.addEventListener("pagehide", save);
+    return () => {
+      document.removeEventListener("visibilitychange", save);
+      window.removeEventListener("pagehide", save);
+      save();
+    };
+  }, [save]);
 
   /**
    * One key per opened form, reused on every retry — that is what makes a
