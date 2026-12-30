@@ -1118,7 +1118,7 @@ Found on the evening of 29 December, repaired and tested that night, live on 30 
 
 ### The same evening: what the checks online brought up
 
-Three faults, all repaired in the new version. The second is on the live site as well.
+Three faults, all repaired in the new version. The live site had the second one as well.
 
 - **The cookie card covered what moves.** On a phone it came at once, over the opening house and over the first
   machine on the service pages. Every film before that had been made with the question answered beforehand, so
@@ -1145,3 +1145,13 @@ Three faults, all repaired in the new version. The second is on the live site as
 
 Moving the styles changed nothing that can be seen: all 15 pages were photographed in both versions, at 390 and at
 1366 pixels, and compared point by point. Only photographs differ, in 30 and in 15 points.
+
+After the yes both went up the same evening: `8c3e5d0`, the live version with nothing but the repair for the typing,
+at 20:28, and `d08e344`, everything, to the test address at 20:29. Tried on the two sites themselves:
+
+| | Live site | Test address |
+|---|---|---|
+| Files compared with the build, after a minute (DSO-4) | 153, none missing; in 5 pages Cloudflare hides the email address | 371, all the same byte for byte |
+| 52 letters typed on the two slow lines (ALL-5) | none gone in 5 rounds | none gone in 4 rounds |
+| The form with its script held back, and late | nothing sent, nothing lost | the same |
+| A first visit on a phone, filmed | | the house has opened and the bakkie stands before the cookie card comes |

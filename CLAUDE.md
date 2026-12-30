@@ -790,9 +790,10 @@ throughout, which is why it went unnoticed.
 
 **Still open:**
 - **The cookie card, menus and new pages are built but not live.** They are on a test address
-  (Cloudflare Pages, "Preview", commit `b80b6bb` since 30 December 2026), for the company to read
-  `/privacy`, `/terms` and `/accessibility` first. The live site is `a1ecde4` since 30 December (branch
-  `fix/site-lost-file`: the version of 28 December with two repairs, for the black screen and the quote form).
+  (Cloudflare Pages, "Preview", commit `d08e344` since 30 December 2026), for the company to read
+  `/privacy`, `/terms` and `/accessibility` first. The live site is `8c3e5d0` since 30 December (branch
+  `fix/site-lost-file`: the version of 28 December with three repairs, one for the black screen and two for
+  the quote form on a slow line).
 - **A language model behind the website chat** needs an endpoint on the Manager app that does not
   exist (`docs/integration/website-chat.md`, section 2), the owner's Groq key, `run_eval.py --live`
   and a line in the privacy notice. The chat on the site works without any of it.
